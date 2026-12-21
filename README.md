@@ -1,2 +1,12 @@
 # web-app
-Hurghada charities platform: React SPA (TanStack Router/Query, Vite, shadcn/ui, Arabic RTL + English)
+
+Web front end for the Hurghada charities platform.
+
+## Stack
+
+- React single-page app built with Vite
+- TanStack Router (routing) and TanStack Query (server state)
+- shadcn/ui components
+- Bilingual: Arabic (RTL) and English
+
+The API lives in [backend-core](https://github.com/Hurghada-Charities/backend-core).
