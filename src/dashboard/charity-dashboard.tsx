@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, useNavigate } from '@tanstack/react-router'
-import { FileText, Gift, Search, SquarePen, Users } from 'lucide-react'
+import { FileText, Gift, Heart, Search, SquarePen, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { VisibilityBadge } from '@/aid/aid-parts'
 import { RecordAidButton } from '@/aid/record-aid-button'
@@ -60,6 +60,12 @@ function Figures() {
             icon: SquarePen,
             tone: 'warning',
             link: { to: '/charity/requests', search: { status: 'changes_requested' } as never },
+          },
+          {
+            label: t('dashboard.openCases'),
+            value: data.openCases,
+            icon: Heart,
+            link: { to: '/charity/fundraising' },
           },
         ]}
       />

@@ -90,7 +90,8 @@
       "area": "Area with most of it (last 30 days)",
       "flagged": "People with a confirmed abuse report"
     },
-    "latestChanges": "Latest changes"
+    "latestChanges": "Latest changes",
+    "openCases": "Open fundraising cases"
   },
   "section": {
     "soonTitle": "This section is being built",
@@ -161,7 +162,9 @@
       "aidUnlocked": "This aid was recorded less than 24 hours ago. Reload the page to change it directly.",
       "aidRequest": "Your charity already has a request under review for this aid.",
       "abuseReport": "Your charity already has a report of this type under review for this person.",
-      "flag": "This person is not flagged. Reload the page."
+      "flag": "This person is not flagged. Reload the page.",
+      "fundraisingCase": "This case has ended. Reload the page to see it.",
+      "contribution": "This contribution was already cancelled. Reload the page."
     },
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
@@ -179,7 +182,8 @@
     "types": "Choose at least one type.",
     "days": "Enter a whole number of days, up to 3650.",
     "aidValue": "Enter a number above zero.",
-    "pastDate": "Enter a date that is not in the future."
+    "pastDate": "Enter a date that is not in the future.",
+    "comingDate": "Choose today or a later date."
   },
   "errors": {
     "INVALID_CREDENTIALS": "Wrong username or password.",
@@ -401,7 +405,8 @@
       "label": "Sections of the file",
       "details": "Details",
       "aids": "Aid",
-      "reports": "Abuse reports"
+      "reports": "Abuse reports",
+      "cases": "Fundraising"
     }
   },
   "search": {
@@ -948,7 +953,8 @@
       "users": "Users and permissions",
       "passwords": "Passwords",
       "lists": "Lists",
-      "sign_in": "Signing in and out"
+      "sign_in": "Signing in and out",
+      "fundraising": "Fundraising"
     },
     "action": {
       "indigent_request": {
@@ -1013,6 +1019,16 @@
       "aid_category": {
         "created": "Added an aid category",
         "updated": "Edited an aid category"
+      },
+      "fundraising_case": {
+        "created": "Opened a fundraising case",
+        "updated": "Edited a fundraising case",
+        "closed": "Closed a fundraising case",
+        "cancelled": "Cancelled a fundraising case"
+      },
+      "contribution": {
+        "recorded": "Recorded a contribution",
+        "cancelled": "Cancelled a contribution"
       }
     },
     "field": {
@@ -1057,7 +1073,14 @@
       "reason": "Reason",
       "isFlagged": "Flagged",
       "type": "Type of abuse",
-      "incidentDate": "Happened on"
+      "incidentDate": "Happened on",
+      "title": "Case title",
+      "caseType": "Type of case",
+      "targetAmount": "Amount needed",
+      "deadline": "Deadline",
+      "outcomeNote": "Closing note",
+      "contributionDate": "Date of contribution",
+      "sourceName": "Donor"
     },
     "source": {
       "import": "Imported from Excel"
@@ -1079,5 +1102,99 @@
     "byCategory": "Aid by category",
     "byMonth": "Aid by month",
     "scope": "Covers all of the charity's aid, public and private. Cancelled aid is left out."
+  },
+  "fundraising": {
+    "outside": "The platform does not collect money. Amounts paid or handed over outside it are recorded here.",
+    "newHint": "To open a case, open the person's file.",
+    "findPerson": "Find a beneficiary",
+    "status": {
+      "open": "Open",
+      "funded": "Fully funded",
+      "closed": "Closed",
+      "cancelled": "Cancelled"
+    },
+    "type": {
+      "medical": "Treatment / surgery",
+      "housing": "Housing",
+      "education": "Education",
+      "debts": "Debts",
+      "other": "Other"
+    },
+    "anyType": "All types",
+    "anyCharity": "All charities",
+    "mine": "My charity's cases",
+    "fields": {
+      "title": "Case title",
+      "caseType": "Type of case",
+      "targetAmount": "Amount needed (EGP)",
+      "deadlineOptional": "Deadline (optional)",
+      "description": "Description",
+      "indigent": "Beneficiary",
+      "charity": "Charity",
+      "progress": "Raised",
+      "raised": "Raised (EGP)",
+      "status": "Status",
+      "createdAt": "Opened on",
+      "source": "Given by",
+      "sourceName": "Donor's name (optional)",
+      "amount": "Amount (EGP)",
+      "contributionDate": "Date",
+      "recordedBy": "Recorded by",
+      "notes": "Notes",
+      "outcome": "Outcome",
+      "outcomeNote": "Closing note"
+    },
+    "raised": "EGP {{amount}} raised",
+    "progress": "{{percent}}% of EGP {{amount}}",
+    "until": "Deadline {{date}}",
+    "openedOn": "Opened {{date}}",
+    "overdue": "Deadline passed",
+    "empty": "No fundraising cases are open.",
+    "noMatch": "No cases match.",
+    "emptyPerson": "There are no fundraising cases for this person.",
+    "contributions": "Contributions",
+    "noContributions": "No contribution has been recorded yet.",
+    "donor": "Donor",
+    "donorNamed": "Donor: {{name}}",
+    "administration": "Platform administration",
+    "new": {
+      "action": "Fundraising case",
+      "title": "Open a fundraising case",
+      "submit": "Publish case",
+      "done": "Case published.",
+      "chooseType": "Choose the type of case",
+      "titleHint": "For example: heart catheterization",
+      "descriptionHint": "What is needed, and how was the amount set?",
+      "visible": "Every registered charity and the platform administration will see the case, with the person's name."
+    },
+    "edit": {
+      "action": "Edit case",
+      "done": "Changes saved."
+    },
+    "contribute": {
+      "action": "Record contribution",
+      "submit": "Save contribution",
+      "done": "Contribution recorded.",
+      "donor": "Person or body outside the platform",
+      "nameHint": "Every charity sees it. Leave it empty if the donor does not want to be named."
+    },
+    "close": {
+      "action": "Close case",
+      "text": "A closed case cannot be changed, take contributions or be opened again.",
+      "noteHint": "Every charity sees it. What was done, and where did any money left go?",
+      "done": "Case closed.",
+      "outcome": {
+        "closed": "The need was met",
+        "cancelled": "The case was cancelled"
+      }
+    },
+    "cancel": {
+      "action": "Cancel",
+      "title": "Cancel contribution",
+      "text": "For a contribution recorded by mistake. It stays in the list but does not count.",
+      "hint": "Your charity and the platform administration see it.",
+      "done": "Contribution cancelled.",
+      "badge": "Cancelled"
+    }
   }
 }

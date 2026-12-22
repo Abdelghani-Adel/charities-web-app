@@ -34,6 +34,8 @@ export interface CharityDashboard {
     recordedBy: string
   }[]
   requests: { pending: number; toComplete: number; answered: RequestRow[] }
+  /** Fundraising cases of every charity that still need money */
+  openCases: number
 }
 
 interface Waiting {

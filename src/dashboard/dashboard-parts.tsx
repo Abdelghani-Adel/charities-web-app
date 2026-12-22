@@ -24,7 +24,12 @@ export interface Stat {
 
 export function Stats({ stats }: { stats: Stat[] }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 shell:grid-cols-4">
+    <div
+      className={cn(
+        'grid gap-4 sm:grid-cols-2',
+        stats.length > 4 ? 'shell:grid-cols-3 xl:grid-cols-5' : 'shell:grid-cols-4',
+      )}
+    >
       {stats.map(({ label, value, icon: Icon, tone = 'primary', link }) => (
         <Card key={label} className="relative flex-row items-center justify-between px-5 py-5">
           <div>

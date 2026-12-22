@@ -21,6 +21,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { CaseStatusBadge } from '@/fundraising/case-parts'
 import { formatDate, formatDay, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { parseAsDay, parseAsIdOf, useFilters } from '@/lib/use-filters'
@@ -69,7 +70,7 @@ export function IndigentReport({ id, back }: { id: string; back: LinkProps }) {
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
 
-  const { aid, reports } = data
+  const { aid, reports, cases } = data
   const category = lists.aidCategories.find((one) => one.id === filters.category)
   const money = aid.reduce((sum, one) => sum + (one.amount ?? 0), 0)
   const totals = [
@@ -150,6 +151,31 @@ export function IndigentReport({ id, back }: { id: string; back: LinkProps }) {
               <TableCell>
                 <AidNotes aid={one} />
               </TableCell>
+            </TableRow>
+          ))}
+        </Section>
+        <Section
+          title={t('nav.charity.fundraising')}
+          columns={(
+            ['title', 'charity', 'targetAmount', 'raised', 'status', 'createdAt'] as const
+          ).map((key) => t(`fundraising.fields.${key}`))}
+          empty={t(from || to ? 'fundraising.noMatch' : 'fundraising.emptyPerson')}
+        >
+          {cases.map((one) => (
+            <TableRow key={one.id}>
+              <TableCell className="min-w-40 whitespace-normal">
+                {one.title}
+                <span className="block text-xs text-muted-foreground">
+                  {t(`fundraising.type.${one.caseType}`)}
+                </span>
+              </TableCell>
+              <TableCell>{localName(one.charity)}</TableCell>
+              <TableCell>{formatNumber(one.targetAmount)}</TableCell>
+              <TableCell>{formatNumber(one.raised)}</TableCell>
+              <TableCell>
+                <CaseStatusBadge status={one.status} />
+              </TableCell>
+              <TableCell>{formatDate(one.createdAt)}</TableCell>
             </TableRow>
           ))}
         </Section>

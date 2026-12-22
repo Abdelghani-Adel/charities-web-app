@@ -1,6 +1,7 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { AbuseReport } from '@/abuse/api'
 import { type Aid, aidKey } from '@/aid/api'
+import type { FundraisingCase } from '@/fundraising/api'
 import { api, type Page, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
@@ -223,7 +224,7 @@ export const indigentReportQuery = (
     // Under the aid, so that a correction refreshes it
     queryKey: [...aidKey, 'report', id, filters],
     queryFn: () =>
-      api.get<{ aid: Aid[]; reports: AbuseReport[] }>(
+      api.get<{ aid: Aid[]; reports: AbuseReport[]; cases: FundraisingCase[] }>(
         `/indigents/${id}/report?${toQuery(filters)}`,
       ),
     placeholderData: keepPreviousData,

@@ -14,6 +14,8 @@ export type Permission =
   | 'aid.record'
   | 'abuse.report'
   | 'abuse.moderate'
+  | 'fundraising.manage'
+  | 'fundraising.contribute'
   | 'lists.manage'
   | 'reports.view_all'
 

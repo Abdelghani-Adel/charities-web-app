@@ -9,6 +9,7 @@ export const ACTION_GROUPS = [
   'indigents',
   'aid',
   'abuse',
+  'fundraising',
   'charities',
   'users',
   'passwords',
@@ -34,7 +35,7 @@ export interface AuditEntry {
   actor: { id: string; fullName: string; role: Role; charity: Named | null } | null
   /** The reader's permissions do not cover what this is about */
   hidden: boolean
-  subject: (Named & { indigentId?: string }) | null
+  subject: (Named & { indigentId?: string; caseId?: string }) | null
   changes: AuditChange[]
 }
 

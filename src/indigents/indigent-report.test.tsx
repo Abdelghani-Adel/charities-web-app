@@ -73,9 +73,23 @@ it("opens from the person's file, adds up the aid and prints", async () => {
         }),
       ],
       reports: [report],
+      cases: [
+        {
+          id: 'f1',
+          title: 'Heart surgery',
+          caseType: 'medical',
+          status: 'open',
+          targetAmount: 45000,
+          raised: 28000,
+          deadline: null,
+          createdAt: '2026-12-01T10:00:00Z',
+          charity: report.charity,
+          indigent: person,
+        },
+      ],
     })
   server.handlers[`/api/indigents/${ID}/report?from=2026-12-15`] = () =>
-    json(200, { aid: [], reports: [] })
+    json(200, { aid: [], reports: [], cases: [] })
   const print = vi.fn()
   vi.stubGlobal('print', print)
   const app = open(`/charity/indigents/${ID}`)
@@ -85,6 +99,7 @@ it("opens from the person's file, adds up the aid and prints", async () => {
   expect(app.path()).toBe(`/charity/indigents/${ID}/report`)
   expect(document.title).toBe('Report on سعيد')
   screen.getByText('Sold the food box')
+  expect(screen.getByText('Heart surgery').closest('tr')).toHaveTextContent('45,00028,000')
   screen.getByText(/private aid that other charities cannot see/)
   screen.getByText(/Made by Test User \(Al Kheir\)/)
   fireEvent.click(screen.getByRole('button', { name: 'Print / save as PDF' }))
@@ -92,7 +107,9 @@ it("opens from the person's file, adds up the aid and prints", async () => {
 
   fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-12-15' } })
   await screen.findByText('No aid matches your filters.')
-  expect(app.path()).toBe(`/charity/indigents/${ID}/report?from=2026-12-15`)
+  await waitFor(() =>
+    expect(app.path()).toBe(`/charity/indigents/${ID}/report?from=2026-12-15`),
+  )
   screen.getByText(/Period:.*From 15 Dec 2026/)
 })
 

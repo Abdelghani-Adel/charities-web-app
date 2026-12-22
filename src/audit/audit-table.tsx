@@ -78,12 +78,23 @@ function Who({ actor }: { actor: AuditEntry['actor'] }) {
 function Subject({ subject }: { subject: AuditEntry['subject'] }) {
   if (!subject) return null
   const name = localName(subject)
+  const link = 'block font-semibold text-primary hover:underline'
+  if (subject.caseId)
+    return (
+      <Link
+        to="/admin/fundraising/$caseId"
+        params={{ caseId: subject.caseId }}
+        className={link}
+      >
+        {name}
+      </Link>
+    )
   if (!subject.indigentId) return <span className="block text-muted-foreground">{name}</span>
   return (
     <Link
       to="/admin/indigents/$indigentId"
       params={{ indigentId: subject.indigentId }}
-      className="block font-semibold text-primary hover:underline"
+      className={link}
     >
       {name}
     </Link>

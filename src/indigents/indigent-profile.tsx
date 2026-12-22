@@ -13,6 +13,8 @@ import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { PersonCases } from '@/fundraising/cases-list'
+import { NewCaseButton } from '@/fundraising/new-case-button'
 import { formatDate } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { useTab } from '@/lib/use-filters'
@@ -21,7 +23,7 @@ import { FlagBadge, IndigentStatusBadge } from './badges'
 import { EditIndigentButton, EditNotices } from './edit-notice'
 import { IndigentFacts } from './indigent-facts'
 
-const TABS = ['details', 'aids', 'reports'] as const
+const TABS = ['details', 'aids', 'cases', 'reports'] as const
 
 /** One person's file. The same for both sides of the app. */
 export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
@@ -41,6 +43,7 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
         {person.isFlagged && <ClearFlagButton person={person} />}
         <ReportAbuseButton person={person} onSent={() => setTab('reports')} />
         <EditIndigentButton person={person} />
+        <NewCaseButton indigentId={id} />
         <RecordAidButton indigentId={id} />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
@@ -69,6 +72,9 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
         </TabsContent>
         <TabsContent value="aids">
           <AidHistory indigentId={id} name={person.fullName} />
+        </TabsContent>
+        <TabsContent value="cases" className="flex flex-col gap-4">
+          <PersonCases indigentId={id} />
         </TabsContent>
         <TabsContent value="reports">
           <ReportsTable view="person" indigentId={id} />

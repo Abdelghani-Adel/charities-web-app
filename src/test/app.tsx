@@ -15,6 +15,7 @@ const home: Record<string, unknown> = {
     aidThisMonth: 0,
     latestAid: [],
     requests: { pending: 0, toComplete: 0, answered: [] },
+    openCases: 0,
   },
   '/api/dashboard/platform': {
     charities: 0,
