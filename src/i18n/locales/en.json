@@ -73,8 +73,6 @@
     "pending": "Requests under review",
     "toComplete": "Requests to complete",
     "latestAid": "Latest recorded aid",
-    "answers": "Latest answers to your requests",
-    "noAnswers": "The administration has not answered any request yet.",
     "all": "See all",
     "charities": "Active charities",
     "registered": "People on the shared list",
@@ -1195,6 +1193,39 @@
       "hint": "Your charity and the platform administration see it.",
       "done": "Contribution cancelled.",
       "badge": "Cancelled"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "latest": "Latest notifications",
+    "bell": "Notifications, unread: {{number}}",
+    "waiting": "Review inbox, waiting for a decision: {{number}}",
+    "readAll": "Mark all as read",
+    "showAll": "Show all notifications",
+    "empty": "No notifications yet.",
+    "noMatch": "No notifications match.",
+    "failed": "Notifications could not be loaded.",
+    "gone": "About a record you can no longer see.",
+    "status": {
+      "unread": "Unread",
+      "read": "Read"
+    },
+    "request": {
+      "add": "add “{{name}}”",
+      "edit": "edit “{{name}}”",
+      "aid_correct": "correct aid for “{{name}}”",
+      "aid_cancel": "cancel aid for “{{name}}”"
+    },
+    "text": {
+      "request_approved": "Your request to {{what}} was approved",
+      "request_rejected": "Your request to {{what}} was rejected",
+      "request_returned": "The administration asked you to complete your request to {{what}}",
+      "report_confirmed": "Your charity's report about “{{name}}” was confirmed",
+      "report_confirmed_other": "An abuse report was confirmed about someone your charity helped: “{{name}}”",
+      "report_rejected": "Your charity's report about “{{name}}” was rejected",
+      "report_withdrawn": "The administration undid the confirmation of your charity's report about “{{name}}”",
+      "case_opened": "New fundraising case: “{{name}}” by {{charity}}",
+      "case_funded": "Your case “{{name}}” reached its target"
     }
   }
 }

@@ -14,7 +14,7 @@ const home: Record<string, unknown> = {
     people: 0,
     aidThisMonth: 0,
     latestAid: [],
-    requests: { pending: 0, toComplete: 0, answered: [] },
+    requests: { pending: 0, toComplete: 0 },
     openCases: 0,
   },
   '/api/dashboard/platform': {
@@ -26,6 +26,13 @@ const home: Record<string, unknown> = {
     overriddenArea: null,
     requests: null,
     reports: null,
+  },
+  '/api/notifications/unread-count': { count: 0 },
+  '/api/notifications?page=1': {
+    items: [],
+    total: 0,
+    pageSize: 25,
+    counts: { unread: 0, read: 0 },
   },
   '/api/audit-log?page=1': { items: [], total: 0, pageSize: 25 },
 }

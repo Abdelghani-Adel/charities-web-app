@@ -9,11 +9,15 @@ import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
-import { RequestStatusBadge } from '@/indigents/badges'
 import { formatDate, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
+import { notificationsQuery } from '@/notifications/api'
+import { NotificationLink } from '@/notifications/notification-link'
 import { charityDashboardQuery } from '@/reports/api'
 import { Greeting, Panel, PanelRow, Stats } from './dashboard-parts'
+
+/** As many as the latest aid beside them */
+const LATEST = 5
 
 export function CharityDashboard() {
   return (
@@ -104,39 +108,31 @@ function Figures() {
             </PanelRow>
           ))}
         </Panel>
-        <Panel
-          title={t('dashboard.answers')}
-          empty={t('dashboard.noAnswers')}
-          action={
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/charity/requests">{t('dashboard.all')}</Link>
-            </Button>
-          }
-        >
-          {requests.answered.map((request) => (
-            <PanelRow key={request.id}>
-              <div className="min-w-0">
-                <Link
-                  to="/charity/requests/$requestId"
-                  params={{ requestId: request.id }}
-                  className="font-semibold text-primary hover:underline"
-                >
-                  {request.fullName}
-                </Link>
-                <span className="block text-xs text-muted-foreground">
-                  {t(`requests.type.${request.type}`)}
-                  {request.reviewedAt && ` · ${formatDate(request.reviewedAt)}`}
-                </span>
-                {request.reviewNote && (
-                  <span className="block text-xs break-words">{request.reviewNote}</span>
-                )}
-              </div>
-              <RequestStatusBadge status={request.status} />
-            </PanelRow>
-          ))}
-        </Panel>
+        <LatestNews />
       </div>
     </>
+  )
+}
+
+function LatestNews() {
+  const { t } = useTranslation()
+  const { data, error } = useQuery(notificationsQuery({ page: 1 }))
+  return (
+    <Panel
+      title={t('notifications.latest')}
+      empty={t(error ? 'notifications.failed' : data ? 'notifications.empty' : 'common.loading')}
+      action={
+        <Button variant="outline" size="sm" asChild>
+          <Link to="/charity/notifications">{t('dashboard.all')}</Link>
+        </Button>
+      }
+    >
+      {data?.items.slice(0, LATEST).map((item) => (
+        <PanelRow key={item.id}>
+          <NotificationLink item={item} className="flex-1 hover:underline" />
+        </PanelRow>
+      ))}
+    </Panel>
   )
 }
 

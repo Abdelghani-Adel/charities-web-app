@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { Visibility } from '@/aid/api'
-import type { RequestRow, RequestType } from '@/indigents/api'
+import type { RequestType } from '@/indigents/api'
 import { api, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
@@ -33,7 +33,7 @@ export interface CharityDashboard {
     indigent: { id: string; fullName: string }
     recordedBy: string
   }[]
-  requests: { pending: number; toComplete: number; answered: RequestRow[] }
+  requests: { pending: number; toComplete: number }
   /** Fundraising cases of every charity that still need money */
   openCases: number
 }

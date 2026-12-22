@@ -20,6 +20,7 @@ import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { useAction } from '@/lib/use-action'
+import { notificationsKey } from '@/notifications/api'
 
 export const Route = createFileRoute('/_app/admin/inbox/$requestId')({
   beforeLoad: ({ context }) => requireAny(context.user, 'indigents.review'),
@@ -134,6 +135,8 @@ function Decision({ id, type }: { id: string; type: RequestType }) {
     onDone: () => {
       // Approving may have changed aid
       void queryClient.invalidateQueries({ queryKey: aidKey })
+      // One less waits behind the bell
+      void queryClient.invalidateQueries({ queryKey: notificationsKey })
       void navigate({ to: '/admin/inbox' })
     },
   })

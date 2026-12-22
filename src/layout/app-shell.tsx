@@ -4,6 +4,7 @@ import { areaOf } from '@/auth/access'
 import type { CurrentUser } from '@/auth/types'
 import { useUser } from '@/auth/use-user'
 import { LanguageSwitch } from '@/components/language-switch'
+import { NotificationBell } from '@/notifications/bell'
 import { CONTENT_ID } from './content-id'
 import { MobileMenu } from './mobile-menu'
 import { DASHBOARD, findSection } from './nav'
@@ -19,12 +20,14 @@ function useHeading(user: CurrentUser) {
   // Undefined on pages outside the menu, such as "no access"
   const key =
     area !== own ? undefined : segment ? findSection(own, segment)?.key : DASHBOARD
+  // Opened from the bell, not from the menu
+  const news = area === 'charity' && segment === 'notifications' && area === own
   const { charity } = user
   const place = charity
     ? (i18n.language === 'en' && charity.nameEn) || charity.nameAr
     : t('app.platform')
   return {
-    title: key ? t(`nav.${own}.${key}`) : t('app.name'),
+    title: key ? t(`nav.${own}.${key}`) : t(news ? 'notifications.title' : 'app.name'),
     subtitle: `${place} · ${t('app.city')}`,
   }
 }
@@ -46,7 +49,8 @@ export function AppShell() {
               <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
             </div>
           </div>
-          <div className="flex shrink-0 items-center gap-4">
+          <div className="flex shrink-0 items-center gap-2 shell:gap-4">
+            <NotificationBell />
             <LanguageSwitch className="hidden shell:inline-flex" />
             <UserMenu />
           </div>

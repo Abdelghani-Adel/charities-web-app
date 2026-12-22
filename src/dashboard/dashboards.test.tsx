@@ -11,7 +11,7 @@ beforeEach(async () => {
 
 const tile = (label: string) => screen.getByText(label).closest('[data-slot=card]') as HTMLElement
 
-it("shows a charity its figures, latest aid and requests' answers", async () => {
+it("shows a charity its figures, latest aid and news", async () => {
   const server = stubApi(makeUser('charity_employee'))
   server.handlers['/api/dashboard/charity'] = () =>
     json(200, {
@@ -31,17 +31,6 @@ it("shows a charity its figures, latest aid and requests' answers", async () => 
       requests: {
         pending: 2,
         toComplete: 1,
-        answered: [
-          {
-            id: 'r1',
-            type: 'add',
-            status: 'changes_requested',
-            fullName: 'نادية',
-            fields: [],
-            reviewedAt: '2026-12-21T10:00:00Z',
-            reviewNote: 'Which address?',
-          },
-        ],
       },
     })
   open('/charity')
@@ -52,8 +41,8 @@ it("shows a charity its figures, latest aid and requests' answers", async () => 
     '/charity/requests?status=changes_requested',
   )
   screen.getByText('Money · EGP 1,500 · 20 Dec 2026 · منى')
-  expect(screen.getByRole('link', { name: 'نادية' })).toHaveAttribute('href', '/charity/requests/r1')
-  screen.getByText('Which address?')
+  // The news has a place of its own
+  await screen.findByText('No notifications yet.')
 })
 
 it('looks someone up from the home page without putting the text in the address', async () => {

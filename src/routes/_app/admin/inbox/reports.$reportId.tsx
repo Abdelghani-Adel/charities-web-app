@@ -21,6 +21,7 @@ import { api } from '@/lib/api'
 import { formatDateTime, formatDay, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { useAction } from '@/lib/use-action'
+import { notificationsKey } from '@/notifications/api'
 import { listsQuery } from '@/lists/api'
 
 export const Route = createFileRoute('/_app/admin/inbox/reports/$reportId')({
@@ -125,6 +126,8 @@ function Decision({ id, back }: { id: string; back: ReturnType<typeof inbox> }) 
     onDone: () => {
       // Confirming flags the person
       void queryClient.invalidateQueries({ queryKey: registryKey })
+      // One less waits behind the bell
+      void queryClient.invalidateQueries({ queryKey: notificationsKey })
       void navigate(back)
     },
   })
