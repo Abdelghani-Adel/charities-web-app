@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Bell } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { canAny } from '@/auth/access'
+import { areaOf } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,28 +19,7 @@ import { useMarkRead } from './use-mark-read'
 
 const LATEST = 6
 
-/** News for charities; for admins, a way to what waits for their decision. */
 export function NotificationBell() {
-  const user = useUser()
-  if (user.charity) return <CharityBell />
-  return canAny(user, ['indigents.review', 'abuse.moderate']) ? <InboxBell /> : null
-}
-
-function InboxBell() {
-  const { t } = useTranslation()
-  const { data } = useQuery(unreadCountQuery)
-  const count = data?.count ?? 0
-  return (
-    <Button variant="ghost" size="icon" className="relative" asChild>
-      <Link to="/admin/inbox" aria-label={t('notifications.waiting', { number: formatNumber(count) })}>
-        <Bell className="size-5" />
-        <Count value={count} />
-      </Link>
-    </Button>
-  )
-}
-
-function CharityBell() {
   const { t } = useTranslation()
   const { data } = useQuery(unreadCountQuery)
   const count = data?.count ?? 0
@@ -69,6 +48,7 @@ function Latest() {
   const { t } = useTranslation()
   const { data, error } = useQuery(notificationsQuery({ page: 1 }))
   const markRead = useMarkRead()
+  const area = areaOf(useUser())
   return (
     <>
       {data?.items.slice(0, LATEST).map((item) => (
@@ -95,7 +75,7 @@ function Latest() {
         </DropdownMenuItem>
       )}
       <DropdownMenuItem className="justify-center py-2 font-semibold" asChild>
-        <Link to="/charity/notifications">{t('notifications.showAll')}</Link>
+        <Link to={`/${area}/notifications`}>{t('notifications.showAll')}</Link>
       </DropdownMenuItem>
     </>
   )

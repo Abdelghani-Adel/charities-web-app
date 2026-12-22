@@ -135,7 +135,7 @@ function Decision({ id, type }: { id: string; type: RequestType }) {
     onDone: () => {
       // Approving may have changed aid
       void queryClient.invalidateQueries({ queryKey: aidKey })
-      // One less waits behind the bell
+      // Decided, so no longer unread
       void queryClient.invalidateQueries({ queryKey: notificationsKey })
       void navigate({ to: '/admin/inbox' })
     },

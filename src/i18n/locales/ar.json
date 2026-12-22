@@ -1247,7 +1247,6 @@
     "title": "الإشعارات",
     "latest": "آخر الإشعارات",
     "bell": "الإشعارات، غير المقروءة: {{number}}",
-    "waiting": "صندوق المراجعة، بانتظار القرار: {{number}}",
     "readAll": "تحديد الكل كمقروء",
     "showAll": "عرض كل الإشعارات",
     "empty": "لا توجد إشعارات بعد.",
@@ -1273,7 +1272,11 @@
       "report_rejected": "تم رفض بلاغ جمعيتك عن «{{name}}»",
       "report_withdrawn": "تراجعت الإدارة عن تأكيد بلاغ جمعيتك عن «{{name}}»",
       "case_opened": "حملة تبرع جديدة: «{{name}}» من {{charity}}",
-      "case_funded": "اكتمل تمويل حملتكم «{{name}}»"
+      "case_funded": "اكتمل تمويل حملتكم «{{name}}»",
+      "request_submitted": "طلب جديد من {{charity}}: {{what}}",
+      "request_resubmitted": "أعادت {{charity}} إرسال طلب بعد استكماله: {{what}}",
+      "report_submitted": "بلاغ إساءة جديد من {{charity}} عن «{{name}}»",
+      "case_funded_other": "اكتمل تمويل حملة «{{name}}» من {{charity}}"
     }
   }
 }

@@ -21,7 +21,7 @@ function useHeading(user: CurrentUser) {
   const key =
     area !== own ? undefined : segment ? findSection(own, segment)?.key : DASHBOARD
   // Opened from the bell, not from the menu
-  const news = area === 'charity' && segment === 'notifications' && area === own
+  const news = segment === 'notifications' && area === own
   const { charity } = user
   const place = charity
     ? (i18n.language === 'en' && charity.nameEn) || charity.nameAr

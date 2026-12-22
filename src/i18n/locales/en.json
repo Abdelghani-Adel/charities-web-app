@@ -1199,7 +1199,6 @@
     "title": "Notifications",
     "latest": "Latest notifications",
     "bell": "Notifications, unread: {{number}}",
-    "waiting": "Review inbox, waiting for a decision: {{number}}",
     "readAll": "Mark all as read",
     "showAll": "Show all notifications",
     "empty": "No notifications yet.",
@@ -1225,7 +1224,11 @@
       "report_rejected": "Your charity's report about “{{name}}” was rejected",
       "report_withdrawn": "The administration undid the confirmation of your charity's report about “{{name}}”",
       "case_opened": "New fundraising case: “{{name}}” by {{charity}}",
-      "case_funded": "Your case “{{name}}” reached its target"
+      "case_funded": "Your case “{{name}}” reached its target",
+      "request_submitted": "New request from {{charity}}: {{what}}",
+      "request_resubmitted": "{{charity}} completed and resent a request: {{what}}",
+      "report_submitted": "New abuse report from {{charity}} about “{{name}}”",
+      "case_funded_other": "The case “{{name}}” by {{charity}} reached its target"
     }
   }
 }

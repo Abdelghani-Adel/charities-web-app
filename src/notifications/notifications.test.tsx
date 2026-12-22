@@ -31,8 +31,8 @@ const opened = news('n3', {
 })
 
 /** Keeps what was read, as the API does. */
-function setUp(items: Notification[]) {
-  const server = stubApi(makeUser('charity_employee'))
+function setUp(items: Notification[], role: 'charity_employee' | 'admin' = 'charity_employee') {
+  const server = stubApi(makeUser(role))
   const page = (shown: Notification[]) => {
     const unread = items.filter((one) => !one.isRead).length
     return json(200, {
@@ -118,13 +118,26 @@ it('asks for the count again every minute', async () => {
   await screen.findByRole('button', { name: 'Notifications, unread: 1' })
 })
 
-it('takes admins to what waits for them, if they decide anything', async () => {
-  const server = stubApi(
-    makeUser('admin', { permissions: ['indigents.search', 'indigents.review'] }),
+it('links an admin to the inbox and to their own pages', async () => {
+  const from = { ...subject, own: false, charity: { nameAr: 'النور', nameEn: 'Al Nour' } }
+  setUp(
+    [
+      news('n4', { type: 'request_submitted', subject: { ...from, requestType: 'add' } }),
+      news('n5', { type: 'report_submitted', subject: from }),
+      news('n6', { type: 'case_funded', subject: { ...from, name: 'Surgery' } }),
+    ],
+    'admin',
   )
-  server.handlers['/api/notifications/unread-count'] = () => json(200, { count: 7 })
-  open('/admin')
+  open('/admin/notifications')
+  for (const [name, href] of [
+    [/New request from Al Nour: add “سعيد”/, '/admin/inbox/e-n4'],
+    [/New abuse report from Al Nour about “سعيد”/, '/admin/inbox/reports/e-n5'],
+    [/“Surgery” by Al Nour reached its target/, '/admin/fundraising/e-n6'],
+  ] as const)
+    expect(await screen.findByRole('link', { name })).toHaveAttribute('href', href)
+  const bell = await screen.findByRole('button', { name: 'Notifications, unread: 3' })
+  fireEvent.keyDown(bell, { key: 'Enter' })
   expect(
-    await screen.findByRole('link', { name: 'Review inbox, waiting for a decision: 7' }),
-  ).toHaveAttribute('href', '/admin/inbox')
+    await screen.findByRole('menuitem', { name: 'Show all notifications' }),
+  ).toHaveAttribute('href', '/admin/notifications')
 })

@@ -4,9 +4,12 @@ import { api, type Page, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export type NotificationType =
+  | 'request_submitted'
+  | 'request_resubmitted'
   | 'request_approved'
   | 'request_rejected'
   | 'request_returned'
+  | 'report_submitted'
   | 'report_confirmed'
   | 'report_rejected'
   | 'report_withdrawn'
@@ -32,7 +35,7 @@ export interface Notification {
     requestType: RequestType | null
     /** Sent or opened by the user's own charity */
     own: boolean
-    /** Cases only: the charity that opened it */
+    /** Whose request, report or case it is */
     charity: Named | null
     /** What the reviewer wrote */
     note: string | null
@@ -41,7 +44,7 @@ export interface Notification {
 
 export const notificationsKey = ['notifications']
 
-/** The number on the bell: unread news, or what waits for an admin's decision. */
+/** The number on the bell. */
 export const unreadCountQuery = queryOptions({
   queryKey: [...notificationsKey, 'count'],
   queryFn: () => api.get<{ count: number }>('/notifications/unread-count'),

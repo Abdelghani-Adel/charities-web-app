@@ -126,7 +126,7 @@ function Decision({ id, back }: { id: string; back: ReturnType<typeof inbox> }) 
     onDone: () => {
       // Confirming flags the person
       void queryClient.invalidateQueries({ queryKey: registryKey })
-      // One less waits behind the bell
+      // Decided, so no longer unread
       void queryClient.invalidateQueries({ queryKey: notificationsKey })
       void navigate(back)
     },
