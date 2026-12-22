@@ -1,6 +1,6 @@
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { Permission } from '@/auth/types'
-import { api } from '@/lib/api'
+import { api, type Page } from '@/lib/api'
 
 /** What the super admin can hand to an admin (backend-core: auth/permissions.ts). */
 export const GRANTABLE = [
@@ -27,10 +27,12 @@ export interface Admin {
 
 export const adminsKey = ['admins']
 
-export const adminsQuery = queryOptions({
-  queryKey: adminsKey,
-  queryFn: () => api.get<Admin[]>('/admins'),
-})
+export const adminsQuery = (page: number) =>
+  queryOptions({
+    queryKey: [...adminsKey, page],
+    queryFn: () => api.get<Page<Admin>>(`/admins?page=${page}`),
+    placeholderData: keepPreviousData,
+  })
 
 /** Translation key: permission names hold a dot, which separates keys there. */
 export const permissionKey = (permission: Grantable) =>

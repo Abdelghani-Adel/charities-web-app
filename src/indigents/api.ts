@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { api } from '@/lib/api'
+import { api, type Page, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export const MARITAL_STATUSES = ['single', 'married', 'divorced', 'widowed'] as const
@@ -74,12 +74,6 @@ export type LookupResult =
   | { result: 'pending' | 'changes_requested'; requestId: string | null }
   | { result: 'none' }
 
-interface Page<T> {
-  total: number
-  pageSize: number
-  items: T[]
-}
-
 /** People and requests change together (an approval adds a person), so they refresh together. */
 export const registryKey = ['registry']
 
@@ -115,13 +109,10 @@ export const indigentQuery = (id: string) =>
 export const requestsQuery = (filters: { status?: RequestStatus; page: number }) =>
   queryOptions({
     queryKey: [...registryKey, 'requests', filters],
-    queryFn: () => {
-      const query = new URLSearchParams({ page: String(filters.page) })
-      if (filters.status) query.set('status', filters.status)
-      return api.get<Page<RequestRow> & { counts: Record<RequestStatus, number> }>(
-        `/indigent-requests?${query}`,
-      )
-    },
+    queryFn: () =>
+      api.get<Page<RequestRow> & { counts: Record<RequestStatus, number> }>(
+        `/indigent-requests?${toQuery(filters)}`,
+      ),
     placeholderData: keepPreviousData,
   })
 

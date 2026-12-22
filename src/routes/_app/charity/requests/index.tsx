@@ -2,12 +2,9 @@ import { createFileRoute, Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
-import { requestsQuery } from '@/indigents/api'
 import { RequestsTable } from '@/indigents/requests-table'
 
 export const Route = createFileRoute('/_app/charity/requests/')({
-  loader: ({ context }) =>
-    context.queryClient.ensureQueryData(requestsQuery({ status: undefined, page: 1 })),
   component: MyRequestsPage,
 })
 

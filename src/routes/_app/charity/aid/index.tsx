@@ -1,11 +1,12 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { parseAsStringLiteral } from 'nuqs'
 import { useTranslation } from 'react-i18next'
 import { AidNotes, AidValue, CategoryFilter, VisibilityBadge } from '@/aid/aid-parts'
-import { type AidFilters, givenAidQuery, VISIBILITIES, type Visibility } from '@/aid/api'
+import { givenAidQuery, VISIBILITIES, type Visibility } from '@/aid/api'
 import { RecordAidButton } from '@/aid/record-aid-button'
 import { today } from '@/aid/schemas'
+import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Badge } from '@/components/ui/badge'
@@ -21,10 +22,11 @@ import {
 } from '@/components/ui/table'
 import { formatDay, formatMonth, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
+import { parseAsIdOf, useFilters } from '@/lib/use-filters'
 import { listsQuery } from '@/lists/api'
 
 export const Route = createFileRoute('/_app/charity/aid/')({
-  loader: ({ context }) => context.queryClient.ensureQueryData(givenAidQuery({ page: 1 })),
+  loader: ({ context }) => context.queryClient.ensureQueryData(listsQuery),
   component: AidPage,
 })
 
@@ -41,12 +43,23 @@ function recentMonths() {
 /** The aid the user's own charity gave. */
 function AidPage() {
   const { t } = useTranslation()
-  const [filters, setFilters] = useState<AidFilters>({ page: 1 })
   const { data: lists } = useSuspenseQuery(listsQuery)
-  const { data, error } = useQuery(givenAidQuery(filters))
+  const months = recentMonths()
+  const { filters, setFilters, page, setPage, filtered } = useFilters({
+    month: parseAsStringLiteral(months),
+    category: parseAsIdOf(lists.aidCategories),
+    visibility: parseAsStringLiteral(VISIBILITIES),
+  })
+  const { data, error } = useQuery(
+    givenAidQuery({
+      month: filters.month ?? undefined,
+      categoryId: filters.category ?? undefined,
+      visibility: filters.visibility ?? undefined,
+      page,
+    }),
+  )
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
-  const filtered = !!(filters.month || filters.categoryId || filters.visibility)
 
   return (
     <>
@@ -56,12 +69,10 @@ function AidPage() {
             className="sm:w-44"
             aria-label={t('aid.month')}
             value={filters.month ?? ''}
-            onChange={(e) =>
-              setFilters({ ...filters, month: e.target.value || undefined, page: 1 })
-            }
+            onChange={(e) => setFilters({ month: e.target.value || null })}
           >
             <option value="">{t('aid.anyMonth')}</option>
-            {recentMonths().map((month) => (
+            {months.map((month) => (
               <option key={month} value={month}>
                 {formatMonth(month)}
               </option>
@@ -69,19 +80,15 @@ function AidPage() {
           </NativeSelect>
           <CategoryFilter
             categories={lists.aidCategories}
-            value={filters.categoryId}
-            onValueChange={(categoryId) => setFilters({ ...filters, categoryId, page: 1 })}
+            value={filters.category}
+            onValueChange={(category) => setFilters({ category })}
           />
           <NativeSelect
             className="sm:w-44"
             aria-label={t('aid.fields.visibility')}
             value={filters.visibility ?? ''}
             onChange={(e) =>
-              setFilters({
-                ...filters,
-                visibility: (e.target.value || undefined) as Visibility | undefined,
-                page: 1,
-              })
+              setFilters({ visibility: (e.target.value || null) as Visibility | null })
             }
           >
             <option value="">{t('aid.anyVisibility')}</option>
@@ -91,6 +98,7 @@ function AidPage() {
               </option>
             ))}
           </NativeSelect>
+          <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
         </div>
         <RecordAidButton />
       </div>
@@ -149,10 +157,10 @@ function AidPage() {
           </TableBody>
         </Table>
         <Pager
-          page={filters.page}
+          page={page}
           pageSize={data.pageSize}
           total={data.total}
-          onPage={(page) => setFilters({ ...filters, page })}
+          onPage={setPage}
         />
       </Card>
     </>

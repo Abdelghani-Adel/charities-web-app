@@ -5,15 +5,21 @@ import { AidHistory } from '@/aid/aid-history'
 import { RecordAidButton } from '@/aid/record-aid-button'
 import { PageHeader } from '@/components/page-header'
 import { Card, CardContent } from '@/components/ui/card'
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import { SectionPlaceholder } from '@/layout/section-placeholder'
 import { formatDate } from '@/lib/format'
 import { localName } from '@/lib/local-name'
+import { useTab } from '@/lib/use-filters'
 import { indigentQuery } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
 import { IndigentFacts } from './indigent-facts'
 
+const TABS = ['details', 'aids', 'reports'] as const
+
 /** One person's file. The same for both sides of the app. */
 export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   const { t } = useTranslation()
+  const [tab, setTab] = useTab(TABS)
   const { data: person } = useSuspenseQuery(indigentQuery(id))
   return (
     <>
@@ -28,12 +34,28 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
           <span>{t('indigents.addedBy', { name: localName(person.createdByCharity) })}</span>
         )}
       </div>
-      <AidHistory indigentId={id} />
-      <Card>
-        <CardContent>
-          <IndigentFacts data={person} />
-        </CardContent>
-      </Card>
+      <Tabs value={tab} onValueChange={setTab}>
+        <TabsList aria-label={t('indigents.tabs.label')}>
+          {TABS.map((key) => (
+            <TabsTrigger key={key} value={key}>
+              {t(`indigents.tabs.${key}`)}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+        <TabsContent value="details">
+          <Card>
+            <CardContent>
+              <IndigentFacts data={person} />
+            </CardContent>
+          </Card>
+        </TabsContent>
+        <TabsContent value="aids">
+          <AidHistory indigentId={id} />
+        </TabsContent>
+        <TabsContent value="reports">
+          <SectionPlaceholder />
+        </TabsContent>
+      </Tabs>
     </>
   )
 }

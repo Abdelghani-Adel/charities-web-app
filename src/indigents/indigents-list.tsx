@@ -1,12 +1,13 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { Link, type LinkProps } from '@tanstack/react-router'
-import { Search } from 'lucide-react'
-import { type ReactNode, useEffect, useState } from 'react'
+import { parseAsBoolean, parseAsStringLiteral } from 'nuqs'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
+import { SearchBox } from '@/components/search-box'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
   Table,
@@ -19,10 +20,11 @@ import {
 import { formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { cleanNationalId, readNationalId } from '@/lib/national-id'
+import { parseAsIdOf, useFilters } from '@/lib/use-filters'
+import { usePrivateSearch } from '@/lib/use-private-search'
 import { listsQuery } from '@/lists/api'
 import {
   INDIGENT_STATUSES,
-  type IndigentFilters,
   type IndigentRow,
   indigentsQuery,
   type IndigentStatus,
@@ -51,56 +53,45 @@ export function IndigentsList({
   unlisted?: (nationalId: string) => ReactNode
 }) {
   const { t } = useTranslation()
-  const [text, setText] = useState('')
-  const [filters, setFilters] = useState<IndigentFilters>({ q: '', page: 1 })
-  // Search once typing pauses
-  useEffect(() => {
-    const timer = setTimeout(
-      () => setFilters((f) => (f.q === text.trim() ? f : { ...f, q: text.trim(), page: 1 })),
-      300,
-    )
-    return () => clearTimeout(timer)
-  }, [text])
   const { data: lists } = useSuspenseQuery(listsQuery)
-  const { data, error, isPlaceholderData } = useQuery(indigentsQuery(filters))
-  const filtered = !!(
-    filters.q ||
-    filters.status ||
-    filters.districtId ||
-    filters.typeId ||
-    filters.served
+  const { filters, setFilters, page, setPage, filtered } = useFilters({
+    status: parseAsStringLiteral(INDIGENT_STATUSES),
+    type: parseAsIdOf(lists.indigentTypes),
+    area: parseAsIdOf(lists.districts),
+    served: parseAsBoolean,
+  })
+  const [q, setQ] = usePrivateSearch()
+  const { data, error, isPlaceholderData } = useQuery(
+    indigentsQuery({
+      q,
+      status: filters.status ?? undefined,
+      typeId: filters.type ?? undefined,
+      districtId: filters.area ?? undefined,
+      served: (selection && filters.served) ?? undefined,
+      page,
+    }),
   )
 
-  const searchedId = readNationalId(filters.q) && cleanNationalId(filters.q)
+  const searchedId = readNationalId(q) && cleanNationalId(q)
 
   return (
     <>
       <div className="flex flex-col gap-3 shell:flex-row shell:items-center shell:justify-between">
         <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <div className="relative w-full sm:max-w-105">
-            <Search
-              aria-hidden
-              className="absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
-            />
-            <Input
-              type="search"
-              className="ps-9"
-              aria-label={t('indigents.search')}
-              placeholder={t('indigents.search')}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-            />
-          </div>
+          <SearchBox
+            label={t('indigents.search')}
+            value={q}
+            onSearch={(text) => {
+              setQ(text)
+              if (page > 1) setPage(1)
+            }}
+          />
           <NativeSelect
             className="sm:w-44"
             aria-label={t('indigents.fields.status')}
             value={filters.status ?? ''}
             onChange={(e) =>
-              setFilters({
-                ...filters,
-                status: (e.target.value || undefined) as IndigentStatus | undefined,
-                page: 1,
-              })
+              setFilters({ status: (e.target.value || null) as IndigentStatus | null })
             }
           >
             <option value="">{t('indigents.anyStatus')}</option>
@@ -112,8 +103,8 @@ export function IndigentsList({
           </NativeSelect>
           {(
             [
-              ['typeId', 'types', 'anyType', lists.indigentTypes],
-              ['districtId', 'area', 'anyArea', lists.districts],
+              ['type', 'types', 'anyType', lists.indigentTypes],
+              ['area', 'area', 'anyArea', lists.districts],
             ] as const
           ).map(([key, label, any, items]) => (
             <NativeSelect
@@ -121,9 +112,7 @@ export function IndigentsList({
               className="sm:w-40"
               aria-label={t(`indigents.fields.${label}`)}
               value={filters[key] ?? ''}
-              onChange={(e) =>
-                setFilters({ ...filters, [key]: e.target.value || undefined, page: 1 })
-              }
+              onChange={(e) => setFilters({ [key]: e.target.value || null })}
             >
               <option value="">{t(`indigents.${any}`)}</option>
               {items.map((item) => (
@@ -139,13 +128,18 @@ export function IndigentsList({
                 type="checkbox"
                 className="size-4 accent-primary"
                 checked={!!filters.served}
-                onChange={(e) =>
-                  setFilters({ ...filters, served: e.target.checked || undefined, page: 1 })
-                }
+                onChange={(e) => setFilters({ served: e.target.checked || null })}
               />
               {t('indigents.served')}
             </label>
           )}
+          <ClearFilters
+            shown={filtered || !!q}
+            onClear={() => {
+              setQ('')
+              setFilters(null)
+            }}
+          />
         </div>
         <div className="flex flex-wrap gap-2">
           {actions}
@@ -222,17 +216,17 @@ export function IndigentsList({
                     colSpan={COLUMNS.length + (selection ? 1 : 0)}
                     className="py-10 text-center whitespace-normal text-muted-foreground"
                   >
-                    {t(filtered ? 'indigents.noMatch' : 'indigents.empty')}
+                    {t(filtered || q ? 'indigents.noMatch' : 'indigents.empty')}
                   </TableCell>
                 </TableRow>
               )}
             </TableBody>
           </Table>
           <Pager
-            page={filters.page}
+            page={page}
             pageSize={data.pageSize}
             total={data.total}
-            onPage={(page) => setFilters({ ...filters, page })}
+            onPage={setPage}
           />
         </Card>
       )}

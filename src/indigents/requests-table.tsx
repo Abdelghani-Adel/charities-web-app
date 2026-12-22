@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { cn } from 'cn'
-import { useState } from 'react'
+import { parseAsStringLiteral } from 'nuqs'
 import { useTranslation } from 'react-i18next'
 import { Pager } from '@/components/pager'
 import { ErrorPage, PendingPage } from '@/components/status-page'
@@ -16,8 +16,11 @@ import {
 } from '@/components/ui/table'
 import { formatDateTime, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
+import { useFilters } from '@/lib/use-filters'
 import { REQUEST_STATUSES, requestsQuery, type RequestRow, type RequestStatus } from './api'
 import { RequestStatusBadge } from './badges'
+
+const STATUSES = ['all', ...REQUEST_STATUSES] as const
 
 /** Add requests by status: the reviewer's inbox, or a charity's own requests. */
 export function RequestsTable({
@@ -31,31 +34,34 @@ export function RequestsTable({
   linkTo: (request: RequestRow) => LinkProps
 }) {
   const { t } = useTranslation()
-  const [filters, setFilters] = useState({ status: initial, page: 1 })
-  // The route loads the first page; another filter keeps the old rows until the new ones arrive
-  const { data, error } = useQuery(requestsQuery(filters))
+  const { filters, setFilters, page, setPage } = useFilters({
+    status: parseAsStringLiteral(STATUSES).withDefault(initial ?? 'all'),
+  })
+  const shown = filters.status
+  const { data, error } = useQuery(
+    requestsQuery({ status: shown === 'all' ? undefined : shown, page }),
+  )
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
   const all = Object.values(data.counts).reduce((a, b) => a + b, 0)
-  const tabs = [undefined, ...REQUEST_STATUSES]
   const columns = ['person', 'nationalId', side === 'admin' ? 'charity' : 'by', 'date', 'status']
 
   return (
     <Card className="gap-0 py-0">
       <div role="group" aria-label={t('requests.filter')} className="flex flex-wrap gap-1 border-b p-3">
-        {tabs.map((status) => (
+        {STATUSES.map((status) => (
           <button
-            key={status ?? 'all'}
+            key={status}
             type="button"
-            aria-pressed={filters.status === status}
+            aria-pressed={shown === status}
             className={cn(
               'rounded-lg px-3 py-1.5 font-medium text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
               'aria-pressed:bg-primary-soft aria-pressed:text-primary',
             )}
-            onClick={() => setFilters({ status, page: 1 })}
+            onClick={() => setFilters({ status })}
           >
-            {t(status ? `requests.status.${status}` : 'requests.all')} (
-            {formatNumber(status ? data.counts[status] : all)})
+            {t(status === 'all' ? 'requests.all' : `requests.status.${status}`)} (
+            {formatNumber(status === 'all' ? all : data.counts[status])})
           </button>
         ))}
       </div>
@@ -103,17 +109,17 @@ export function RequestsTable({
                 colSpan={columns.length}
                 className="py-10 text-center whitespace-normal text-muted-foreground"
               >
-                {t(filters.status === 'pending' ? 'requests.nonePending' : 'requests.none')}
+                {t(shown === 'pending' ? 'requests.nonePending' : 'requests.none')}
               </TableCell>
             </TableRow>
           )}
         </TableBody>
       </Table>
       <Pager
-        page={filters.page}
+        page={page}
         pageSize={data.pageSize}
         total={data.total}
-        onPage={(page) => setFilters({ ...filters, page })}
+        onPage={setPage}
       />
     </Card>
   )

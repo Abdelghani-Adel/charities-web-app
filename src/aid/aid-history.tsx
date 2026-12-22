@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUser } from '@/auth/use-user'
+import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Badge } from '@/components/ui/badge'
@@ -16,6 +16,7 @@ import {
 } from '@/components/ui/table'
 import { formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
+import { parseAsIdOf, useFilters } from '@/lib/use-filters'
 import { listsQuery } from '@/lists/api'
 import { AidNotes, AidValue, CategoryFilter, VisibilityBadge } from './aid-parts'
 import { aidHistoryQuery } from './api'
@@ -26,9 +27,13 @@ const COLUMNS = ['date', 'category', 'value', 'charity', 'visibility', 'notes'] 
 export function AidHistory({ indigentId }: { indigentId: string }) {
   const { t } = useTranslation()
   const { charity } = useUser()
-  const [filters, setFilters] = useState<{ categoryId?: string; page: number }>({ page: 1 })
   const { data: lists } = useSuspenseQuery(listsQuery)
-  const { data, error } = useQuery(aidHistoryQuery(indigentId, filters))
+  const { filters, setFilters, page, setPage, filtered } = useFilters({
+    category: parseAsIdOf(lists.aidCategories),
+  })
+  const { data, error } = useQuery(
+    aidHistoryQuery(indigentId, { categoryId: filters.category ?? undefined, page }),
+  )
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
 
@@ -39,11 +44,14 @@ export function AidHistory({ indigentId }: { indigentId: string }) {
           <h2 className="text-base font-semibold">{t('aid.history.title')}</h2>
           {charity && <p className="text-xs text-muted-foreground">{t('aid.history.scope')}</p>}
         </div>
-        <CategoryFilter
-          categories={lists.aidCategories}
-          value={filters.categoryId}
-          onValueChange={(categoryId) => setFilters({ categoryId, page: 1 })}
-        />
+        <div className="flex flex-col gap-3 sm:flex-row-reverse">
+          <CategoryFilter
+            categories={lists.aidCategories}
+            value={filters.category}
+            onValueChange={(category) => setFilters({ category })}
+          />
+          <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
+        </div>
       </div>
       <Table>
         <TableHeader>
@@ -81,17 +89,17 @@ export function AidHistory({ indigentId }: { indigentId: string }) {
                 colSpan={COLUMNS.length}
                 className="py-8 text-center whitespace-normal text-muted-foreground"
               >
-                {t(filters.categoryId ? 'aid.noMatch' : 'aid.history.empty')}
+                {t(filtered ? 'aid.noMatch' : 'aid.history.empty')}
               </TableCell>
             </TableRow>
           )}
         </TableBody>
       </Table>
       <Pager
-        page={filters.page}
+        page={page}
         pageSize={data.pageSize}
         total={data.total}
-        onPage={(page) => setFilters({ ...filters, page })}
+        onPage={setPage}
       />
     </Card>
   )

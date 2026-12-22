@@ -94,8 +94,15 @@ it('goes from an unknown National ID to a request for review', async () => {
   )
   fireEvent.change(screen.getByLabelText('Type'), { target: { value: 't2' } })
   await waitFor(() => expect(searches.at(-1)).toMatchObject({ q: '', typeId: 't2' }))
+  await waitFor(() => expect(app.path()).toBe('/charity/indigents?type=t2'))
   type(/^Search by name/, 'nobody')
   await screen.findByText('No beneficiary matches your search.')
+  // A name or National ID stays out of the address
+  expect(app.path()).toBe('/charity/indigents?type=t2')
+  await click('Clear filters')
+  await screen.findByRole('link', { name: 'سعيد إبراهيم' })
+  expect(screen.getByLabelText(/^Search by name/)).toHaveValue('')
+  await waitFor(() => expect(app.path()).toBe('/charity/indigents'))
   type(/^Search by name/, '٢٩٨١١٠٥٣١٠٠٨٢٢')
   await click('Add a new beneficiary', 'link')
 
@@ -185,7 +192,7 @@ it('checks a file before importing it', async () => {
     unknown: { districts: ['المريخ'], types: [] },
   }
   const imported: Record<string, unknown>[] = []
-  server.handlers['/api/charities'] = () => json(200, [])
+  server.handlers['/api/charities/options'] = () => json(200, [])
   server.handlers['POST /api/indigents/import/check'] = () => json(200, result)
   server.handlers['POST /api/indigents/import'] = (body) => {
     imported.push(body)

@@ -63,7 +63,7 @@ function CharityPage() {
           </div>
         </CardContent>
       </Card>
-      <CharityUsers charityId={charityId} users={charity.users} />
+      <CharityUsers charityId={charityId} />
     </>
   )
 }

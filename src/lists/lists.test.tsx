@@ -1,13 +1,16 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import i18n from '@/i18n'
-import { json, open, stubApi } from '@/test/app'
+import { json, listOf, open, stubApi } from '@/test/app'
 import { lists } from '@/test/lists'
 import { makeUser } from '@/test/users'
 import type { Lists } from './api'
 
 const click = async (name: string | RegExp) =>
   fireEvent.click(await screen.findByRole('button', { name }))
+// Radix opens a tab on mouse down
+const openTab = async (name: string) =>
+  fireEvent.mouseDown(await screen.findByRole('tab', { name }))
 const type = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
@@ -31,7 +34,7 @@ it('lets an admin with the permission add an aid category', async () => {
     return json(201, { id: 'a2' })
   }
   open('/admin/lists')
-  await click('Aid categories (1)')
+  await openTab('Aid categories (1)')
   await click('Add category')
   type(/^Name \(Arabic\)/, 'بطاطين')
   type(/^Measured in/, 'quantity')
@@ -57,8 +60,9 @@ it('switches an area off', async () => {
     sent = body
     return new Response(null, { status: 204 })
   }
-  open('/admin/lists')
-  await click('Areas (3)')
+  const app = open('/admin/lists')
+  await openTab('Areas (3)')
+  await waitFor(() => expect(app.path()).toBe('/admin/lists?tab=districts'))
   await click('Edit الدهار')
   fireEvent.click(screen.getByRole('checkbox'))
   await click('Save changes')
@@ -76,8 +80,8 @@ it('keeps the lists from an admin without the permission', async () => {
 it('gives an admin the permission to manage lists', async () => {
   const server = stubApi(makeUser('super_admin'))
   let sent: unknown
-  server.handlers['/api/admins'] = () =>
-    json(200, [
+  server.handlers['/api/admins?page=1'] = () =>
+    listOf([
       {
         id: 'u7',
         fullName: 'خالد يوسف',

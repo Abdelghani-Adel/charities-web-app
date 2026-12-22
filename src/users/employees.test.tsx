@@ -2,7 +2,7 @@ import { fireEvent, screen, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import type { CharityUser } from '@/charities/api'
 import i18n from '@/i18n'
-import { json, open, stubApi } from '@/test/app'
+import { json, listOf, open, stubApi } from '@/test/app'
 import { makeUser } from '@/test/users'
 
 const account = (overrides: Partial<CharityUser>): CharityUser => ({
@@ -32,8 +32,8 @@ beforeEach(async () => {
 })
 
 it('lets an owner manage employees and their passwords, but not their own account', async () => {
-  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users'] = () =>
-    json(200, [account({}), mona])
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({}), mona])
   open('/charity/employees')
   const employee = await rowOf('Mona')
   expect(employee.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
@@ -45,7 +45,7 @@ it('lets an owner manage employees and their passwords, but not their own accoun
 it('adds an employee and shows them in the list', async () => {
   const server = stubApi(makeUser('charity_owner'))
   let users = [account({})]
-  server.handlers['GET /api/charities/c1/users'] = () => json(200, users)
+  server.handlers['/api/charities/c1/users?page=1'] = () => listOf(users)
   server.handlers['POST /api/charities/c1/users'] = (body) => {
     users = [...users, account({ ...body, id: 'u3', role: 'charity_employee' })]
     return json(201, { id: 'u3' })

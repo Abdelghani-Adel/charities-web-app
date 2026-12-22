@@ -1,4 +1,4 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -7,6 +7,8 @@ import { AddAdminDialog } from '@/admins/add-admin-dialog'
 import { type Admin, adminsKey, adminsQuery, permissionKey } from '@/admins/api'
 import { PermissionsDialog } from '@/admins/permissions-dialog'
 import { requireAny } from '@/auth/access'
+import { Pager } from '@/components/pager'
+import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardHeader, CardTitle } from '@/components/ui/card'
@@ -19,12 +21,12 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDateTime } from '@/lib/format'
+import { usePage } from '@/lib/use-filters'
 import { UserActions } from '@/users/user-actions'
 import { UserStatusBadge } from '@/users/user-status-badge'
 
 export const Route = createFileRoute('/_app/admin/users')({
   beforeLoad: ({ context }) => requireAny(context.user, 'admins.manage'),
-  loader: ({ context }) => context.queryClient.ensureQueryData(adminsQuery),
   component: AdminsPage,
 })
 
@@ -32,15 +34,18 @@ const COLUMNS = ['name', 'permissions', 'lastLogin', 'status', 'actions'] as con
 
 function AdminsPage() {
   const { t } = useTranslation()
-  const { data: admins } = useSuspenseQuery(adminsQuery)
+  const [page, setPage] = usePage()
+  const { data, error } = useQuery(adminsQuery(page))
   const [adding, setAdding] = useState(false)
   const [granting, setGranting] = useState<Admin | null>(null)
+  if (error) return <ErrorPage error={error} reset={() => undefined} />
+  if (!data) return <PendingPage />
 
   return (
     <>
       <p className="text-muted-foreground">{t('admins.intro')}</p>
-      <Card className="pb-0">
-        <CardHeader>
+      <Card className="gap-0 pb-0">
+        <CardHeader className="pb-4">
           <CardTitle className="self-center">{t('admins.title')}</CardTitle>
           <CardAction>
             <Button size="sm" onClick={() => setAdding(true)}>
@@ -60,7 +65,7 @@ function AdminsPage() {
             </TableRow>
           </TableHeader>
           <TableBody>
-            {admins.map((admin) => (
+            {data.items.map((admin) => (
               <TableRow key={admin.id}>
                 <TableCell>
                   <span className="font-semibold">{admin.fullName}</span>
@@ -93,7 +98,7 @@ function AdminsPage() {
                 </TableCell>
               </TableRow>
             ))}
-            {!admins.length && (
+            {!data.items.length && (
               <TableRow>
                 <TableCell
                   colSpan={COLUMNS.length}
@@ -105,6 +110,12 @@ function AdminsPage() {
             )}
           </TableBody>
         </Table>
+        <Pager
+          page={page}
+          pageSize={data.pageSize}
+          total={data.total}
+          onPage={(next) => void setPage(next)}
+        />
       </Card>
       {adding && <AddAdminDialog onClose={() => setAdding(false)} />}
       {granting && <PermissionsDialog admin={granting} onClose={() => setGranting(null)} />}

@@ -1,9 +1,9 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import i18n from '@/i18n'
-import { json, open, stubApi } from '@/test/app'
+import { json, listOf, open, stubApi } from '@/test/app'
 import { makeUser } from '@/test/users'
-import type { Charity, CharityRow } from './api'
+import type { Charity, CharityRow, CharityUser } from './api'
 
 const row = (overrides: Partial<CharityRow>): CharityRow => ({
   id: 'c1',
@@ -28,19 +28,18 @@ const charity: Charity = {
   address: null,
   status: 'active',
   createdAt: '2026-12-11T10:00:00Z',
-  users: [
-    {
-      id: 'u9',
-      fullName: 'سامية فؤاد',
-      username: 'alamal.owner',
-      phone: null,
-      role: 'charity_owner',
-      isActive: true,
-      mustChangePassword: false,
-      lastLoginAt: null,
-    },
-  ],
 }
+const owner: CharityUser = {
+  id: 'u9',
+  fullName: 'سامية فؤاد',
+  username: 'alamal.owner',
+  phone: null,
+  role: 'charity_owner',
+  isActive: true,
+  mustChangePassword: false,
+  lastLoginAt: null,
+}
+const USERS = '/api/charities/c1/users?page=1'
 
 const type = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -49,16 +48,28 @@ beforeEach(async () => {
   await i18n.changeLanguage('en')
 })
 
-it('finds a charity whichever way the name is spelled', async () => {
-  stubApi(makeUser('super_admin')).handlers['/api/charities'] = () =>
-    json(200, [row({}), row({ id: 'c2', nameAr: 'مؤسسة النور', licenseNumber: '0981/2018' })])
-  open('/admin/charities')
+it('keeps the search and page of the list in the address', async () => {
+  const server = stubApi(makeUser('super_admin'))
+  const second = row({ id: 'c2', nameAr: 'مؤسسة النور' })
+  server.handlers['/api/charities?page=1'] = () => listOf([row({})], 26)
+  server.handlers['/api/charities?page=2'] = () => listOf([second], 26)
+  server.handlers['/api/charities?q=0981&page=1'] = () => listOf([second])
+  const app = open('/admin/charities?page=2')
   await screen.findByText('مؤسسة النور')
-  type(/Search by charity/, 'الامل')
-  expect(screen.queryByText('مؤسسة النور')).not.toBeInTheDocument()
-  type(/Search by charity/, '٠٩٨١')
-  expect(screen.getByText('مؤسسة النور')).toBeInTheDocument()
-  expect(screen.queryByText('جمعية الأمل')).not.toBeInTheDocument()
+  screen.getByText('Page 2 of 2')
+  fireEvent.click(screen.getByRole('button', { name: 'Previous page' }))
+  await screen.findByText('جمعية الأمل')
+  await waitFor(() => expect(app.path()).toBe('/admin/charities'))
+
+  fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+  await waitFor(() => expect(app.path()).toBe('/admin/charities?page=2'))
+  type(/Search by charity/, '0981')
+  await waitFor(() => expect(app.path()).toBe('/admin/charities?q=0981'))
+  await waitFor(() => expect(screen.queryByText(/^Page/)).not.toBeInTheDocument())
+  fireEvent.click(screen.getByRole('button', { name: 'Clear filters' }))
+  await screen.findByText('جمعية الأمل')
+  expect(screen.getByLabelText(/Search by charity/)).toHaveValue('')
+  await waitFor(() => expect(app.path()).toBe('/admin/charities'))
 })
 
 it('checks the form, shows a taken username, then registers', async () => {
@@ -71,6 +82,7 @@ it('checks the form, shows a taken username, then registers', async () => {
       : json(201, { id: 'c1' })
   }
   server.handlers['/api/charities/c1'] = () => json(200, charity)
+  server.handlers[USERS] = () => listOf([owner])
   const app = open('/admin/charities/new')
   const submit = async () =>
     fireEvent.click(await screen.findByRole('button', { name: /Register charity and/ }))
@@ -98,6 +110,7 @@ it('asks before suspending', async () => {
   const server = stubApi(makeUser('super_admin'))
   let status: Charity['status'] = 'active'
   server.handlers['/api/charities/c1'] = () => json(200, { ...charity, status })
+  server.handlers[USERS] = () => listOf([owner])
   server.handlers['/api/charities/c1/suspend'] = () => {
     status = 'suspended'
     return new Response(null, { status: 204 })
@@ -112,7 +125,9 @@ it('asks before suspending', async () => {
 
 it('hides the password button from an admin who may not reset passwords', async () => {
   const admin = makeUser('admin', { permissions: ['charities.manage'] })
-  stubApi(admin).handlers['/api/charities/c1'] = () => json(200, charity)
+  const server = stubApi(admin)
+  server.handlers['/api/charities/c1'] = () => json(200, charity)
+  server.handlers[USERS] = () => listOf([owner])
   open('/admin/charities/c1')
   await screen.findByRole('button', { name: 'Deactivate' })
   expect(screen.queryByRole('button', { name: 'Password' })).not.toBeInTheDocument()

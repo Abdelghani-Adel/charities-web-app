@@ -1,0 +1,65 @@
+import { useNavigate } from '@tanstack/react-router'
+import {
+  createParser,
+  parseAsStringLiteral,
+  type UseQueryStatesKeysMap,
+  useQueryState,
+  useQueryStates,
+  type Values,
+} from 'nuqs'
+
+/** The API refuses pages outside this range; a mistyped address gets the first one. */
+const parseAsPage = createParser({
+  parse: (text) => {
+    const page = Number(text)
+    return Number.isInteger(page) && page >= 1 && page <= 100_000 ? page : null
+  },
+  serialize: String,
+})
+  .withDefault(1)
+  .withOptions({ history: 'push' })
+
+/** The page of a list, kept in the address. */
+export const usePage = () => useQueryState('page', parseAsPage)
+
+/** For a filter by an entry of a managed list; an id that is not on it is ignored. */
+export const parseAsIdOf = (items: { id: string }[]) =>
+  parseAsStringLiteral(items.map((item) => item.id))
+
+/**
+ * A list's filters and page, kept in the address (see CLAUDE.md, "Lists").
+ * Any change of filter goes back to the first page.
+ */
+export function useFilters<T extends UseQueryStatesKeysMap>(parsers: T) {
+  const [filters, setValues] = useQueryStates(parsers, { history: 'push' })
+  const [page, setPage] = usePage()
+  const setFilters = (
+    /** null clears them all */
+    changes: { [K in keyof T]?: Values<T>[K] | null } | null,
+    // Typing should not fill the browser's history
+    options: { history: 'push' | 'replace' } = { history: 'push' },
+  ) => {
+    void setValues(changes as Parameters<typeof setValues>[0], options)
+    void setPage(null, options)
+  }
+  return {
+    filters,
+    setFilters,
+    page,
+    setPage: (next: number) => void setPage(next),
+    filtered: Object.values(filters).some((value) => value !== null && value !== ''),
+  }
+}
+
+/** The open tab, kept in the address. Opening another drops the filters and page of the one left. */
+export function useTab<T extends string>(tabs: readonly [T, ...T[]]) {
+  const navigate = useNavigate()
+  const [tab] = useQueryState('tab', parseAsStringLiteral(tabs))
+  const setTab = (next: string) =>
+    void navigate({
+      to: '.',
+      search: { tab: next === tabs[0] ? undefined : next } as never,
+      resetScroll: false,
+    })
+  return [tab ?? tabs[0], setTab] as const
+}

@@ -1,8 +1,6 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ForbiddenError, requireAny } from '@/auth/access'
-import { charityUsersQuery } from '@/charities/api'
 import { CharityUsers } from '@/users/charity-users'
 
 export const Route = createFileRoute('/_app/charity/employees')({
@@ -11,20 +9,17 @@ export const Route = createFileRoute('/_app/charity/employees')({
     if (!context.user.charity) throw new ForbiddenError()
     return { charityId: context.user.charity.id }
   },
-  loader: ({ context }) =>
-    context.queryClient.ensureQueryData(charityUsersQuery(context.charityId)),
   component: EmployeesPage,
 })
 
 function EmployeesPage() {
   const { t } = useTranslation()
   const { charityId } = Route.useRouteContext()
-  const { data: users } = useSuspenseQuery(charityUsersQuery(charityId))
 
   return (
     <>
       <p className="text-muted-foreground">{t('employees.intro')}</p>
-      <CharityUsers charityId={charityId} users={users} />
+      <CharityUsers charityId={charityId} />
     </>
   )
 }

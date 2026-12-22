@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { api } from '@/lib/api'
+import { api, type Page, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export const VISIBILITIES = ['public', 'private'] as const
@@ -27,12 +27,6 @@ export interface GivenAid extends Aid {
   recordedBy: string
 }
 
-interface Page<T> {
-  total: number
-  pageSize: number
-  items: T[]
-}
-
 export interface AidBody {
   categoryId: string
   /** For each person */
@@ -54,13 +48,6 @@ export const recordAid = (body: AidBody) =>
   api.post<{ records: { id: string; indigentId: string; warned: boolean }[] }>('/aid', body)
 
 export const aidKey = ['aid']
-
-const toQuery = (filters: object) =>
-  new URLSearchParams(
-    Object.entries(filters)
-      .filter(([, value]) => value !== undefined)
-      .map(([key, value]) => [key, String(value)]),
-  )
 
 export interface AidFilters {
   /** YYYY-MM */

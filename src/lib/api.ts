@@ -60,6 +60,21 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
   return data as T
 }
 
+/** How the API answers every list. */
+export interface Page<T> {
+  total: number
+  pageSize: number
+  items: T[]
+}
+
+/** Query string of the given values, leaving out the unset ones. */
+export const toQuery = (values: object) =>
+  new URLSearchParams(
+    Object.entries(values)
+      .filter(([, value]) => value !== undefined && value !== '')
+      .map(([key, value]) => [key, String(value)]),
+  )
+
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
   post: <T = void>(path: string, body?: unknown) => request<T>('POST', path, body),

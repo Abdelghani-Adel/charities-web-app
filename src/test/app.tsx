@@ -1,6 +1,6 @@
-import { createMemoryHistory } from '@tanstack/react-router'
+import { createBrowserHistory, type RouterHistory } from '@tanstack/react-router'
 import { render } from '@testing-library/react'
-import { vi } from 'vitest'
+import { afterEach, vi } from 'vitest'
 import { App } from '@/app'
 import type { CurrentUser } from '@/auth/types'
 import { createApp } from '@/router'
@@ -38,8 +38,18 @@ export function stubApi(initial: CurrentUser | null) {
   return server
 }
 
+/** The rows of a list, as the API sends a page of them. */
+export const listOf = (items: unknown[], total = items.length) =>
+  json(200, { items, total, pageSize: 25 })
+
+let history: RouterHistory | undefined
+afterEach(() => history?.destroy())
+
+/** On the browser's own history, since nuqs reads the address from there. */
 export function open(path: string) {
-  const app = createApp(createMemoryHistory({ initialEntries: [path] }))
+  window.history.replaceState(null, '', path)
+  history = createBrowserHistory()
+  const app = createApp(history)
   render(<App {...app} />)
   return { ...app, path: () => app.router.state.location.href }
 }

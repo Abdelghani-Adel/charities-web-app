@@ -23,7 +23,8 @@
     "yes": "Yes",
     "no": "No",
     "notSet": "Not set",
-    "comma": ", "
+    "comma": ", ",
+    "clearFilters": "Clear filters"
   },
   "layout": {
     "mainMenu": "Main menu",
@@ -359,7 +360,13 @@
     "anyType": "Any type",
     "anyArea": "Any area",
     "served": "Served by my charity before",
-    "selectPage": "Select everyone on this page"
+    "selectPage": "Select everyone on this page",
+    "tabs": {
+      "label": "Sections of the file",
+      "details": "Details",
+      "aids": "Aid",
+      "reports": "Abuse reports"
+    }
   },
   "search": {
     "open": "Open file",
@@ -455,7 +462,6 @@
       "invalid": "With errors"
     },
     "skipped": "Rows that are not added",
-    "more": "And {{shown}} more rows.",
     "columns": {
       "row": "Row",
       "name": "Name",

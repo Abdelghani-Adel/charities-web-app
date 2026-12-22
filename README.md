@@ -26,6 +26,7 @@ pnpm test
 - Routes are files in `src/routes` (TanStack Router file-based routing).
 - Pages inside the shell live under `src/routes/_app/admin` and `src/routes/_app/charity`. The `_app` route requires a signed-in user, and each area checks the role. A page that needs a permission calls `requireAny(context.user, '...')` in its `beforeLoad`; buttons use `<Can permission="...">`. These only decide what to show, the API enforces access.
 - The sidebar is the list in `src/layout/nav.ts`. An item without its own route file shows a "being built" page.
+- Lists and tabs follow the rules in [CLAUDE.md](CLAUDE.md): paged, with filters, page and tab in the URL (nuqs).
 - Theme colours are CSS variables in `src/index.css`, taken from the prototype.
 - `API_PROXY_TARGET` points the dev server at an API other than `http://localhost:3000`.
 - Translations live in `src/i18n/locales/{ar,en}.json`. Arabic is the default and switches the page to RTL.

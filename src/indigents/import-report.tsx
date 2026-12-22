@@ -1,5 +1,7 @@
 import { TriangleAlert } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { PAGE_SIZE, pageOf, Pager } from '@/components/pager'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -15,21 +17,21 @@ import type { ImportResult } from './api'
 
 const REASONS = ['registered', 'pending', 'repeated', 'invalid'] as const
 const COLUMNS = ['row', 'name', 'nationalId', 'reason'] as const
-/** Enough to fix a file by; a page of thousands of rows helps nobody */
-const MAX_LISTED = 200
 
 /** How many rows are (or were) added, and every row left out with the reason. */
 export function ImportReport({ result, finished }: { result: ImportResult; finished?: boolean }) {
   const { t } = useTranslation()
+  // Not in the address: a reload loses the file, and this report with it
+  const [page, setPage] = useState(1)
   const { accepted, skipped, unknown } = result
   const figures = [
     { key: finished ? 'added' : 'new', count: accepted },
     ...REASONS.map((key) => ({ key, count: skipped.filter((s) => s.reason === key).length })),
   ]
   // Rows to fix come first
-  const listed = [...skipped]
-    .sort((a, b) => Number(b.reason === 'invalid') - Number(a.reason === 'invalid') || a.row - b.row)
-    .slice(0, MAX_LISTED)
+  const listed = [...skipped].sort(
+    (a, b) => Number(b.reason === 'invalid') - Number(a.reason === 'invalid') || a.row - b.row,
+  )
 
   return (
     <>
@@ -74,7 +76,7 @@ export function ImportReport({ result, finished }: { result: ImportResult; finis
               </TableRow>
             </TableHeader>
             <TableBody>
-              {listed.map((row) => (
+              {pageOf(listed, page).map((row) => (
                 <TableRow key={row.row}>
                   <TableCell>{row.row}</TableCell>
                   <TableCell>{row.fullName || '—'}</TableCell>
@@ -90,11 +92,7 @@ export function ImportReport({ result, finished }: { result: ImportResult; finis
               ))}
             </TableBody>
           </Table>
-          {skipped.length > listed.length && (
-            <p className="border-t px-6 py-3 text-muted-foreground">
-              {t('import.more', { shown: formatNumber(skipped.length - listed.length) })}
-            </p>
-          )}
+          <Pager page={page} pageSize={PAGE_SIZE} total={listed.length} onPage={setPage} />
         </Card>
       )}
     </>

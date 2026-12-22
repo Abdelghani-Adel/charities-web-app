@@ -61,8 +61,8 @@ export function CategoryFilter({
   onValueChange,
 }: {
   categories: AidCategory[]
-  value: string | undefined
-  onValueChange: (id: string | undefined) => void
+  value: string | null
+  onValueChange: (id: string | null) => void
 }) {
   const { t } = useTranslation()
   return (
@@ -70,7 +70,7 @@ export function CategoryFilter({
       className="sm:w-44"
       aria-label={t('aid.fields.category')}
       value={value ?? ''}
-      onChange={(e) => onValueChange(e.target.value || undefined)}
+      onChange={(e) => onValueChange(e.target.value || null)}
     >
       <option value="">{t('aid.anyCategory')}</option>
       {categories.map((category) => (

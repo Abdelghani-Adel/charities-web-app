@@ -1,6 +1,6 @@
-import { queryOptions } from '@tanstack/react-query'
+import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { Role } from '@/auth/types'
-import { api } from '@/lib/api'
+import { api, type Page, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export type CharityStatus = 'active' | 'suspended'
@@ -38,15 +38,22 @@ export interface Charity {
   address: string | null
   status: CharityStatus
   createdAt: string
-  users: CharityUser[]
 }
 
 /** Every charity query starts with this key, so one invalidation refreshes them all. */
 export const charitiesKey = ['charities']
 
-export const charitiesQuery = queryOptions({
-  queryKey: [...charitiesKey, 'list'],
-  queryFn: () => api.get<CharityRow[]>('/charities'),
+export const charitiesQuery = (filters: { q: string; page: number }) =>
+  queryOptions({
+    queryKey: [...charitiesKey, 'list', filters],
+    queryFn: () => api.get<Page<CharityRow>>(`/charities?${toQuery(filters)}`),
+    placeholderData: keepPreviousData,
+  })
+
+/** All of them, for choosing one in a form */
+export const charityOptionsQuery = queryOptions({
+  queryKey: [...charitiesKey, 'options'],
+  queryFn: () => api.get<(Named & { id: string })[]>('/charities/options'),
 })
 
 export const charityQuery = (id: string) =>
@@ -55,8 +62,9 @@ export const charityQuery = (id: string) =>
     queryFn: () => api.get<Charity>(`/charities/${id}`),
   })
 
-export const charityUsersQuery = (id: string) =>
+export const charityUsersQuery = (id: string, page: number) =>
   queryOptions({
-    queryKey: [...charitiesKey, id, 'users'],
-    queryFn: () => api.get<CharityUser[]>(`/charities/${id}/users`),
+    queryKey: [...charitiesKey, id, 'users', page],
+    queryFn: () => api.get<Page<CharityUser>>(`/charities/${id}/users?page=${page}`),
+    placeholderData: keepPreviousData,
   })

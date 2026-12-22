@@ -4,7 +4,7 @@ import { CircleCheck, Download, Loader2, TriangleAlert, Upload } from 'lucide-re
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { requireAny } from '@/auth/access'
-import { charitiesQuery } from '@/charities/api'
+import { charityOptionsQuery } from '@/charities/api'
 import { FieldFrame } from '@/components/field-frame'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -20,7 +20,7 @@ import { localName } from '@/lib/local-name'
 
 export const Route = createFileRoute('/_app/admin/indigents/import')({
   beforeLoad: ({ context }) => requireAny(context.user, 'indigents.import'),
-  loader: ({ context }) => context.queryClient.ensureQueryData(charitiesQuery),
+  loader: ({ context }) => context.queryClient.ensureQueryData(charityOptionsQuery),
   component: ImportPage,
 })
 
@@ -28,7 +28,7 @@ export const Route = createFileRoute('/_app/admin/indigents/import')({
 function ImportPage() {
   const { t } = useTranslation()
   const queryClient = useQueryClient()
-  const { data: charities } = useSuspenseQuery(charitiesQuery)
+  const { data: charities } = useSuspenseQuery(charityOptionsQuery)
   const [file, setFile] = useState<File>()
   const [charityId, setCharityId] = useState('')
   const [consent, setConsent] = useState(false)

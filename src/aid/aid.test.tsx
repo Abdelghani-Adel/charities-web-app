@@ -114,8 +114,12 @@ it("starts from a person's file, which shows what they received", async () => {
       given,
       { ...given, id: 'x2', visibility: 'private', charity: { id: 'c1', nameAr: 'جمعية الخير' } },
     ])
-  open(`/charity/indigents/${id}`)
+  const app = open(`/charity/indigents/${id}`)
+  await screen.findByText('01012345678')
+  fireEvent.mouseDown(screen.getByRole('tab', { name: 'Aid' }))
   await screen.findByText('Al Nour')
+  expect(screen.queryByText('01012345678')).not.toBeInTheDocument()
+  expect(app.path()).toBe(`/charity/indigents/${id}?tab=aids`)
   screen.getByText('جمعية الخير (your charity)')
   await click('Record aid', 'link')
   await screen.findByText('1 beneficiary chosen')
@@ -135,10 +139,14 @@ it("filters the charity's own aid", async () => {
   const row = { ...given, indigent: { id: 'p1', fullName: 'سعيد' }, recordedBy: 'منى' }
   server.handlers['/api/aid?page=1'] = () =>
     json(200, { items: [row], total: 1, pageSize: 25, money: 500 })
-  server.handlers['/api/aid?page=1&visibility=private'] = () => page([])
-  open('/charity/aid')
+  server.handlers['/api/aid?visibility=private&page=1'] = () => page([])
+  const app = open('/charity/aid')
   await screen.findByText('1 aid record · EGP 500 in money')
   screen.getByText('منى')
   type(/^Visibility/, 'private')
   await waitFor(() => screen.getByText('No aid matches your filters.'))
+  await waitFor(() => expect(app.path()).toBe('/charity/aid?visibility=private'))
+  await click('Clear filters')
+  await screen.findByText('منى')
+  await waitFor(() => expect(app.path()).toBe('/charity/aid'))
 })
