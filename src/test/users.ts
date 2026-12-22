@@ -19,11 +19,12 @@ const PERMISSIONS: Record<Role, Permission[]> = {
   charity_owner: [
     'indigents.search',
     'aid.record',
+    'abuse.report',
     'charity.profile.manage',
     'charity.employees.manage',
     'users.reset_password',
   ],
-  charity_employee: ['indigents.search', 'aid.record'],
+  charity_employee: ['indigents.search', 'aid.record', 'abuse.report'],
 }
 
 /** A user as GET /auth/me would return them. */

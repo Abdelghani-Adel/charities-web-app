@@ -1,12 +1,13 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { LinkProps } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { ReportAbuseButton } from '@/abuse/report-abuse'
+import { ReportsTable } from '@/abuse/reports-table'
 import { AidHistory } from '@/aid/aid-history'
 import { RecordAidButton } from '@/aid/record-aid-button'
 import { PageHeader } from '@/components/page-header'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
-import { SectionPlaceholder } from '@/layout/section-placeholder'
 import { formatDate } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { useTab } from '@/lib/use-filters'
@@ -25,6 +26,7 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   return (
     <>
       <PageHeader title={person.fullName} back={back}>
+        <ReportAbuseButton person={person} onSent={() => setTab('reports')} />
         <EditIndigentButton person={person} />
         <RecordAidButton indigentId={id} />
       </PageHeader>
@@ -56,7 +58,7 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
           <AidHistory indigentId={id} name={person.fullName} />
         </TabsContent>
         <TabsContent value="reports">
-          <SectionPlaceholder />
+          <ReportsTable view="person" indigentId={id} />
         </TabsContent>
       </Tabs>
     </>

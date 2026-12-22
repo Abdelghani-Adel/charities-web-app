@@ -131,7 +131,8 @@
       "aid": "This aid was cancelled. Reload the page to see it.",
       "aidLocked": "24 hours have passed since this aid was recorded. You can send the change as a request.",
       "aidUnlocked": "This aid was recorded less than 24 hours ago. Reload the page to change it directly.",
-      "aidRequest": "Your charity already has a request under review for this aid."
+      "aidRequest": "Your charity already has a request under review for this aid.",
+      "abuseReport": "Your charity already has a report of this type under review for this person."
     },
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
@@ -479,6 +480,11 @@
       },
       "request-changes": "Returned to the charity.",
       "reject": "Request rejected."
+    },
+    "tabs": {
+      "label": "Sections of the inbox",
+      "requests": "Requests",
+      "reports": "Abuse reports"
     }
   },
   "import": {
@@ -778,6 +784,71 @@
         "aid_cancel": "Reason for cancelling"
       },
       "similar": "This person received the same category near the proposed date:"
+    }
+  },
+  "abuse": {
+    "action": "Report abuse",
+    "title": "Report abuse: {{name}}",
+    "text": "Only the administration and your charity see the report until the administration confirms it. Then every charity sees it, with your charity's name, and the person's file is flagged.",
+    "submit": "Send report",
+    "sent": "Report sent for review.",
+    "chooseType": "Choose the type of abuse",
+    "descriptionHint": "What happened, and how does your charity know?",
+    "warning": "The flag is only a warning. Each charity still decides whether to give aid.",
+    "newHint": "To send a new report, open the person's file.",
+    "anyType": "All types",
+    "type": {
+      "duplicate_aid": "Taking the same aid from several charities",
+      "false_information": "Giving false information",
+      "selling_aid": "Selling aid",
+      "aggression": "Aggressive behaviour",
+      "other": "Other"
+    },
+    "status": {
+      "pending": "Under review",
+      "confirmed": "Confirmed",
+      "rejected": "Rejected"
+    },
+    "tabs": {
+      "label": "Sections of the reports",
+      "mine": "My charity's reports",
+      "city": "Confirmed reports in the city"
+    },
+    "columns": {
+      "person": "Beneficiary",
+      "type": "Type of abuse",
+      "charity": "Reported by",
+      "by": "Sent by",
+      "incidentDate": "Happened on",
+      "createdAt": "Sent on",
+      "reviewedAt": "Confirmed on",
+      "status": "Status",
+      "description": "Description",
+      "note": "Note from the administration"
+    },
+    "scope": {
+      "mine": "Other charities do not see reports that are under review or rejected.",
+      "person": "Confirmed reports from every charity, and all of your charity's own."
+    },
+    "empty": {
+      "inbox": "There are no reports here.",
+      "mine": "Your charity has not sent any reports.",
+      "city": "There are no confirmed reports.",
+      "person": "There are no reports about this person."
+    },
+    "noMatch": "No reports match your filters.",
+    "review": {
+      "others": "Other reports about this person: {{confirmed}} confirmed, {{pending}} under review, {{rejected}} rejected.",
+      "seeOthers": "See the reports",
+      "publicOnly": "Only public aid is listed here, because seeing private aid needs another permission.",
+      "effect": "Once confirmed, every charity sees the report and the person's file is flagged.",
+      "noteHint": "The reporting charity sees it. Required to reject.",
+      "confirm": "Confirm report",
+      "reject": "Reject report",
+      "done": {
+        "confirm": "Report confirmed. Every charity can see it now.",
+        "reject": "Report rejected."
+      }
     }
   }
 }

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { aidKey } from '@/aid/api'
 import { AidRequestDetails } from '@/aid/aid-request'
+import { requireAny } from '@/auth/access'
 import { FieldFrame } from '@/components/field-frame'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -21,6 +22,7 @@ import { localName } from '@/lib/local-name'
 import { useAction } from '@/lib/use-action'
 
 export const Route = createFileRoute('/_app/admin/inbox/$requestId')({
+  beforeLoad: ({ context }) => requireAny(context.user, 'indigents.review'),
   loader: ({ context, params }) =>
     context.queryClient.ensureQueryData(requestQuery(params.requestId)),
   component: ReviewPage,

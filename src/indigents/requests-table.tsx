@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link, type LinkProps } from '@tanstack/react-router'
-import { cn } from 'cn'
 import { parseAsStringLiteral } from 'nuqs'
 import { useTranslation } from 'react-i18next'
 import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
+import { StatusFilter } from '@/components/status-filter'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
@@ -16,7 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { formatDateTime, formatNumber } from '@/lib/format'
+import { formatDateTime } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { useFilters } from '@/lib/use-filters'
 import {
@@ -58,7 +58,6 @@ export function RequestsTable({
   )
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
-  const all = Object.values(data.counts).reduce((a, b) => a + b, 0)
   const columns = [
     'type',
     'person',
@@ -71,23 +70,13 @@ export function RequestsTable({
   return (
     <Card className="gap-0 py-0">
       <div className="flex flex-col gap-3 border-b p-3 shell:flex-row shell:items-center">
-        <div role="group" aria-label={t('requests.filter')} className="me-auto flex flex-wrap gap-1">
-          {STATUSES.map((status) => (
-            <button
-              key={status}
-              type="button"
-              aria-pressed={shown === status}
-              className={cn(
-                'rounded-lg px-3 py-1.5 font-medium text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
-                'aria-pressed:bg-primary-soft aria-pressed:text-primary',
-              )}
-              onClick={() => setFilters({ status })}
-            >
-              {t(status === 'all' ? 'requests.all' : `requests.status.${status}`)} (
-              {formatNumber(status === 'all' ? all : data.counts[status])})
-            </button>
-          ))}
-        </div>
+        <StatusFilter
+          statuses={REQUEST_STATUSES}
+          counts={data.counts}
+          label={(status) => t(`requests.status.${status}`)}
+          value={shown}
+          onValueChange={(status) => setFilters({ status })}
+        />
         <ClearFilters
           shown={filters.type !== null || shown !== (initial ?? 'all')}
           onClear={() => setFilters(null)}
