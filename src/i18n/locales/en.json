@@ -1,4 +1,131 @@
 {
-  "app": { "name": "Hurghada Charities Platform" },
-  "common": { "language": "العربية" }
+  "app": {
+    "name": "Ta'awon",
+    "platform": "Ta'awon platform",
+    "city": "Hurghada",
+    "tagline": {
+      "admin": "Platform administration",
+      "charity": "Charity coordination platform"
+    }
+  },
+  "common": {
+    "otherLanguage": "العربية",
+    "loading": "Loading",
+    "cancel": "Cancel",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "layout": {
+    "mainMenu": "Main menu",
+    "openMenu": "Open menu",
+    "userMenu": "User menu"
+  },
+  "roles": {
+    "super_admin": "Super admin",
+    "admin": "Admin",
+    "charity_owner": "Charity owner",
+    "charity_employee": "Charity employee"
+  },
+  "nav": {
+    "admin": {
+      "dashboard": "Dashboard",
+      "inbox": "Review inbox",
+      "charities": "Charities",
+      "indigents": "Beneficiaries",
+      "fundraising": "Fundraising",
+      "users": "Users and permissions",
+      "categories": "Aid categories",
+      "audit": "Audit log",
+      "reports": "Reports"
+    },
+    "charity": {
+      "dashboard": "Dashboard",
+      "search": "Find a beneficiary",
+      "requests": "My requests",
+      "aid": "Aid",
+      "fundraising": "Fundraising",
+      "abuse": "Abuse reports",
+      "employees": "Employees",
+      "reports": "Reports"
+    }
+  },
+  "dashboard": {
+    "welcome": "Welcome, {{name}}",
+    "empty": "Figures and recent activity will show here as the next sections are added."
+  },
+  "section": {
+    "soonTitle": "This section is being built",
+    "soonText": "It will be available in a coming release."
+  },
+  "login": {
+    "title": "Sign in",
+    "intro": "Enter the username and password you received from the platform administration.",
+    "username": "Username",
+    "password": "Password",
+    "submit": "Sign in",
+    "help": "Forgot your password? Ask the platform administrator to reset it. Charities cannot sign up by themselves.",
+    "pitch": "One platform to coordinate charity work across Hurghada.",
+    "points": [
+      "One shared list of beneficiaries by National ID",
+      "A shared aid record with duplicate warnings",
+      "Abuse reports reviewed by the administration",
+      "Fundraising for critical cases"
+    ]
+  },
+  "auth": {
+    "logout": "Sign out",
+    "logoutFailed": "Could not sign out. Try again.",
+    "changePassword": {
+      "title": "Change password",
+      "forced": "Your password was set by the administration. Change it to continue.",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Confirm new password",
+      "hint": "At least 10 characters, and different from your username.",
+      "submit": "Save and continue",
+      "done": "Password changed."
+    }
+  },
+  "validation": {
+    "usernameRequired": "Enter your username.",
+    "passwordRequired": "Enter your password.",
+    "currentPasswordRequired": "Enter your current password.",
+    "currentPasswordWrong": "The current password is wrong.",
+    "confirmRequired": "Enter the new password again.",
+    "confirmMismatch": "The passwords do not match.",
+    "weakPassword": {
+      "too_short": "Use at least 10 characters.",
+      "too_long": "This password is too long.",
+      "same_as_username": "The password must differ from your username.",
+      "same_as_current": "Choose a password different from the current one."
+    }
+  },
+  "errors": {
+    "INVALID_CREDENTIALS": "Wrong username or password.",
+    "ACCOUNT_LOCKED": "Sign-in is paused for this account. Try again later.",
+    "CHARITY_SUSPENDED": "Your charity's account is suspended. Contact the platform administration.",
+    "TOO_MANY_REQUESTS": "Too many attempts. Wait a minute and try again.",
+    "NETWORK": "Could not reach the server. Check your connection and try again.",
+    "INTERNAL": "Something went wrong. Try again."
+  },
+  "status": {
+    "home": "Back to home",
+    "retry": "Try again",
+    "forbidden": {
+      "title": "You do not have access",
+      "text": "This page is not available to your account. Contact the platform administrator if you need it."
+    },
+    "network": {
+      "title": "Could not reach the server",
+      "text": "Check your internet connection and try again."
+    },
+    "unexpected": {
+      "title": "Something went wrong",
+      "text": "Try again. If it keeps happening, contact the platform administrator."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "text": "The link may have changed or the page was removed."
+    }
+  }
 }

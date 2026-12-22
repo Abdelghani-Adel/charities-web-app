@@ -7,11 +7,12 @@ import en from './locales/en.json'
 export const SUPPORTED_LANGUAGES = ['ar', 'en'] as const
 export type Language = (typeof SUPPORTED_LANGUAGES)[number]
 
-/** Keep <html lang/dir> in sync so Tailwind logical classes and shadcn RTL flip correctly. */
+/** Keep the page title and <html lang/dir> in sync so Tailwind logical classes and shadcn RTL flip correctly. */
 function applyDocumentDirection(lng: string) {
   const lang: Language = lng.startsWith('en') ? 'en' : 'ar'
   document.documentElement.lang = lang
   document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'
+  document.title = i18n.t('app.name')
 }
 
 i18n.on('languageChanged', applyDocumentDirection)

@@ -1,0 +1,64 @@
+/** Error codes the API returns (backend-core: common/errors/app-error.ts), plus NETWORK for no answer. */
+export type ApiErrorCode =
+  | 'VALIDATION_FAILED'
+  | 'UNAUTHENTICATED'
+  | 'INVALID_CREDENTIALS'
+  | 'ACCOUNT_LOCKED'
+  | 'CHARITY_SUSPENDED'
+  | 'PASSWORD_CHANGE_REQUIRED'
+  | 'WEAK_PASSWORD'
+  | 'FORBIDDEN'
+  | 'BAD_ORIGIN'
+  | 'NOT_FOUND'
+  | 'CONFLICT'
+  | 'TOO_MANY_REQUESTS'
+  | 'INTERNAL'
+  | 'NETWORK'
+
+export class ApiError extends Error {
+  readonly status: number
+  readonly code: ApiErrorCode
+  readonly details?: unknown
+
+  constructor(status: number, code: ApiErrorCode, message: string = code, details?: unknown) {
+    super(message)
+    this.name = 'ApiError'
+    this.status = status
+    this.code = code
+    this.details = details
+  }
+}
+
+export const hasCode = (error: unknown, ...codes: ApiErrorCode[]) =>
+  error instanceof ApiError && codes.includes(error.code)
+
+async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      credentials: 'include',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    })
+  } catch {
+    throw new ApiError(0, 'NETWORK')
+  }
+  if (res.status === 204) return undefined as T
+
+  const data = await res.json().catch(() => null)
+  if (!res.ok) {
+    // A proxy or gateway answers without our error body when the API is down
+    if (!data?.code) throw new ApiError(res.status, res.status >= 500 ? 'NETWORK' : 'INTERNAL')
+    throw new ApiError(res.status, data.code, data.message, data.details)
+  }
+  return data as T
+}
+
+export const api = {
+  get: <T>(path: string) => request<T>('GET', path),
+  post: <T = void>(path: string, body?: unknown) => request<T>('POST', path, body),
+  put: <T = void>(path: string, body?: unknown) => request<T>('PUT', path, body),
+  patch: <T = void>(path: string, body?: unknown) => request<T>('PATCH', path, body),
+  delete: <T = void>(path: string) => request<T>('DELETE', path),
+}

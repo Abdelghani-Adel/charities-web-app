@@ -1,0 +1,37 @@
+import type { CurrentUser, Permission, Role } from '@/auth/types'
+
+const PERMISSIONS: Record<Role, Permission[]> = {
+  super_admin: [
+    'admins.manage',
+    'charities.manage',
+    'users.reset_password',
+    'charity.profile.manage',
+    'charity.employees.manage',
+    'audit.view',
+    'indigents.search',
+    'indigents.review',
+    'abuse.moderate',
+    'categories.manage',
+    'reports.view_all',
+  ],
+  admin: ['indigents.search'],
+  charity_owner: ['indigents.search', 'charity.profile.manage', 'charity.employees.manage'],
+  charity_employee: ['indigents.search'],
+}
+
+/** A user as GET /auth/me would return them. */
+export function makeUser(role: Role, overrides: Partial<CurrentUser> = {}): CurrentUser {
+  return {
+    id: 'u1',
+    username: 'tester',
+    fullName: 'Test User',
+    role,
+    charity: role.startsWith('charity')
+      ? { id: 'c1', nameAr: 'جمعية الخير', nameEn: 'Al Kheir', status: 'active' }
+      : null,
+    permissions: PERMISSIONS[role],
+    mustChangePassword: false,
+    preferredLanguage: 'ar',
+    ...overrides,
+  }
+}

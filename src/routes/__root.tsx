@@ -10,7 +10,7 @@ export const Route = createRootRouteWithContext<RouterContext>()({
   component: () => (
     <>
       <Outlet />
-      <Toaster />
+      <Toaster theme="light" position="top-center" />
     </>
   ),
 })
