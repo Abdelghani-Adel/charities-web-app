@@ -1,4 +1,5 @@
 import { Eye, EyeOff } from 'lucide-react'
+import { cn } from 'cn'
 import { useId, useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Input } from '@/components/ui/input'
@@ -9,6 +10,10 @@ interface FormFieldProps extends Omit<ComponentProps<'input'>, 'id' | 'value' | 
   hint?: string
   value: string
   onValueChange: (value: string) => void
+  /** Offered while typing; any other text is still accepted */
+  suggestions?: readonly string[]
+  /** For the wrapper, such as a column span */
+  fieldClassName?: string
   /** Validation errors; their messages are i18n keys */
   errors?: readonly ({ message?: string } | undefined)[]
 }
@@ -22,6 +27,9 @@ export function FormField({
   errors,
   type = 'text',
   className,
+  required,
+  suggestions,
+  fieldClassName,
   ...props
 }: FormFieldProps) {
   const { t } = useTranslation()
@@ -32,11 +40,16 @@ export function FormField({
   const noteId = `${id}-note`
 
   return (
-    <div className="flex flex-col gap-2">
-      <Label htmlFor={id}>{label}</Label>
+    <div className={cn('flex flex-col gap-2', fieldClassName)}>
+      <Label htmlFor={id} className="gap-1">
+        {label}
+        {required && <span aria-hidden>*</span>}
+      </Label>
       <div className="relative">
         <Input
           {...props}
+          required={required}
+          list={suggestions && `${id}-list`}
           id={id}
           type={isPassword && shown ? 'text' : type}
           className={isPassword ? `ltr:pr-10 rtl:pl-10 ${className ?? ''}` : className}
@@ -45,6 +58,13 @@ export function FormField({
           aria-invalid={error ? true : undefined}
           aria-describedby={error || hint ? noteId : undefined}
         />
+        {suggestions && (
+          <datalist id={`${id}-list`}>
+            {suggestions.map((s) => (
+              <option key={s} value={s} />
+            ))}
+          </datalist>
+        )}
         {isPassword && (
           <button
             type="button"

@@ -13,7 +13,9 @@
     "loading": "Loading",
     "cancel": "Cancel",
     "showPassword": "Show password",
-    "hidePassword": "Hide password"
+    "hidePassword": "Hide password",
+    "save": "Save changes",
+    "back": "Back"
   },
   "layout": {
     "mainMenu": "Main menu",
@@ -98,6 +100,15 @@
       "too_long": "This password is too long.",
       "same_as_username": "The password must differ from your username.",
       "same_as_current": "Choose a password different from the current one."
+    },
+    "required": "This field is required.",
+    "tooLong": "This text is too long.",
+    "phone": "Enter a valid phone number.",
+    "email": "Enter a valid email address.",
+    "username": "At least 3 characters: English letters, digits and . _ - only.",
+    "taken": {
+      "licenseNumber": "This license number belongs to another charity.",
+      "username": "This username is already in use."
     }
   },
   "errors": {
@@ -106,7 +117,10 @@
     "CHARITY_SUSPENDED": "Your charity's account is suspended. Contact the platform administration.",
     "TOO_MANY_REQUESTS": "Too many attempts. Wait a minute and try again.",
     "NETWORK": "Could not reach the server. Check your connection and try again.",
-    "INTERNAL": "Something went wrong. Try again."
+    "INTERNAL": "Something went wrong. Try again.",
+    "FORBIDDEN": "You are not allowed to do this.",
+    "NOT_FOUND": "This item no longer exists.",
+    "CONFLICT": "This is already registered."
   },
   "status": {
     "home": "Back to home",
@@ -126,6 +140,96 @@
     "notFound": {
       "title": "Page not found",
       "text": "The link may have changed or the page was removed."
+    }
+  },
+  "charities": {
+    "search": "Search by charity name or license number",
+    "register": "Register charity",
+    "empty": "No charities are registered yet.",
+    "noMatch": "No charity matches your search.",
+    "columns": {
+      "name": "Charity",
+      "license": "License number",
+      "owner": "Owner",
+      "users": "Users",
+      "status": "Status"
+    },
+    "status": {
+      "active": "Active",
+      "suspended": "Suspended"
+    },
+    "form": {
+      "newTitle": "Register a charity",
+      "editTitle": "Edit charity details",
+      "details": "Charity details",
+      "nameAr": "Charity name (Arabic)",
+      "nameEn": "Charity name (English)",
+      "licenseNumber": "License number (Ministry of Social Solidarity)",
+      "licenseHint": "Must be unique",
+      "phone": "Phone",
+      "email": "Email",
+      "area": "Area",
+      "address": "Address",
+      "owner": "Charity owner account",
+      "ownerName": "Full name",
+      "ownerPhone": "Owner phone",
+      "username": "Username",
+      "usernameHint": "Used to sign in. English letters, digits and . _ - only.",
+      "password": "Initial password",
+      "passwordHint": "At least 10 characters. The owner must change it at first sign-in. Hand it over safely.",
+      "submit": "Register charity and create account"
+    },
+    "created": "Charity registered and owner account created.",
+    "updated": "Changes saved.",
+    "edit": "Edit details",
+    "registeredOn": "Registered {{date}}",
+    "suspend": {
+      "action": "Suspend charity",
+      "title": "Suspend {{name}}?",
+      "text": "All its users are signed out at once and cannot sign in until you reactivate it. No data is deleted.",
+      "done": "Charity suspended."
+    },
+    "activate": {
+      "action": "Reactivate charity",
+      "done": "Charity reactivated."
+    }
+  },
+  "users": {
+    "title": "Users",
+    "columns": {
+      "name": "Name",
+      "username": "Username",
+      "role": "Role",
+      "lastLogin": "Last sign-in",
+      "status": "Status",
+      "actions": "Actions"
+    },
+    "never": "Never signed in",
+    "role": {
+      "charity_owner": "Owner",
+      "charity_employee": "Employee"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Deactivated",
+      "pendingPassword": "Password change pending"
+    },
+    "resetPassword": {
+      "action": "Password",
+      "title": "Set a new password",
+      "text": "The current password cannot be shown. The user is signed out and must change the new password at the next sign-in. This is recorded in the audit log.",
+      "submit": "Set password",
+      "done": "New password set."
+    },
+    "deactivate": {
+      "action": "Deactivate",
+      "title": "Deactivate {{name}}?",
+      "text": "The user is signed out at once and cannot sign in until the account is activated again.",
+      "done": "Account deactivated."
+    },
+    "activate": {
+      "action": "Activate",
+      "done": "Account activated."
     }
   }
 }

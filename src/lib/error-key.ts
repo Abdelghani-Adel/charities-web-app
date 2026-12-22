@@ -9,6 +9,11 @@ export function errorKey(error: unknown): string {
     const key = `validation.weakPassword.${reason}`
     if (i18n.exists(key)) return key
   }
+  if (error.code === 'CONFLICT') {
+    const field = (error.details as { field?: string } | undefined)?.field
+    const key = `validation.taken.${field}`
+    if (i18n.exists(key)) return key
+  }
   const key = `errors.${error.code}`
   return i18n.exists(key) ? key : 'errors.INTERNAL'
 }

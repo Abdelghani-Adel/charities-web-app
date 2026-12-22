@@ -48,6 +48,8 @@ export function ErrorPage({ error }: ErrorComponentProps) {
       </StatusPage>
     )
   }
+  // A bad id in the address is refused as invalid; to the reader it is a missing page
+  if (hasCode(error, 'NOT_FOUND', 'VALIDATION_FAILED')) return <NotFoundPage />
   const offline = hasCode(error, 'NETWORK')
   return (
     <StatusPage icon={offline ? CloudOff : TriangleAlert} kind={offline ? 'network' : 'unexpected'}>

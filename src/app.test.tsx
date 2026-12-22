@@ -1,42 +1,9 @@
-import { createMemoryHistory } from '@tanstack/react-router'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
-import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { App } from './app'
-import type { CurrentUser } from './auth/types'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from './i18n'
 import { api } from './lib/api'
-import { createApp } from './router'
+import { json, open, stubApi } from './test/app'
 import { makeUser } from './test/users'
-
-const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
-
-/** A stand-in API holding one session. */
-function stubApi(initial: CurrentUser | null) {
-  const server = {
-    user: initial,
-    handlers: {} as Record<string, (body: Record<string, string>) => Response>,
-  }
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async (url: string, init: RequestInit) => {
-      const handler = server.handlers[url]
-      if (handler) return handler(init.body ? JSON.parse(init.body as string) : {})
-      if (url === '/api/auth/me') {
-        return server.user
-          ? json(200, server.user)
-          : json(401, { code: 'UNAUTHENTICATED', message: '' })
-      }
-      throw new Error(`Unexpected call: ${url}`)
-    }),
-  )
-  return server
-}
-
-function open(path: string) {
-  const app = createApp(createMemoryHistory({ initialEntries: [path] }))
-  render(<App {...app} />)
-  return { ...app, path: () => app.router.state.location.href }
-}
 
 beforeEach(async () => {
   await i18n.changeLanguage('en')

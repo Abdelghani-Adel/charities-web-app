@@ -182,3 +182,6 @@ dist-ssr
 
 # TanStack Router generated route tree (rebuilt by dev/build)
 src/routeTree.gen.ts
+
+# TanStack Router CLI cache
+.tanstack/
