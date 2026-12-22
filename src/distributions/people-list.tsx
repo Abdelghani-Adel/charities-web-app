@@ -7,8 +7,10 @@ import { useTranslation } from 'react-i18next'
 import { AidActions } from '@/aid/aid-actions'
 import { SimilarAid } from '@/aid/aid-parts'
 import { aidKey } from '@/aid/api'
+import { today } from '@/aid/schemas'
 import { useUser } from '@/auth/use-user'
 import { ClearFilters } from '@/components/clear-filters'
+import { FormField } from '@/components/form-field'
 import { Pager } from '@/components/pager'
 import { ReasonDialog } from '@/components/reason-dialog'
 import { SearchBox } from '@/components/search-box'
@@ -18,7 +20,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { FlagBadge, IndigentStatusBadge } from '@/indigents/badges'
-import { formatDateTime, formatNumber } from '@/lib/format'
+import { formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { cleanNationalId, readNationalId } from '@/lib/national-id'
 import { useAction } from '@/lib/use-action'
@@ -33,6 +35,7 @@ import {
   peopleQuery,
   removePeople,
 } from './api'
+import { receivedAt } from './distribution-parts'
 import { NotListed } from './not-listed'
 import { ReceiveButton } from './receive-button'
 
@@ -52,6 +55,9 @@ export function PeopleList({ item, mode }: { item: Distribution; mode: 'receive'
     peopleQuery(item.id, { q, state: state ?? undefined, page }),
   )
   const preparing = mode === 'prepare'
+  // Nothing means today, also after midnight. Not in the address, where it could be left over
+  const [day, setDay] = useState('')
+  const dayWrong = !!day && (day < item.date || day > today())
   const searchedId = readNationalId(q) && cleanNationalId(q)
   const counts = {
     waiting: item.listed - item.received,
@@ -113,6 +119,19 @@ export function PeopleList({ item, mode }: { item: Distribution; mode: 'receive'
           </Button>
         )}
       </div>
+      {!preparing && item.started && item.date < today() && (
+        <FormField
+          fieldClassName="sm:max-w-80"
+          label={t('distributions.receive.day')}
+          hint={t('distributions.receive.dayHint')}
+          type="date"
+          min={item.date}
+          max={today()}
+          value={day || today()}
+          onValueChange={(value) => setDay(value === today() ? '' : value)}
+          errors={dayWrong ? [{ message: 'distributions.receive.dayWrong' }] : undefined}
+        />
+      )}
       {error ? (
         <ErrorPage error={error} reset={() => undefined} />
       ) : !data ? (
@@ -170,6 +189,8 @@ export function PeopleList({ item, mode }: { item: Distribution; mode: 'receive'
                       distributionId={item.id}
                       indigentId={one.indigent.id}
                       name={one.indigent.fullName}
+                      day={day || undefined}
+                      disabled={dayWrong}
                     />
                   )
                 )}
@@ -217,7 +238,7 @@ function Person({ one, detailed }: { one: Listed; detailed: boolean }) {
       </span>
       {received && (
         <span className="text-xs font-medium text-success">
-          {t('distributions.receive.at', { time: formatDateTime(received.at), by: received.by })}
+          {t('distributions.receive.at', { time: receivedAt(received), by: received.by })}
         </span>
       )}
       {!!recent.length && reason && (

@@ -24,6 +24,7 @@ const distribution = (extra: Partial<Distribution> = {}): Distribution => ({
   listed: 2,
   received: 0,
   given: 0,
+  days: [],
   recent: 1,
   undecided: 1,
   ...extra,
@@ -197,6 +198,41 @@ it('creates a distribution, then fills its list by filter', async () => {
   )
   await screen.findByText('Added to the list: 40. Already on it: 2.')
   expect(added).toEqual({ q: '', districtId: 'd1' })
+})
+
+it('enters a paper list with the day people came', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  const days = [
+    { date: '2026-12-20', received: 3 },
+    { date: '2026-12-21', received: 4 },
+  ]
+  server.handlers[path] = () => json(200, distribution({ date: '2020-01-01', days }))
+  const aid = { ...given, aidDate: '2020-01-02' }
+  server.handlers[`POST ${path}/people/search`] = () =>
+    listOf([
+      listed('p1', 'سعيد'),
+      listed('p2', 'هدى', { received: { at: '2026-12-20T10:00:00Z', by: 'منى', aid } }),
+    ])
+  const sent: unknown[] = []
+  server.handlers[`POST ${path}/people/p1/receive`] = (body) => {
+    sent.push(body.day)
+    return json(201, { aidId: 'n1' })
+  }
+  open(`/charity/distributions/${ID}`)
+  await screen.findByText('Received 2 Jan 2020 · marked by منى')
+  screen.getByText('Received on each day:')
+  await click('Mark سعيد as received')
+  await waitFor(() => expect(sent).toEqual([undefined]))
+
+  const day = screen.getByLabelText(/^Day they received/)
+  fireEvent.change(day, { target: { value: '2019-12-31' } })
+  await screen.findByText(/Choose a day from the first day/)
+  const mark = () => screen.getByRole('button', { name: 'Mark سعيد as received' })
+  expect(mark()).toBeDisabled()
+  fireEvent.change(day, { target: { value: '2020-01-03' } })
+  await waitFor(() => expect(mark()).toBeEnabled())
+  await click('Mark سعيد as received')
+  await waitFor(() => expect(sent).toEqual([undefined, '2020-01-03']))
 })
 
 it('offers the add request for someone nobody has registered', async () => {

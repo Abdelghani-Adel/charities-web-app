@@ -12,7 +12,7 @@ export type DistributionStatus = (typeof DISTRIBUTION_STATUSES)[number]
 
 export interface DistributionBody {
   name: string
-  /** YYYY-MM-DD */
+  /** The first day, YYYY-MM-DD; it lasts until it is ended */
   date: string
   place: string | null
   categoryId: string
@@ -34,10 +34,12 @@ export interface DistributionRow extends DistributionBody {
 
 export interface Distribution extends DistributionRow {
   createdBy: string
-  /** People can be marked: it is open and its day has come */
+  /** People can be marked: it is open and its first day has come */
   started: boolean
   /** Handed out so far */
   given: number
+  /** How many received on each day so far */
+  days: { date: string; received: number }[]
   /** Waiting people who recently received the same, and those of them without a reason */
   recent: number
   undecided: number
@@ -123,9 +125,9 @@ export const giveReason = (id: string, indigentIds: string[], reason: string) =>
 export const setStatus = (id: string, status: DistributionStatus) =>
   api.put(`/distributions/${id}/status`, { status })
 
-/** Fails with DUPLICATE_AID, as recording does, when a reason is needed. */
-export const receive = (id: string, indigentId: string, reason?: string) =>
-  api.post(`/distributions/${id}/people/${indigentId}/receive`, { reason })
+/** Today unless a day is given. Fails with DUPLICATE_AID, as recording does, when a reason is needed. */
+export const receive = (id: string, indigentId: string, body: { reason?: string; day?: string }) =>
+  api.post(`/distributions/${id}/people/${indigentId}/receive`, body)
 
 /** An amount or a count, as the category is measured. */
 export const measured = (t: TFunction, { unitType }: Pick<AidCategory, 'unitType'>, value: number) =>

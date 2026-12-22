@@ -4,8 +4,8 @@ import { toNumber } from '@/lib/text'
 import { VISIBILITIES } from './api'
 
 /** Today in Egypt as YYYY-MM-DD, the latest day the API takes. */
-export const today = () =>
-  new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(new Date())
+export const today = (at = new Date()) =>
+  new Intl.DateTimeFormat('en-CA', { timeZone: 'Africa/Cairo' }).format(at)
 
 /** Same rules as the API (backend-core: aid/aid.schemas.ts), with messages. */
 export const aidSchema = z.object({

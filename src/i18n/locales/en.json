@@ -162,7 +162,7 @@
       "contribution": "This contribution was already cancelled. Reload the page.",
       "distributionStarted": "Someone has already received, so this change is no longer possible.",
       "distributionEnded": "This distribution has ended. Reload the page to see it.",
-      "distributionEarly": "The day of the distribution has not come yet.",
+      "distributionEarly": "The distribution had not started on that day.",
       "distributionReceived": "This person was already marked as received.",
       "distributionFull": "A distribution can have up to 1,000 people on its list."
     },
@@ -1262,7 +1262,7 @@
     "share": "{{shown}} ({{percent}}%)"
   },
   "distributions": {
-    "intro": "Prepare the list of people before the day, then mark each person as received when they come.",
+    "intro": "Prepare the list of people first, then mark each person as received when they come, over one day or several.",
     "empty": "There are no distribution days yet.",
     "noMatch": "No distribution days match.",
     "status": {
@@ -1272,7 +1272,7 @@
     },
     "fields": {
       "name": "Name of the distribution",
-      "date": "Day of the distribution",
+      "date": "First day",
       "place": "Place (optional)",
       "stock": "Total available (optional)",
       "received": "Received",
@@ -1286,13 +1286,13 @@
       "done": "Distribution created. Now choose the people.",
       "nameHint": "Example: Ramadan food boxes",
       "stockHint": "Shows what is left during the distribution.",
-      "dateHint": "People can be marked from this day on, and their aid carries its date."
+      "dateHint": "People can be marked from this day until you end the distribution, however many days it takes."
     },
     "edit": {
       "action": "Edit",
       "title": "Edit the distribution",
       "done": "Changes saved.",
-      "fixed": "Some people have already received, so the day, category, value and visibility cannot change."
+      "fixed": "Some people have already received, so the first day, category, value and visibility cannot change."
     },
     "end": {
       "action": "End distribution",
@@ -1361,7 +1361,10 @@
       "at": "Received {{time}} · marked by {{by}}",
       "warnTitle": "{{name}} recently received the same category",
       "warnText": "Nothing is saved yet. Write a reason to continue.",
-      "submit": "Mark as received"
+      "submit": "Mark as received",
+      "day": "Day they received",
+      "dayHint": "Change it only to enter a paper list from an earlier day.",
+      "dayWrong": "Choose a day from the first day of the distribution until today."
     },
     "unlisted": {
       "title": "{{name}} is registered, but not on the list of this distribution.",
@@ -1390,6 +1393,8 @@
       "needsReason": "Recently received the same, needs a reason",
       "scope": "A backup in case the internet goes down. Mark those who received on the platform afterwards.",
       "private": "This distribution is private to your charity. Take care before sharing the list."
-    }
+    },
+    "from": "From {{date}}",
+    "byDay": "Received on each day:"
   }
 }

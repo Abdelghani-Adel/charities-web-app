@@ -17,12 +17,17 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { formatDateTime, formatNumber } from '@/lib/format'
+import { formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { useFilters } from '@/lib/use-filters'
 import { ReportFooter, useReportTitle } from '@/reports/report-parts'
 import { PEOPLE_STATES, type PeopleState, sheetQuery } from './api'
-import { DistributionFacts, DistributionStatusBadge } from './distribution-parts'
+import {
+  DistributionDays,
+  DistributionFacts,
+  DistributionStatusBadge,
+  receivedAt,
+} from './distribution-parts'
 import { DistributionTotals } from './distribution-page'
 
 /**
@@ -103,6 +108,7 @@ export function DistributionSheet({ id, name }: { id: string; name: string }) {
           )}
         </header>
         <DistributionTotals item={item} />
+        <DistributionDays item={item} />
         {people.length ? (
           <Table>
             <TableHeader>
@@ -133,7 +139,7 @@ export function DistributionSheet({ id, name }: { id: string; name: string }) {
                   <TableCell>{indigent.district ? localName(indigent.district) : '—'}</TableCell>
                   <TableCell>
                     {received ? (
-                      formatDateTime(received.at)
+                      receivedAt(received)
                     ) : item.status === 'closed' ? (
                       t('distributions.sheet.absent')
                     ) : (

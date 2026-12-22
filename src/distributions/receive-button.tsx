@@ -20,10 +20,15 @@ export function ReceiveButton({
   distributionId,
   indigentId,
   name,
+  day,
+  disabled = false,
 }: {
   distributionId: string
   indigentId: string
   name: string
+  /** When they received, if not today */
+  day?: string
+  disabled?: boolean
 }) {
   const { t } = useTranslation()
   const { charity } = useUser()
@@ -37,7 +42,7 @@ export function ReceiveButton({
       queryClient.invalidateQueries({ queryKey: registryKey }),
     ])
   const save = useMutation({
-    mutationFn: (why?: string) => receive(distributionId, indigentId, why),
+    mutationFn: (why?: string) => receive(distributionId, indigentId, { reason: why, day }),
     onSuccess: async () => {
       toast.success(t('distributions.receive.done', { name }))
       setWarning(undefined)
@@ -57,7 +62,7 @@ export function ReceiveButton({
       <Button
         className="h-11 min-w-28"
         aria-label={t('distributions.receive.label', { name })}
-        disabled={save.isPending}
+        disabled={disabled || save.isPending}
         onClick={() => save.mutate(undefined)}
       >
         {save.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Check />}

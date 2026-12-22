@@ -16,7 +16,7 @@ import { useAction } from '@/lib/use-action'
 import { useTab } from '@/lib/use-filters'
 import { ReportTotals } from '@/reports/report-parts'
 import { type Distribution, distributionQuery, measured, setStatus } from './api'
-import { DistributionFacts, DistributionStatusBadge } from './distribution-parts'
+import { DistributionDays, DistributionFacts, DistributionStatusBadge } from './distribution-parts'
 import { PeopleList } from './people-list'
 
 /** One distribution: preparing its list, marking who received, and what came of it. */
@@ -39,6 +39,7 @@ export function DistributionPage({ id }: { id: string }) {
       </PageHeader>
       <DistributionFacts item={item} />
       <DistributionTotals item={item} />
+      <DistributionDays item={item} />
       {open && <Notices item={item} />}
       {open && manages ? (
         <Sections item={item} />
