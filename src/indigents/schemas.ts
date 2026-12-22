@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { optionalText, phone, requiredText } from '@/lib/fields'
 import { cleanNationalId, readNationalId } from '@/lib/national-id'
-import { toLatinDigits } from '@/lib/text'
+import { toNumber } from '@/lib/text'
 import type { IndigentBody, MaritalStatus } from './api'
 
 export const nationalId = z
@@ -9,8 +9,6 @@ export const nationalId = z
   .trim()
   .min(1, 'validation.required')
   .refine((v) => !v || readNationalId(v) !== null, 'validation.nationalId')
-
-const toNumber = (text: string) => Number(toLatinDigits(text).replace(/[\s,٬]/g, '').replace('٫', '.'))
 
 /** A number typed as text; empty is allowed. */
 const optionalNumber = (max: number, message: string, whole = false) =>

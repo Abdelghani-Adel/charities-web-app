@@ -1,0 +1,160 @@
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { createFileRoute, Link } from '@tanstack/react-router'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { AidNotes, AidValue, CategoryFilter, VisibilityBadge } from '@/aid/aid-parts'
+import { type AidFilters, givenAidQuery, VISIBILITIES, type Visibility } from '@/aid/api'
+import { RecordAidButton } from '@/aid/record-aid-button'
+import { today } from '@/aid/schemas'
+import { Pager } from '@/components/pager'
+import { ErrorPage, PendingPage } from '@/components/status-page'
+import { Badge } from '@/components/ui/badge'
+import { Card } from '@/components/ui/card'
+import { NativeSelect } from '@/components/ui/native-select'
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@/components/ui/table'
+import { formatDay, formatMonth, formatNumber } from '@/lib/format'
+import { localName } from '@/lib/local-name'
+import { listsQuery } from '@/lists/api'
+
+export const Route = createFileRoute('/_app/charity/aid/')({
+  loader: ({ context }) => context.queryClient.ensureQueryData(givenAidQuery({ page: 1 })),
+  component: AidPage,
+})
+
+const COLUMNS = ['date', 'person', 'category', 'value', 'visibility', 'by', 'notes'] as const
+
+/** This month and the eleven before it, as YYYY-MM */
+function recentMonths() {
+  const [year, month] = today().split('-').map(Number)
+  return Array.from({ length: 12 }, (_, i) =>
+    new Date(Date.UTC(year, month - 1 - i, 1)).toISOString().slice(0, 7),
+  )
+}
+
+/** The aid the user's own charity gave. */
+function AidPage() {
+  const { t } = useTranslation()
+  const [filters, setFilters] = useState<AidFilters>({ page: 1 })
+  const { data: lists } = useSuspenseQuery(listsQuery)
+  const { data, error } = useQuery(givenAidQuery(filters))
+  if (error) return <ErrorPage error={error} reset={() => undefined} />
+  if (!data) return <PendingPage />
+  const filtered = !!(filters.month || filters.categoryId || filters.visibility)
+
+  return (
+    <>
+      <div className="flex flex-col gap-3 shell:flex-row shell:items-center shell:justify-between">
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <NativeSelect
+            className="sm:w-44"
+            aria-label={t('aid.month')}
+            value={filters.month ?? ''}
+            onChange={(e) =>
+              setFilters({ ...filters, month: e.target.value || undefined, page: 1 })
+            }
+          >
+            <option value="">{t('aid.anyMonth')}</option>
+            {recentMonths().map((month) => (
+              <option key={month} value={month}>
+                {formatMonth(month)}
+              </option>
+            ))}
+          </NativeSelect>
+          <CategoryFilter
+            categories={lists.aidCategories}
+            value={filters.categoryId}
+            onValueChange={(categoryId) => setFilters({ ...filters, categoryId, page: 1 })}
+          />
+          <NativeSelect
+            className="sm:w-44"
+            aria-label={t('aid.fields.visibility')}
+            value={filters.visibility ?? ''}
+            onChange={(e) =>
+              setFilters({
+                ...filters,
+                visibility: (e.target.value || undefined) as Visibility | undefined,
+                page: 1,
+              })
+            }
+          >
+            <option value="">{t('aid.anyVisibility')}</option>
+            {VISIBILITIES.map((visibility) => (
+              <option key={visibility} value={visibility}>
+                {t(`aid.visibility.${visibility}`)}
+              </option>
+            ))}
+          </NativeSelect>
+        </div>
+        <RecordAidButton />
+      </div>
+      <Card className="gap-0 py-0">
+        <p className="border-b px-6 py-3 text-muted-foreground" aria-live="polite">
+          {t('aid.total', { count: data.total, shown: formatNumber(data.total) })}
+          {!!data.money &&
+            ` · ${t('aid.money', { amount: t('common.egp', { amount: formatNumber(data.money) }) })}`}
+        </p>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              {COLUMNS.map((key) => (
+                <TableHead key={key}>{t(`aid.fields.${key}`)}</TableHead>
+              ))}
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {data.items.map((aid) => (
+              <TableRow key={aid.id}>
+                <TableCell>{formatDay(aid.aidDate)}</TableCell>
+                <TableCell>
+                  <Link
+                    to="/charity/indigents/$indigentId"
+                    params={{ indigentId: aid.indigent.id }}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {aid.indigent.fullName}
+                  </Link>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="primary">{localName(aid.category)}</Badge>
+                </TableCell>
+                <TableCell>
+                  <AidValue aid={aid} />
+                </TableCell>
+                <TableCell>
+                  <VisibilityBadge visibility={aid.visibility} />
+                </TableCell>
+                <TableCell>{aid.recordedBy}</TableCell>
+                <TableCell>
+                  <AidNotes aid={aid} />
+                </TableCell>
+              </TableRow>
+            ))}
+            {!data.items.length && (
+              <TableRow>
+                <TableCell
+                  colSpan={COLUMNS.length}
+                  className="py-10 text-center whitespace-normal text-muted-foreground"
+                >
+                  {t(filtered ? 'aid.noMatch' : 'aid.empty')}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+        <Pager
+          page={filters.page}
+          pageSize={data.pageSize}
+          total={data.total}
+          onPage={(page) => setFilters({ ...filters, page })}
+        />
+      </Card>
+    </>
+  )
+}

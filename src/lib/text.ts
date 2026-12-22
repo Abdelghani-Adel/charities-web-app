@@ -4,6 +4,10 @@ export const toLatinDigits = (value: string) =>
     .replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660))
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
 
+/** Reads a typed number: Arabic or Latin digits, with or without thousands separators. */
+export const toNumber = (text: string) =>
+  Number(toLatinDigits(text).replace(/[\s,٬]/g, '').replace('٫', '.'))
+
 /** Folds spelling variants people mix when typing Arabic, so search finds either form. */
 export const searchKey = (value: string) =>
   toLatinDigits(value)

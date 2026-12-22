@@ -1,6 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { LinkProps } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { AidHistory } from '@/aid/aid-history'
+import { RecordAidButton } from '@/aid/record-aid-button'
 import { PageHeader } from '@/components/page-header'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatDate } from '@/lib/format'
@@ -15,17 +17,20 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   const { data: person } = useSuspenseQuery(indigentQuery(id))
   return (
     <>
-      <PageHeader title={person.fullName} back={back} />
+      <PageHeader title={person.fullName} back={back}>
+        <RecordAidButton indigentId={id} />
+      </PageHeader>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
+        <IndigentStatusBadge status={person.status} />
+        {person.isFlagged && <FlagBadge />}
+        <span>{t('indigents.addedOn', { date: formatDate(person.createdAt) })}</span>
+        {person.createdByCharity && (
+          <span>{t('indigents.addedBy', { name: localName(person.createdByCharity) })}</span>
+        )}
+      </div>
+      <AidHistory indigentId={id} />
       <Card>
-        <CardContent className="flex flex-col gap-6">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground">
-            <IndigentStatusBadge status={person.status} />
-            {person.isFlagged && <FlagBadge />}
-            <span>{t('indigents.addedOn', { date: formatDate(person.createdAt) })}</span>
-            {person.createdByCharity && (
-              <span>{t('indigents.addedBy', { name: localName(person.createdByCharity) })}</span>
-            )}
-          </div>
+        <CardContent>
           <IndigentFacts data={person} />
         </CardContent>
       </Card>

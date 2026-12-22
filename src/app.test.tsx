@@ -12,9 +12,9 @@ beforeEach(async () => {
 describe('guards', () => {
   it('sends a visitor to login and keeps the target', async () => {
     stubApi(null)
-    const app = open('/charity/aid')
+    const app = open('/charity/fundraising')
     await screen.findByRole('heading', { name: 'Sign in' })
-    expect(app.path()).toBe('/login?redirect=%2Fcharity%2Faid')
+    expect(app.path()).toBe('/login?redirect=%2Fcharity%2Ffundraising')
   })
 
   it('sends a user with a temporary password to change it', async () => {
@@ -72,13 +72,13 @@ describe('login', () => {
       server.user = makeUser('charity_owner')
       return json(200, { mustChangePassword: false })
     }
-    const app = open('/charity/aid')
+    const app = open('/charity/fundraising')
     await screen.findByRole('heading', { name: 'Sign in' })
     fill('tester', 'wrong')
     await screen.findByText('Wrong username or password.')
     fill('tester', 'right')
     await screen.findByRole('navigation', { name: 'Main menu' })
-    expect(app.path()).toBe('/charity/aid')
+    expect(app.path()).toBe('/charity/fundraising')
   })
 })
 

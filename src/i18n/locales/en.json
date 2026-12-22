@@ -123,7 +123,8 @@
       },
       "request": "This request has already been decided or changed. Reload the page to see it.",
       "listName": "This name is already on the list.",
-      "listChoice": "An area or type you chose is no longer on offer. Reload the page and choose again."
+      "listChoice": "An area or type you chose is no longer on offer. Reload the page and choose again.",
+      "aidCategory": "This aid category is no longer on offer. Reload the page and choose again."
     },
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
@@ -139,7 +140,9 @@
       "too_many_rows": "The file has more than 5,000 rows. Split it into smaller files."
     },
     "types": "Choose at least one type.",
-    "days": "Enter a whole number of days, up to 3650."
+    "days": "Enter a whole number of days, up to 3650.",
+    "aidValue": "Enter a number above zero.",
+    "pastDate": "Enter a date that is not in the future."
   },
   "errors": {
     "INVALID_CREDENTIALS": "Wrong username or password.",
@@ -354,7 +357,9 @@
       "consent": "I confirm that this person agreed to share their data with the charities registered on the platform, in line with the personal data protection law."
     },
     "anyType": "Any type",
-    "anyArea": "Any area"
+    "anyArea": "Any area",
+    "served": "Served by my charity before",
+    "selectPage": "Select everyone on this page"
   },
   "search": {
     "open": "Open file",
@@ -570,6 +575,86 @@
         "name": "See the audit log",
         "text": "Who changed what, and when"
       }
+    }
+  },
+  "aid": {
+    "record": "Record aid",
+    "overridden": "Given despite a warning",
+    "yours": "your charity",
+    "anyCategory": "Any category",
+    "anyMonth": "Any month",
+    "anyVisibility": "Public and private",
+    "month": "Month",
+    "noMatch": "No aid matches your filters.",
+    "empty": "Your charity has not recorded any aid yet.",
+    "total_one": "{{shown}} aid record",
+    "total_other": "{{shown}} aid records",
+    "money": "{{amount}} in money",
+    "visibility": {
+      "public": "Public",
+      "private": "Private"
+    },
+    "fields": {
+      "date": "Date",
+      "person": "Beneficiary",
+      "category": "Category",
+      "value": "Amount / quantity",
+      "charity": "Charity",
+      "visibility": "Visibility",
+      "by": "Recorded by",
+      "notes": "Notes"
+    },
+    "history": {
+      "title": "Aid history",
+      "scope": "Public aid from all charities, and your charity's private aid.",
+      "empty": "No aid is recorded for this person."
+    },
+    "form": {
+      "details": "1. Aid details",
+      "people": "2. Choose the beneficiaries",
+      "chooseCategory": "Choose a category",
+      "value": {
+        "money": "Amount for each person (EGP)",
+        "quantity": "Quantity for each person",
+        "any": "Amount or quantity for each person"
+      },
+      "valueHint": "Each person gets this much. It is not split between them.",
+      "description": "Description",
+      "descriptionHint": "What was given, such as a food box.",
+      "visibilityHint": {
+        "public": "All charities see it in the person's history.",
+        "private": "Only your charity and the platform administration see it. Other charities get no warning about it."
+      },
+      "addPeople": "Add more people",
+      "chosen_one": "{{shown}} beneficiary chosen",
+      "chosen_other": "{{shown}} beneficiaries chosen",
+      "summary": "One record is saved for each person. If someone recently received the same category, you are warned before saving.",
+      "remove": "Remove {{name}}",
+      "nobody": "Choose at least one beneficiary.",
+      "tooMany": "You can record aid for up to {{max}} people at once.",
+      "submit": "Save aid"
+    },
+    "duplicate": {
+      "title": "Similar recent aid for {{warned}} of {{total}}",
+      "text_one": "These people received the same category within {{count}} day of this date. For each one, continue with a reason or leave them out. Nothing is saved yet.",
+      "text_other": "These people received the same category within {{count}} days of this date. For each one, continue with a reason or leave them out. Nothing is saved yet.",
+      "include": "Continue",
+      "exclude": "Leave out",
+      "excluded": "This aid will not be recorded for them.",
+      "reason": "Reason to continue",
+      "reasonHint": "Saved with this person's record. Only your charity and the administration see it.",
+      "back": "Back to edit",
+      "save_one": "Save for {{shown}} person",
+      "save_other": "Save for {{shown}} people"
+    },
+    "done": {
+      "title_one": "{{shown}} aid record was saved.",
+      "title_other": "{{shown}} aid records were saved, one for each person.",
+      "saved": "Saved without a warning",
+      "warned": "Saved with a reason",
+      "excluded": "Left out",
+      "back": "Done",
+      "again": "Record other aid"
     }
   }
 }

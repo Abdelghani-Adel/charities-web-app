@@ -94,6 +94,8 @@ export interface IndigentFilters {
   status?: IndigentStatus
   districtId?: string
   typeId?: string
+  /** Only people the user's own charity gave aid to */
+  served?: boolean
   page: number
 }
 

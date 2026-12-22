@@ -10,6 +10,12 @@ export const formatDate = (iso: string) =>
 export const formatDay = (day: string) =>
   new Intl.DateTimeFormat(locale(), { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(day))
 
+/** A month (YYYY-MM) */
+export const formatMonth = (month: string) =>
+  new Intl.DateTimeFormat(locale(), { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(
+    new Date(`${month}-01`),
+  )
+
 export const formatNumber = (value: number) => new Intl.NumberFormat(locale()).format(value)
 
 export const formatDateTime = (iso: string) =>

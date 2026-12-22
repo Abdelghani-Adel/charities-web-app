@@ -11,6 +11,7 @@ export type ApiErrorCode =
   | 'BAD_ORIGIN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'DUPLICATE_AID'
   | 'BAD_FILE'
   | 'FILE_TOO_LARGE'
   | 'TOO_MANY_REQUESTS'

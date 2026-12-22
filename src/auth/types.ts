@@ -11,6 +11,7 @@ export type Permission =
   | 'indigents.search'
   | 'indigents.review'
   | 'indigents.import'
+  | 'aid.record'
   | 'abuse.moderate'
   | 'lists.manage'
   | 'reports.view_all'
