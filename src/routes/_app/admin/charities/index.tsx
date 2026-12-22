@@ -16,6 +16,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import { localName } from '@/lib/local-name'
 import { searchKey } from '@/lib/text'
 
 export const Route = createFileRoute('/_app/admin/charities/')({
@@ -23,7 +24,7 @@ export const Route = createFileRoute('/_app/admin/charities/')({
   component: CharitiesPage,
 })
 
-const COLUMNS = ['name', 'license', 'owner', 'users', 'status'] as const
+const COLUMNS = ['name', 'license', 'area', 'owner', 'users', 'status'] as const
 
 function CharitiesPage() {
   const { t } = useTranslation()
@@ -97,6 +98,7 @@ function CharitiesPage() {
                 <TableCell>
                   <bdi>{charity.licenseNumber}</bdi>
                 </TableCell>
+                <TableCell>{charity.district ? localName(charity.district) : '—'}</TableCell>
                 <TableCell>{charity.ownerName}</TableCell>
                 <TableCell>{charity.userCount}</TableCell>
                 <TableCell>

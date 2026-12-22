@@ -1,11 +1,12 @@
 import { cn } from 'cn'
 import { useTranslation } from 'react-i18next'
 import { formatDay, formatNumber } from '@/lib/format'
+import { localName } from '@/lib/local-name'
 import { ageOn } from '@/lib/national-id'
 import type { IndigentData } from './api'
 
 /** Everything known about a person. Empty fields stay visible, so a reviewer sees what is missing. */
-export function IndigentFacts({ data }: { data: IndigentData }) {
+export function IndigentFacts({ data }: { data: Omit<IndigentData, 'districtId' | 'typeIds'> }) {
   const { t } = useTranslation()
   const facts: { key: string; value?: string | null; ltr?: boolean; wide?: boolean }[] = [
     { key: 'fullName', value: data.fullName },
@@ -20,7 +21,8 @@ export function IndigentFacts({ data }: { data: IndigentData }) {
       key: 'maritalStatus',
       value: data.maritalStatus && t(`indigents.marital.${data.maritalStatus}`),
     },
-    { key: 'area', value: data.area },
+    { key: 'types', value: data.types.map(localName).join(t('common.comma')) },
+    { key: 'area', value: data.district && localName(data.district) },
     { key: 'address', value: data.address },
     { key: 'dependentsCount', value: data.dependentsCount?.toString() },
     { key: 'occupation', value: data.occupation },

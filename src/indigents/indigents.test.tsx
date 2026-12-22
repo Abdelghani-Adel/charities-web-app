@@ -34,7 +34,10 @@ const request: AddRequest = {
     birthDate: '1998-11-05',
     gender: 'female',
     phones: ['01077773333'],
-    area: 'حي الدهار',
+    districtId: 'd3',
+    typeIds: ['t1'],
+    district: { id: 'd3', nameAr: 'منطقة قديمة', nameEn: 'Old area' },
+    types: [{ id: 't1', nameAr: 'أرامل', nameEn: 'Widows' }],
     maritalStatus: 'widowed',
     dependentsCount: 3,
     monthlyIncome: 1200,
@@ -81,16 +84,20 @@ it('goes from an unknown National ID to a request for review', async () => {
   expect(app.path()).not.toContain(ID)
   expect(screen.getByLabelText('Gender')).toHaveValue('Female')
   await click('Send for review')
-  // Name, phone and area; and the consent
+  // Name, phone and area; the type; and the consent
   expect(await screen.findAllByText('This field is required.')).toHaveLength(3)
+  screen.getByText('Choose at least one type.')
   screen.getByText('The person must agree before you can add them.')
   expect(sent).toHaveLength(0)
 
   type(/Full name/, 'نادية فتحي عبد الرحمن')
   type(/^Phone/, '010 7777 3333')
-  type(/^Area/, 'حي الدهار')
+  expect(screen.queryByRole('option', { name: 'Old area' })).not.toBeInTheDocument()
+  type(/^Area/, 'd1')
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Widows' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Debtors' }))
   type(/Monthly income/, '١٬٢٠٠')
-  fireEvent.click(screen.getByRole('checkbox'))
+  fireEvent.click(screen.getByRole('checkbox', { name: /agree/i }))
   await click('Send for review')
   await screen.findByText('A request for this National ID is already under review.')
   await click('Send for review')
@@ -98,6 +105,8 @@ it('goes from an unknown National ID to a request for review', async () => {
   expect(sent[1]).toMatchObject({
     nationalId: ID,
     phones: ['010 7777 3333'],
+    districtId: 'd1',
+    typeIds: ['t1', 't2'],
     maritalStatus: null,
     dependentsCount: null,
     monthlyIncome: 1200,
@@ -117,6 +126,8 @@ it('lets a charity complete a returned request', async () => {
   server.handlers['/api/indigent-requests?page=1'] = () => requestPage()
   const app = open('/charity/requests/r1')
   await screen.findByText('Name is short')
+  // Switched off since, but still this request's area
+  expect(screen.getByLabelText(/^Area/)).toHaveDisplayValue('Old area')
   type(/Full name/, 'نادية فتحي عبد الرحمن')
   await click('Send again')
   await waitFor(() => expect(app.path()).toBe('/charity/requests'))
@@ -151,6 +162,7 @@ it('checks a file before importing it', async () => {
       { row: 7, nationalId: ID, fullName: 'سعيد', reason: 'registered', problems: [] },
       { row: 9, nationalId: '12', fullName: 'علي', reason: 'invalid', problems: ['nationalId', 'phones'] },
     ],
+    unknown: { districts: ['المريخ'], types: [] },
   }
   const imported: Record<string, unknown>[] = []
   server.handlers['/api/charities'] = () => json(200, [])
@@ -169,6 +181,7 @@ it('checks a file before importing it', async () => {
   })
   const add = await screen.findByRole('button', { name: 'Add 184 people' })
   expect(add).toBeDisabled()
+  screen.getByText('Areas: المريخ')
   const [, firstRow] = within(screen.getByRole('table')).getAllByRole('row')
   expect(firstRow).toHaveTextContent('The National ID is not valid. The phone number is not valid.')
   expect(imported).toHaveLength(0)

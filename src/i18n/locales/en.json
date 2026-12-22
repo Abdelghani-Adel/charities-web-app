@@ -22,7 +22,8 @@
     "egp": "EGP {{amount}}",
     "yes": "Yes",
     "no": "No",
-    "notSet": "Not set"
+    "notSet": "Not set",
+    "comma": ", "
   },
   "layout": {
     "mainMenu": "Main menu",
@@ -43,9 +44,9 @@
       "indigents": "Beneficiaries",
       "fundraising": "Fundraising",
       "users": "Users and permissions",
-      "categories": "Aid categories",
       "audit": "Audit log",
-      "reports": "Reports"
+      "reports": "Reports",
+      "lists": "Lists"
     },
     "charity": {
       "dashboard": "Dashboard",
@@ -120,7 +121,9 @@
         "registered": "This National ID is already on the shared list.",
         "pending": "A request for this National ID is already under review."
       },
-      "request": "This request has already been decided or changed. Reload the page to see it."
+      "request": "This request has already been decided or changed. Reload the page to see it.",
+      "listName": "This name is already on the list.",
+      "listChoice": "An area or type you chose is no longer on offer. Reload the page and choose again."
     },
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
@@ -134,7 +137,9 @@
       "missing_columns": "The National ID or name column was not found. Keep the template's headings in the first row.",
       "empty": "The file has no rows to import.",
       "too_many_rows": "The file has more than 5,000 rows. Split it into smaller files."
-    }
+    },
+    "types": "Choose at least one type.",
+    "days": "Enter a whole number of days, up to 3650."
   },
   "errors": {
     "INVALID_CREDENTIALS": "Wrong username or password.",
@@ -179,7 +184,8 @@
       "license": "License number",
       "owner": "Owner",
       "users": "Users",
-      "status": "Status"
+      "status": "Status",
+      "area": "Area"
     },
     "status": {
       "active": "Active",
@@ -195,7 +201,6 @@
       "licenseHint": "Must be unique",
       "phone": "Phone",
       "email": "Email",
-      "area": "Area",
       "address": "Address",
       "owner": "Charity owner account",
       "ownerName": "Full name",
@@ -330,7 +335,8 @@
       "healthConditions": "Health",
       "needsDescription": "Needs",
       "consentGiven": "Agreed to share data",
-      "status": "Status"
+      "status": "Status",
+      "types": "Type"
     },
     "form": {
       "person": "Personal details",
@@ -340,14 +346,15 @@
       "nationalIdHint": "14 digits. Birth date and gender are read from it.",
       "phone": "Phone",
       "otherPhone": "Another phone",
-      "area": "Area",
       "address": "Address details",
       "dependentsCount": "Number of dependents",
       "occupation": "Occupation",
       "monthlyIncome": "Monthly income (EGP)",
       "healthConditions": "Health",
       "consent": "I confirm that this person agreed to share their data with the charities registered on the platform, in line with the personal data protection law."
-    }
+    },
+    "anyType": "Any type",
+    "anyArea": "Any area"
   },
   "search": {
     "hint": "Always search before adding someone.",
@@ -418,7 +425,7 @@
   "import": {
     "title": "Import a list of beneficiaries",
     "template": "1. Fill in the template",
-    "templateText": "Keep the headings as they are. Only the National ID and name are required. Excel is safer than CSV, because it keeps all 14 digits of the National ID.",
+    "templateText": "Keep the headings as they are. Only the National ID and name are required. Areas and types must match your lists; the Excel template offers them to choose from. Excel is also safer than CSV, because it keeps all 14 digits of the National ID.",
     "xlsx": "Excel template",
     "csv": "CSV template",
     "upload": "2. Upload the file",
@@ -461,14 +468,109 @@
       "nationalIdShortened": "Excel shortened the National ID. Format the column as text and type it again.",
       "fullName": "The name is missing or too long.",
       "phones": "The phone number is not valid.",
-      "area": "The area is too long.",
       "address": "The address is too long.",
       "maritalStatus": "The marital status is not one of the choices.",
       "dependentsCount": "Dependents must be a whole number from 0 to 50.",
       "occupation": "The occupation is too long.",
       "monthlyIncome": "The monthly income must be a number.",
       "healthConditions": "The health text is too long.",
-      "needsDescription": "The needs text is too long."
+      "needsDescription": "The needs text is too long.",
+      "districtId": "The area is not on the list.",
+      "typeIds": "A beneficiary type is not on the list."
+    },
+    "unknown": {
+      "text": "The file has names that are not on the lists. Correct them in the file, or have them added on the Lists page, then choose the file again.",
+      "districts": "Areas:",
+      "types": "Types:"
+    }
+  },
+  "lists": {
+    "intro": "These lists fill the choices across the platform. Renaming an entry changes it everywhere.",
+    "which": "Choose a list",
+    "area": "Area",
+    "types": "Type (one or more)",
+    "choose": "Choose an area",
+    "indigentTypes": {
+      "title": "Beneficiary types",
+      "add": "Add type"
+    },
+    "districts": {
+      "title": "Areas",
+      "add": "Add area"
+    },
+    "aidCategories": {
+      "title": "Aid categories",
+      "add": "Add category"
+    },
+    "columns": {
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "unitType": "Measured in",
+      "days": "Repeat warning (days)",
+      "indigents": "Beneficiaries",
+      "charities": "Charities",
+      "aid": "Aid records",
+      "status": "Status"
+    },
+    "offeredInForms": "Offered in forms",
+    "offHint": "When off, it is no longer offered, but it stays on the records that have it.",
+    "daysHint": "For warning when someone received the same category within this many days.",
+    "unit": {
+      "money": "Amount (EGP)",
+      "quantity": "Quantity"
+    },
+    "on": "On",
+    "off": "Off",
+    "edit": "Edit entry",
+    "editOne": "Edit {{name}}",
+    "editText": "A new name shows on every record that has it.",
+    "addText": "It is offered in forms right away.",
+    "addSubmit": "Add",
+    "added": "Added to the list.",
+    "saved": "Changes saved.",
+    "empty": "This list is empty."
+  },
+  "admins": {
+    "intro": "Admins help you run the platform. Each one can do only what you allow here.",
+    "title": "Admins",
+    "add": "Add admin",
+    "addText": "A new platform account that does not belong to a charity.",
+    "permissions": "Permissions",
+    "none": "Search only",
+    "empty": "There are no admins yet.",
+    "edit": "Permissions of {{name}}",
+    "editText": "Changes apply right away.",
+    "saved": "Permissions saved.",
+    "added": "Admin account created.",
+    "permission": {
+      "lists_manage": {
+        "name": "Manage lists",
+        "text": "Beneficiary types, areas and aid categories"
+      },
+      "indigents_review": {
+        "name": "Review beneficiary requests",
+        "text": "Approve or reject requests, and add people directly"
+      },
+      "charities_manage": {
+        "name": "Manage charities",
+        "text": "Register, edit and suspend charities and their users"
+      },
+      "users_reset_password": {
+        "name": "Reset passwords",
+        "text": "For charity users only. Needs \"Manage charities\" to reach them"
+      },
+      "abuse_moderate": {
+        "name": "Review abuse reports",
+        "text": "Confirm or reject reports"
+      },
+      "reports_view_all": {
+        "name": "See all data and reports",
+        "text": "Including private aid of every charity"
+      },
+      "audit_view": {
+        "name": "See the audit log",
+        "text": "Who changed what, and when"
+      }
     }
   }
 }

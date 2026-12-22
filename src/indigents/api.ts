@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import { api } from '@/lib/api'
+import type { Named } from '@/lib/local-name'
 
 export const MARITAL_STATUSES = ['single', 'married', 'divorced', 'widowed'] as const
 export type MaritalStatus = (typeof MARITAL_STATUSES)[number]
@@ -10,18 +11,14 @@ export type IndigentStatus = (typeof INDIGENT_STATUSES)[number]
 export const REQUEST_STATUSES = ['pending', 'changes_requested', 'approved', 'rejected'] as const
 export type RequestStatus = (typeof REQUEST_STATUSES)[number]
 
-interface CharityName {
-  nameAr: string
-  nameEn: string | null
-}
-
 export interface IndigentRow {
   id: string
   nationalId: string
   fullName: string
   birthDate: string
   gender: 'male' | 'female'
-  area: string | null
+  district: (Named & { id: string }) | null
+  types: (Named & { id: string })[]
   status: IndigentStatus
   isFlagged: boolean
 }
@@ -31,7 +28,8 @@ export interface IndigentBody {
   nationalId: string
   fullName: string
   phones: string[]
-  area?: string | null
+  districtId: string | null
+  typeIds: string[]
   address?: string | null
   maritalStatus: MaritalStatus | null
   dependentsCount: number | null
@@ -42,13 +40,13 @@ export interface IndigentBody {
   consentGiven: boolean
 }
 
-export type IndigentData = IndigentBody & Pick<IndigentRow, 'birthDate' | 'gender'>
+export type IndigentData = IndigentBody & Pick<IndigentRow, 'birthDate' | 'gender' | 'district' | 'types'>
 
 export type Indigent = IndigentRow &
-  IndigentData & {
+  Omit<IndigentData, 'districtId' | 'typeIds'> & {
     createdAt: string
     updatedAt: string
-    createdByCharity: CharityName | null
+    createdByCharity: Named | null
   }
 
 export interface RequestRow {
@@ -62,7 +60,7 @@ export interface RequestRow {
   submittedBy: string
   reviewedAt: string | null
   reviewNote: string | null
-  charity: CharityName | null
+  charity: Named | null
 }
 
 export interface AddRequest extends RequestRow {
@@ -91,6 +89,8 @@ export const lookup = (nationalId: string) =>
 export interface IndigentFilters {
   q: string
   status?: IndigentStatus
+  districtId?: string
+  typeId?: string
   page: number
 }
 
@@ -135,6 +135,8 @@ export interface ImportResult {
     reason: 'invalid' | 'repeated' | 'registered' | 'pending'
     problems: string[]
   }[]
+  /** Names in the file that are not on the lists */
+  unknown: { districts: string[]; types: string[] }
 }
 
 const fileForm = (file: File, fields: Record<string, string> = {}) => {

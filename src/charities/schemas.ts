@@ -9,7 +9,7 @@ export const charitySchema = z.object({
   licenseNumber: requiredText(50),
   phone,
   email: z.union([z.literal(''), z.email()], 'validation.email'),
-  area: optionalText(100),
+  districtId: requiredText(36),
   address: optionalText(300),
 })
 export type CharityValues = z.infer<typeof charitySchema>
@@ -20,7 +20,7 @@ export const emptyCharity: CharityValues = {
   licenseNumber: '',
   phone: '',
   email: '',
-  area: '',
+  districtId: '',
   address: '',
 }
 

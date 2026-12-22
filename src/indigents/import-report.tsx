@@ -1,4 +1,6 @@
+import { TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent } from '@/components/ui/card'
 import {
   Table,
@@ -19,7 +21,7 @@ const MAX_LISTED = 200
 /** How many rows are (or were) added, and every row left out with the reason. */
 export function ImportReport({ result, finished }: { result: ImportResult; finished?: boolean }) {
   const { t } = useTranslation()
-  const { accepted, skipped } = result
+  const { accepted, skipped, unknown } = result
   const figures = [
     { key: finished ? 'added' : 'new', count: accepted },
     ...REASONS.map((key) => ({ key, count: skipped.filter((s) => s.reason === key).length })),
@@ -43,6 +45,23 @@ export function ImportReport({ result, finished }: { result: ImportResult; finis
           </dl>
         </CardContent>
       </Card>
+      {!finished && (!!unknown.districts.length || !!unknown.types.length) && (
+        <Alert variant="warning">
+          <TriangleAlert />
+          <AlertDescription>
+            {t('import.unknown.text')}
+            <ul className="mt-1 list-disc ps-5">
+              {(['districts', 'types'] as const)
+                .filter((key) => unknown[key].length)
+                .map((key) => (
+                  <li key={key}>
+                    {t(`import.unknown.${key}`)} {unknown[key].join(t('common.comma'))}
+                  </li>
+                ))}
+            </ul>
+          </AlertDescription>
+        </Alert>
+      )}
       {!!listed.length && (
         <Card className="gap-0 py-0">
           <h3 className="border-b px-6 py-3 font-semibold">{t('import.skipped')}</h3>

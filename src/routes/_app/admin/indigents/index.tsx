@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { FileSpreadsheet, Plus, Search } from 'lucide-react'
 import { useEffect, useState } from 'react'
@@ -26,10 +26,15 @@ import {
 } from '@/indigents/api'
 import { FlagBadge, IndigentStatusBadge } from '@/indigents/badges'
 import { formatNumber } from '@/lib/format'
+import { localName } from '@/lib/local-name'
+import { listsQuery } from '@/lists/api'
 
-export const Route = createFileRoute('/_app/admin/indigents/')({ component: IndigentsPage })
+export const Route = createFileRoute('/_app/admin/indigents/')({
+  loader: ({ context }) => context.queryClient.ensureQueryData(listsQuery),
+  component: IndigentsPage,
+})
 
-const COLUMNS = ['fullName', 'nationalId', 'area', 'status'] as const
+const COLUMNS = ['fullName', 'nationalId', 'types', 'area', 'status'] as const
 
 function IndigentsPage() {
   const { t } = useTranslation()
@@ -43,13 +48,14 @@ function IndigentsPage() {
     )
     return () => clearTimeout(timer)
   }, [text])
+  const { data: lists } = useSuspenseQuery(listsQuery)
   const { data, error } = useQuery(indigentsQuery(filters))
-  const filtered = !!(filters.q || filters.status)
+  const filtered = !!(filters.q || filters.status || filters.districtId || filters.typeId)
 
   return (
     <>
       <div className="flex flex-col gap-3 shell:flex-row shell:items-center shell:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row">
+        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap">
           <div className="relative w-full sm:max-w-105">
             <Search
               aria-hidden
@@ -83,6 +89,29 @@ function IndigentsPage() {
               </option>
             ))}
           </NativeSelect>
+          {(
+            [
+              ['typeId', 'types', 'anyType', lists.indigentTypes],
+              ['districtId', 'area', 'anyArea', lists.districts],
+            ] as const
+          ).map(([key, label, any, items]) => (
+            <NativeSelect
+              key={key}
+              className="sm:w-40"
+              aria-label={t(`indigents.fields.${label}`)}
+              value={filters[key] ?? ''}
+              onChange={(e) =>
+                setFilters({ ...filters, [key]: e.target.value || undefined, page: 1 })
+              }
+            >
+              <option value="">{t(`indigents.${any}`)}</option>
+              {items.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {localName(item)}
+                </option>
+              ))}
+            </NativeSelect>
+          ))}
         </div>
         <div className="flex flex-wrap gap-2">
           <Can permission="indigents.import">
@@ -135,7 +164,8 @@ function IndigentsPage() {
                   <TableCell>
                     <bdi>{person.nationalId}</bdi>
                   </TableCell>
-                  <TableCell>{person.area ?? '—'}</TableCell>
+                  <TableCell>{person.types.map(localName).join(t('common.comma')) || '—'}</TableCell>
+                  <TableCell>{person.district ? localName(person.district) : '—'}</TableCell>
                   <TableCell className="space-x-2">
                     <IndigentStatusBadge status={person.status} />
                     {person.isFlagged && <FlagBadge />}

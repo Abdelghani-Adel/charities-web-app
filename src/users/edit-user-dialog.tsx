@@ -1,6 +1,6 @@
 import { useForm } from '@tanstack/react-form'
 import { useTranslation } from 'react-i18next'
-import { charitiesKey, type CharityUser } from '@/charities/api'
+import type { QueryKey } from '@tanstack/react-query'
 import { FormDialog } from '@/components/form-dialog'
 import { FormField } from '@/components/form-field'
 import { api } from '@/lib/api'
@@ -10,11 +10,20 @@ import { editUserSchema, type EditUserValues } from './schemas'
 const FIELDS = [{ name: 'fullName' }, { name: 'phone', type: 'tel' }] as const
 
 /** Corrects a charity user's name or phone. The username never changes. */
-export function EditUserDialog({ user, onClose }: { user: CharityUser; onClose: () => void }) {
+export function EditUserDialog({
+  user,
+  refresh,
+  onClose,
+}: {
+  user: { id: string; fullName: string; username: string; phone: string | null }
+  /** Query to refresh afterwards */
+  refresh: QueryKey
+  onClose: () => void
+}) {
   const { t } = useTranslation()
   const save = useAction({
     run: (values: EditUserValues) => api.patch(`/users/${user.id}`, values),
-    refresh: charitiesKey,
+    refresh,
     done: 'users.edit.done',
     onDone: onClose,
   })

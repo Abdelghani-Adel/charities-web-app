@@ -1,10 +1,10 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import type { LinkProps } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { charityName } from '@/charities/name'
 import { PageHeader } from '@/components/page-header'
 import { Card, CardContent } from '@/components/ui/card'
 import { formatDate } from '@/lib/format'
+import { localName } from '@/lib/local-name'
 import { indigentQuery } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
 import { IndigentFacts } from './indigent-facts'
@@ -23,7 +23,7 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
             {person.isFlagged && <FlagBadge />}
             <span>{t('indigents.addedOn', { date: formatDate(person.createdAt) })}</span>
             {person.createdByCharity && (
-              <span>{t('indigents.addedBy', { name: charityName(person.createdByCharity) })}</span>
+              <span>{t('indigents.addedBy', { name: localName(person.createdByCharity) })}</span>
             )}
           </div>
           <IndigentFacts data={person} />

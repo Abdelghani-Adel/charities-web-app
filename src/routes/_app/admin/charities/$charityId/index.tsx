@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
+import { localName } from '@/lib/local-name'
 import { useAction } from '@/lib/use-action'
 import { CharityUsers } from '@/users/charity-users'
 
@@ -26,7 +27,7 @@ function CharityPage() {
   const { data: charity } = useSuspenseQuery(charityQuery(charityId))
   const facts = [
     `${t('charities.columns.license')} ${charity.licenseNumber}`,
-    charity.area,
+    charity.district && localName(charity.district),
     charity.address,
     charity.phone,
     charity.email,

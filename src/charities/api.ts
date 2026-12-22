@@ -1,6 +1,7 @@
 import { queryOptions } from '@tanstack/react-query'
 import type { Role } from '@/auth/types'
 import { api } from '@/lib/api'
+import type { Named } from '@/lib/local-name'
 
 export type CharityStatus = 'active' | 'suspended'
 
@@ -10,6 +11,7 @@ export interface CharityRow {
   nameEn: string | null
   licenseNumber: string
   status: CharityStatus
+  district: Named | null
   ownerName: string | null
   userCount: number
 }
@@ -32,7 +34,7 @@ export interface Charity {
   licenseNumber: string
   phone: string | null
   email: string | null
-  area: string | null
+  district: (Named & { id: string }) | null
   address: string | null
   status: CharityStatus
   createdAt: string

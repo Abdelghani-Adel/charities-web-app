@@ -14,6 +14,6 @@ export const CHARITY_FIELDS: readonly {
   { name: 'licenseNumber', required: true, hint: 'charities.form.licenseHint' },
   { name: 'phone', required: true, type: 'tel' },
   { name: 'email', type: 'email' },
-  { name: 'area', suggestions: ['حي الدهار', 'السقالة', 'الكوثر', 'الأحياء'] },
+  { name: 'districtId' },
   { name: 'address', wide: true },
 ]

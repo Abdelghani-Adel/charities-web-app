@@ -3,7 +3,6 @@ import { Link, type LinkProps } from '@tanstack/react-router'
 import { cn } from 'cn'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { charityName } from '@/charities/name'
 import { Pager } from '@/components/pager'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
@@ -16,6 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDateTime, formatNumber } from '@/lib/format'
+import { localName } from '@/lib/local-name'
 import { REQUEST_STATUSES, requestsQuery, type RequestRow, type RequestStatus } from './api'
 import { RequestStatusBadge } from './badges'
 
@@ -89,7 +89,7 @@ export function RequestsTable({
               <TableCell>
                 {side === 'charity'
                   ? request.submittedBy
-                  : request.charity && charityName(request.charity)}
+                  : request.charity && localName(request.charity)}
               </TableCell>
               <TableCell>{formatDateTime(request.submittedAt)}</TableCell>
               <TableCell>

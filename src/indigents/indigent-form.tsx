@@ -14,10 +14,12 @@ import { Textarea } from '@/components/ui/textarea'
 import { errorKey } from '@/lib/error-key'
 import { formatDay } from '@/lib/format'
 import { readNationalId } from '@/lib/national-id'
+import { DistrictField } from '@/lists/district-field'
+import { TypesField } from '@/lists/types-field'
 import { type IndigentBody, MARITAL_STATUSES, registryKey } from './api'
 import { indigentSchema, type IndigentValues, toBody } from './schemas'
 
-type TextName = Exclude<keyof IndigentValues, 'consentGiven' | 'maritalStatus'>
+type TextName = Exclude<keyof IndigentValues, 'consentGiven' | 'maritalStatus' | 'districtId' | 'typeIds'>
 
 interface TextInput {
   name: TextName
@@ -36,11 +38,6 @@ const PERSON: readonly TextInput[] = [
 ]
 
 const SITUATION: readonly TextInput[] = [
-  {
-    name: 'area',
-    required: true,
-    suggestions: ['حي الدهار', 'السقالة', 'الكوثر', 'الأحياء', 'مبارك 7', 'الممشى السياحي', 'سهل حشيش'],
-  },
   { name: 'address' },
   { name: 'dependentsCount', inputMode: 'numeric' },
   { name: 'occupation' },
@@ -166,6 +163,29 @@ export function IndigentForm<T>({
           <CardTitle>{t('indigents.form.situation')}</CardTitle>
         </CardHeader>
         <CardContent className="grid items-start gap-4 shell:grid-cols-2">
+          <form.Field name="typeIds">
+            {(field) => (
+              <div className="shell:col-span-2">
+                <TypesField
+                  initial={defaultValues.typeIds}
+                  value={field.state.value}
+                  onValueChange={field.handleChange}
+                  errors={field.state.meta.errors}
+                />
+              </div>
+            )}
+          </form.Field>
+          <form.Field name="districtId">
+            {(field) => (
+              <DistrictField
+                initial={defaultValues.districtId}
+                value={field.state.value}
+                onValueChange={field.handleChange}
+                onBlur={field.handleBlur}
+                errors={field.state.meta.errors}
+              />
+            )}
+          </form.Field>
           {SITUATION.map(textField)}
           <form.Field name="needsDescription">
             {(field) => (

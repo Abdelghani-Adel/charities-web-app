@@ -5,19 +5,8 @@ import { FormDialog } from '@/components/form-dialog'
 import { FormField } from '@/components/form-field'
 import { api } from '@/lib/api'
 import { useAction } from '@/lib/use-action'
+import { NEW_USER_FIELDS } from './new-user-fields'
 import { emptyUser, newUserSchema, type NewUserValues } from './schemas'
-
-const FIELDS = [
-  { name: 'fullName' },
-  { name: 'phone', type: 'tel' },
-  { name: 'username', hint: 'users.form.usernameHint', autoCapitalize: 'none' },
-  {
-    name: 'password',
-    type: 'password',
-    hint: 'users.form.passwordHint',
-    autoComplete: 'new-password',
-  },
-] as const
 
 /** Creates an employee account in a charity (FR-B4). */
 export function AddEmployeeDialog({
@@ -49,7 +38,7 @@ export function AddEmployeeDialog({
       onSubmit={() => void form.handleSubmit()}
       onClose={onClose}
     >
-      {FIELDS.map(({ name, ...input }) => (
+      {NEW_USER_FIELDS.map(({ name, ...input }) => (
         <form.Field key={name} name={name}>
           {(field) => (
             <FormField

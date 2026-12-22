@@ -12,7 +12,7 @@ export type Permission =
   | 'indigents.review'
   | 'indigents.import'
   | 'abuse.moderate'
-  | 'categories.manage'
+  | 'lists.manage'
   | 'reports.view_all'
 
 /** The signed-in user, as GET /auth/me returns it. */

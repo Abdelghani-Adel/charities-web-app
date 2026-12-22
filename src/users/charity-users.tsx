@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { can } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { charitiesKey, type CharityUser } from '@/charities/api'
-import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardHeader, CardTitle } from '@/components/ui/card'
@@ -16,22 +15,12 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
-import { useAction } from '@/lib/use-action'
 import { AddEmployeeDialog } from './add-employee-dialog'
-import { EditUserDialog } from './edit-user-dialog'
-import { ResetPasswordDialog } from './reset-password-dialog'
+import { UserActions } from './user-actions'
+import { UserStatusBadge } from './user-status-badge'
 
 const COLUMNS = ['name', 'username', 'phone', 'role', 'lastLogin', 'status', 'actions'] as const
-
-function UserStatusBadge({ user }: { user: CharityUser }) {
-  const { t } = useTranslation()
-  if (!user.isActive) return <Badge variant="neutral">{t('users.status.inactive')}</Badge>
-  if (user.mustChangePassword)
-    return <Badge variant="warning">{t('users.status.pendingPassword')}</Badge>
-  return <Badge variant="success">{t('users.status.active')}</Badge>
-}
 
 /** Accounts of one charity, for its owner and for admins who manage charities. */
 export function CharityUsers({ charityId, users }: { charityId: string; users: CharityUser[] }) {
@@ -41,20 +30,6 @@ export function CharityUsers({ charityId, users }: { charityId: string; users: C
   const mayManage = (user: CharityUser) =>
     user.role === 'charity_employee' || can(me, 'charities.manage')
   const [adding, setAdding] = useState(false)
-  const [editing, setEditing] = useState<CharityUser | null>(null)
-  const [resetting, setResetting] = useState<CharityUser | null>(null)
-  const [deactivating, setDeactivating] = useState<CharityUser | null>(null)
-  const deactivate = useAction({
-    run: (id: string) => api.post(`/users/${id}/deactivate`),
-    refresh: charitiesKey,
-    done: 'users.deactivate.done',
-    onDone: () => setDeactivating(null),
-  })
-  const activate = useAction({
-    run: (id: string) => api.post(`/users/${id}/activate`),
-    refresh: charitiesKey,
-    done: 'users.activate.done',
-  })
 
   return (
     <Card className="pb-0">
@@ -97,62 +72,19 @@ export function CharityUsers({ charityId, users }: { charityId: string; users: C
                 <UserStatusBadge user={user} />
               </TableCell>
               <TableCell>
-                <div className="-ms-2.5 flex">
-                  {mayManage(user) && (
-                    <Button variant="ghost" size="sm" onClick={() => setEditing(user)}>
-                      {t('users.edit.action')}
-                    </Button>
-                  )}
-                  {mayManage(user) && can(me, 'users.reset_password') && (
-                    <Button variant="ghost" size="sm" onClick={() => setResetting(user)}>
-                      {t('users.resetPassword.action')}
-                    </Button>
-                  )}
-                  {!mayManage(user) ? null : user.isActive ? (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="text-destructive hover:text-destructive"
-                      onClick={() => setDeactivating(user)}
-                    >
-                      {t('users.deactivate.action')}
-                    </Button>
-                  ) : (
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      disabled={activate.isPending}
-                      onClick={() => activate.mutate(user.id)}
-                    >
-                      {t('users.activate.action')}
-                    </Button>
-                  )}
-                </div>
+                {mayManage(user) && (
+                  <UserActions
+                    user={user}
+                    refresh={charitiesKey}
+                    mayReset={can(me, 'users.reset_password')}
+                  />
+                )}
               </TableCell>
             </TableRow>
           ))}
         </TableBody>
       </Table>
       {adding && <AddEmployeeDialog charityId={charityId} onClose={() => setAdding(false)} />}
-      {editing && <EditUserDialog user={editing} onClose={() => setEditing(null)} />}
-      {resetting && (
-        <ResetPasswordDialog
-          user={resetting}
-          refresh={charitiesKey}
-          onClose={() => setResetting(null)}
-        />
-      )}
-      {deactivating && (
-        <ConfirmDialog
-          open
-          onOpenChange={(open) => !open && setDeactivating(null)}
-          title={t('users.deactivate.title', { name: deactivating.fullName })}
-          text={t('users.deactivate.text')}
-          action={t('users.deactivate.action')}
-          pending={deactivate.isPending}
-          onConfirm={() => deactivate.mutate(deactivating.id)}
-        />
-      )}
     </Card>
   )
 }

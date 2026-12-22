@@ -4,6 +4,7 @@ import { vi } from 'vitest'
 import { App } from '@/app'
 import type { CurrentUser } from '@/auth/types'
 import { createApp } from '@/router'
+import { lists } from './lists'
 
 export const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 
@@ -30,6 +31,7 @@ export function stubApi(initial: CurrentUser | null) {
           ? json(200, server.user)
           : json(401, { code: 'UNAUTHENTICATED', message: '' })
       }
+      if (url === '/api/lists') return json(200, lists)
       throw new Error(`Unexpected call: ${url}`)
     }),
   )

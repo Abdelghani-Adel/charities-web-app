@@ -11,6 +11,7 @@ const row = (overrides: Partial<CharityRow>): CharityRow => ({
   nameEn: null,
   licenseNumber: '2210/2012',
   status: 'active',
+  district: null,
   ownerName: 'سامية فؤاد',
   userCount: 1,
   ...overrides,
@@ -23,7 +24,7 @@ const charity: Charity = {
   licenseNumber: '2210/2012',
   phone: '065 344 1122',
   email: null,
-  area: null,
+  district: null,
   address: null,
   status: 'active',
   createdAt: '2026-12-11T10:00:00Z',
@@ -75,13 +76,14 @@ it('checks the form, shows a taken username, then registers', async () => {
     fireEvent.click(await screen.findByRole('button', { name: /Register charity and/ }))
 
   await submit()
-  // Charity name, license, phone; owner name and phone
-  expect(await screen.findAllByText('This field is required.')).toHaveLength(5)
+  // Charity name, license, phone, area; owner name and phone
+  expect(await screen.findAllByText('This field is required.')).toHaveLength(6)
   expect(sent).toHaveLength(0)
 
   type(/Charity name \(Arabic\)/, 'جمعية الأمل')
   type(/License number/, '2210/2012')
   type(/^Phone/, '٠٦٥ ٣٤٤ ١١٢٢')
+  type(/^Area/, 'd1')
   type(/Full name/, 'سامية فؤاد')
   type(/Owner phone/, '010 9999 4444')
   type(/Username/, 'alamal.owner')

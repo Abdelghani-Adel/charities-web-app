@@ -14,10 +14,15 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { api } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
+import { listsQuery } from '@/lists/api'
+import { DistrictField } from '@/lists/district-field'
 
 export const Route = createFileRoute('/_app/admin/charities/$charityId/edit')({
   loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(charityQuery(params.charityId)),
+    Promise.all([
+      context.queryClient.ensureQueryData(charityQuery(params.charityId)),
+      context.queryClient.ensureQueryData(listsQuery),
+    ]),
   component: EditCharityPage,
 })
 
@@ -27,7 +32,7 @@ const toValues = (c: Charity): CharityValues => ({
   licenseNumber: c.licenseNumber,
   phone: c.phone ?? '',
   email: c.email ?? '',
-  area: c.area ?? '',
+  districtId: c.district?.id ?? '',
   address: c.address ?? '',
 })
 
@@ -70,20 +75,30 @@ function EditCharityPage() {
           <CardContent className="grid gap-4 shell:grid-cols-2">
             {CHARITY_FIELDS.map(({ name, hint, wide, ...input }) => (
               <form.Field key={name} name={name}>
-                {(field) => (
-                  <FormField
-                    {...input}
-                    label={t(`charities.form.${name}`)}
-                    hint={hint && t(hint)}
-                    fieldClassName={wide ? 'shell:col-span-2' : undefined}
-                    name={name}
-                    autoComplete="off"
-                    value={field.state.value}
-                    onValueChange={field.handleChange}
-                    onBlur={field.handleBlur}
-                    errors={field.state.meta.errors}
-                  />
-                )}
+                {(field) =>
+                  name === 'districtId' ? (
+                    <DistrictField
+                      initial={charity.district?.id ?? ''}
+                      value={field.state.value}
+                      onValueChange={field.handleChange}
+                      onBlur={field.handleBlur}
+                      errors={field.state.meta.errors}
+                    />
+                  ) : (
+                    <FormField
+                      {...input}
+                      label={t(`charities.form.${name}`)}
+                      hint={hint && t(hint)}
+                      fieldClassName={wide ? 'shell:col-span-2' : undefined}
+                      name={name}
+                      autoComplete="off"
+                      value={field.state.value}
+                      onValueChange={field.handleChange}
+                      onBlur={field.handleBlur}
+                      errors={field.state.meta.errors}
+                    />
+                  )
+                }
               </form.Field>
             ))}
           </CardContent>

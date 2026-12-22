@@ -5,7 +5,6 @@ import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { requireAny } from '@/auth/access'
 import { charitiesQuery } from '@/charities/api'
-import { charityName } from '@/charities/name'
 import { FieldFrame } from '@/components/field-frame'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -17,6 +16,7 @@ import { checkImport, registryKey, runImport } from '@/indigents/api'
 import { ImportReport } from '@/indigents/import-report'
 import { errorKey } from '@/lib/error-key'
 import { formatNumber } from '@/lib/format'
+import { localName } from '@/lib/local-name'
 
 export const Route = createFileRoute('/_app/admin/indigents/import')({
   beforeLoad: ({ context }) => requireAny(context.user, 'indigents.import'),
@@ -126,7 +126,7 @@ function ImportPage() {
                 <option value="">{t('import.noCharity')}</option>
                 {charities.map((charity) => (
                   <option key={charity.id} value={charity.id}>
-                    {charityName(charity)}
+                    {localName(charity)}
                   </option>
                 ))}
               </NativeSelect>

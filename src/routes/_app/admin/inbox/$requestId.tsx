@@ -3,7 +3,6 @@ import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Check, CircleCheck, SquarePen, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { charityName } from '@/charities/name'
 import { FieldFrame } from '@/components/field-frame'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -15,6 +14,7 @@ import { RequestStatusBadge } from '@/indigents/badges'
 import { IndigentFacts } from '@/indigents/indigent-facts'
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
+import { localName } from '@/lib/local-name'
 import { useAction } from '@/lib/use-action'
 
 export const Route = createFileRoute('/_app/admin/inbox/$requestId')({
@@ -34,7 +34,7 @@ function ReviewPage() {
       <PageHeader title={request.fullName} back={{ to: '/admin/inbox' }} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground">
         <RequestStatusBadge status={request.status} />
-        {request.charity && <span>{charityName(request.charity)}</span>}
+        {request.charity && <span>{localName(request.charity)}</span>}
         <span>
           {t('requests.sent', { name: request.submittedBy, date: formatDateTime(request.submittedAt) })}
         </span>

@@ -12,7 +12,7 @@ const PERMISSIONS: Record<Role, Permission[]> = {
     'indigents.review',
     'indigents.import',
     'abuse.moderate',
-    'categories.manage',
+    'lists.manage',
     'reports.view_all',
   ],
   admin: ['indigents.search'],

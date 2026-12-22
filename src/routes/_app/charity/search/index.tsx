@@ -12,6 +12,7 @@ import { lookup, type LookupResult } from '@/indigents/api'
 import { FlagBadge, IndigentStatusBadge } from '@/indigents/badges'
 import { nationalId } from '@/indigents/schemas'
 import { errorKey } from '@/lib/error-key'
+import { localName } from '@/lib/local-name'
 import { ageOn, cleanNationalId } from '@/lib/national-id'
 
 export const Route = createFileRoute('/_app/charity/search/')({ component: SearchPage })
@@ -84,7 +85,8 @@ function Result({ found, nationalId }: { found: LookupResult; nationalId: string
                 person.nationalId,
                 t(`indigents.gender.${person.gender}`),
                 t('indigents.age', { count: ageOn(person.birthDate) }),
-                person.area,
+                person.district && localName(person.district),
+                ...person.types.map(localName),
               ]
                 .filter(Boolean)
                 .join(' · ')}
