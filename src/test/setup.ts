@@ -4,6 +4,7 @@ import { afterEach, vi } from 'vitest'
 
 // jsdom has no scrolling; the router restores scroll on navigation
 window.scrollTo = () => undefined
+Element.prototype.scrollTo = () => undefined
 
 afterEach(() => {
   cleanup()

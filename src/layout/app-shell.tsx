@@ -4,6 +4,7 @@ import { areaOf } from '@/auth/access'
 import type { CurrentUser } from '@/auth/types'
 import { useUser } from '@/auth/use-user'
 import { LanguageSwitch } from '@/components/language-switch'
+import { CONTENT_ID } from './content-id'
 import { MobileMenu } from './mobile-menu'
 import { DASHBOARD, findSection } from './nav'
 import { SidebarContent } from './sidebar'
@@ -28,15 +29,16 @@ function useHeading(user: CurrentUser) {
   }
 }
 
+/** The menu and header stay put; only the content below the header scrolls. */
 export function AppShell() {
   const { title, subtitle } = useHeading(useUser())
   return (
-    <div className="flex min-h-svh">
-      <aside className="sticky top-0 hidden h-svh w-65 shrink-0 shell:block">
+    <div className="flex h-dvh overflow-hidden">
+      <aside className="hidden w-65 shrink-0 shell:block">
         <SidebarContent />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-card px-4 py-3 shell:px-8">
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b bg-card px-4 py-3 shell:px-8">
           <div className="flex min-w-0 items-center gap-2">
             <MobileMenu />
             <div className="min-w-0">
@@ -49,9 +51,16 @@ export function AppShell() {
             <UserMenu />
           </div>
         </header>
-        <main className="flex w-full max-w-350 flex-1 flex-col gap-4 p-4 shell:gap-6 shell:p-8">
-          <Outlet />
-        </main>
+        {/* The gutter is kept free, so content does not move when the scrollbar comes and goes */}
+        <div
+          id={CONTENT_ID}
+          data-scroll-restoration-id={CONTENT_ID}
+          className="relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]"
+        >
+          <main className="flex w-full max-w-350 flex-[1_0_auto] flex-col gap-4 p-4 shell:gap-6 shell:p-8">
+            <Outlet />
+          </main>
+        </div>
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { MutationCache, QueryCache, QueryClient } from '@tanstack/react-query'
 import { createRouter, type RouterHistory } from '@tanstack/react-router'
 import { forgetUser } from './auth/session'
 import { ErrorPage, NotFoundPage, PendingPage } from './components/status-page'
+import { CONTENT_ID } from './layout/content-id'
 import { ApiError, hasCode } from './lib/api'
 import { routeTree } from './routeTree.gen'
 
@@ -31,6 +32,8 @@ export function createApp(history?: RouterHistory) {
     history,
     context: { queryClient },
     defaultPreload: 'intent',
+    scrollRestoration: true,
+    scrollToTopSelectors: [`#${CONTENT_ID}`],
     defaultErrorComponent: ErrorPage,
     defaultNotFoundComponent: NotFoundPage,
     defaultPendingComponent: PendingPage,
