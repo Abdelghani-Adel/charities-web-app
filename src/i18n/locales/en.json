@@ -91,10 +91,6 @@
     "latestChanges": "Latest changes",
     "openCases": "Open fundraising cases"
   },
-  "section": {
-    "soonTitle": "This section is being built",
-    "soonText": "It will be available in a coming release."
-  },
   "login": {
     "title": "Sign in",
     "intro": "Enter the username and password you received from the platform administration.",
@@ -1230,5 +1226,16 @@
       "report_submitted": "New abuse report from {{charity}} about “{{name}}”",
       "case_funded_other": "The case “{{name}}” by {{charity}} reached its target"
     }
+  },
+  "platformReport": {
+    "title": "Aid report for Hurghada",
+    "charity": "Charity",
+    "anyCharity": "All charities",
+    "area": "Home area",
+    "anyArea": "All areas",
+    "noArea": "Area not recorded",
+    "byCharity": "Aid by charity",
+    "byArea": "Aid by home area",
+    "share": "{{shown}} ({{percent}}%)"
   }
 }

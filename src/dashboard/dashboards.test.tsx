@@ -137,3 +137,42 @@ it("adds up the charity's aid, filters it in the address and prints", async () =
   await screen.findByText('Food')
   await waitFor(() => expect(app.path()).toBe('/charity/reports'))
 })
+
+it('reports what all charities gave, filtered by charity and area', async () => {
+  const server = stubApi(
+    makeUser('admin', { permissions: ['indigents.search', 'reports.view_all'] }),
+  )
+  const named = { id: 'c1', nameAr: 'النور', nameEn: 'Al Nour' }
+  const totals = { times: 8, money: 1500 }
+  const report = {
+    ...totals,
+    people: 5,
+    overridden: 1,
+    categories: [{ ...lists.aidCategories[0], ...totals }],
+    months: [{ month: '2026-11', ...totals }],
+    charities: [{ ...named, ...totals }],
+    areas: [{ id: null, nameAr: '', nameEn: null, people: 5, ...totals }],
+  }
+  server.handlers['/api/reports/platform/charities'] = () => json(200, [named])
+  server.handlers['/api/reports/platform?'] = () => json(200, report)
+  server.handlers['/api/reports/platform?charityId=c1&districtId=d1'] = () =>
+    json(200, { ...report, times: 0, charities: [], areas: [], categories: [], months: [] })
+  const app = open('/admin/reports')
+  await screen.findByText('1 (12.5%)')
+  screen.getByText('Area not recorded')
+  screen.getByRole('heading', { name: 'Aid by charity' })
+  server.handlers['/api/reports/platform?charityId=c1'] = () => json(200, report)
+  fireEvent.change(screen.getByLabelText('Charity'), { target: { value: 'c1' } })
+  await waitFor(() => expect(app.path()).toBe('/admin/reports?charity=c1'))
+  fireEvent.change(screen.getByLabelText('Home area'), { target: { value: 'd1' } })
+  await screen.findByText('No aid matches your filters.')
+  // Said in words too, for paper
+  screen.getByText(/Charity: Al Nour · Home area: Dahar/)
+})
+
+it('keeps the report from admins who may not see all aid', async () => {
+  stubApi(makeUser('admin'))
+  open('/admin/reports')
+  await waitFor(() => expect(screen.queryByText('Aid by charity')).not.toBeInTheDocument())
+  expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument()
+})

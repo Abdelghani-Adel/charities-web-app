@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, type LinkProps } from '@tanstack/react-router'
 import { LogOut } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { areaOf } from '@/auth/access'
@@ -21,35 +21,19 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <div className="flex h-full flex-col gap-6 overflow-y-auto bg-sidebar px-4 py-6 text-sm text-sidebar-foreground">
       <Brand tagline={t(`app.tagline.${area}`)} />
       <nav aria-label={t('layout.mainMenu')} className="flex flex-1 flex-col gap-1">
-        {visibleNav(user, area).map(({ key, icon: Icon }) => {
-          const content = (
-            <>
-              <Icon aria-hidden />
-              <span>{t(`nav.${area}.${key}`)}</span>
-            </>
-          )
-          return key === DASHBOARD ? (
-            <Link
-              key={key}
-              to={`/${area}`}
-              activeOptions={{ exact: true }}
-              className={itemClass}
-              onClick={onNavigate}
-            >
-              {content}
-            </Link>
-          ) : (
-            <Link
-              key={key}
-              to={`/${area}/$section`}
-              params={{ section: key }}
-              className={itemClass}
-              onClick={onNavigate}
-            >
-              {content}
-            </Link>
-          )
-        })}
+        {visibleNav(user, area).map(({ key, icon: Icon }) => (
+          <Link
+            key={key}
+            // Every item has a route of its own; the type cannot follow the list
+            to={(key === DASHBOARD ? `/${area}` : `/${area}/${key}`) as LinkProps['to']}
+            activeOptions={{ exact: key === DASHBOARD }}
+            className={itemClass}
+            onClick={onNavigate}
+          >
+            <Icon aria-hidden />
+            <span>{t(`nav.${area}.${key}`)}</span>
+          </Link>
+        ))}
       </nav>
       <button
         type="button"

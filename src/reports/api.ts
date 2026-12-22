@@ -21,6 +21,13 @@ export interface CharityReport extends AidTotals {
   months: ({ month: string } & AidTotals)[]
 }
 
+export interface PlatformReport extends CharityReport {
+  /** Most frequent first, like the areas */
+  charities: (Named & { id: string } & AidTotals)[]
+  /** Where the people live; the id is null for those without a known area */
+  areas: (Named & { id: string | null; people: number } & AidTotals)[]
+}
+
 export interface CharityDashboard {
   people: number
   aidThisMonth: number
@@ -71,6 +78,26 @@ export const charityReportQuery = (filters: {
     placeholderData: keepPreviousData,
     ...fresh,
   })
+
+export const platformReportQuery = (filters: {
+  from?: string
+  to?: string
+  categoryId?: string
+  charityId?: string
+  districtId?: string
+}) =>
+  queryOptions({
+    queryKey: ['figures', 'platform-report', filters],
+    queryFn: () => api.get<PlatformReport>(`/reports/platform?${toQuery(filters)}`),
+    placeholderData: keepPreviousData,
+    ...fresh,
+  })
+
+/** Every charity, for the report's filter */
+export const charityNamesQuery = queryOptions({
+  queryKey: ['figures', 'charity-names'],
+  queryFn: () => api.get<(Named & { id: string })[]>('/reports/platform/charities'),
+})
 
 export const charityDashboardQuery = queryOptions({
   queryKey: ['figures', 'charity'],
