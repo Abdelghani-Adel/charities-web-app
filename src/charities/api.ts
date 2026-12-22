@@ -52,3 +52,9 @@ export const charityQuery = (id: string) =>
     queryKey: [...charitiesKey, id],
     queryFn: () => api.get<Charity>(`/charities/${id}`),
   })
+
+export const charityUsersQuery = (id: string) =>
+  queryOptions({
+    queryKey: [...charitiesKey, id, 'users'],
+    queryFn: () => api.get<CharityUser[]>(`/charities/${id}/users`),
+  })

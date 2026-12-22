@@ -1,11 +1,14 @@
-import { KeyRound } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { can } from '@/auth/access'
 import { Can } from '@/auth/can'
+import { useUser } from '@/auth/use-user'
+import { charitiesKey, type CharityUser } from '@/charities/api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card, CardAction, CardHeader, CardTitle } from '@/components/ui/card'
 import {
   Table,
   TableBody,
@@ -17,10 +20,11 @@ import {
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
 import { useAction } from '@/lib/use-action'
-import { ResetPasswordDialog } from '@/users/reset-password-dialog'
-import { charitiesKey, type CharityUser } from './api'
+import { AddEmployeeDialog } from './add-employee-dialog'
+import { EditUserDialog } from './edit-user-dialog'
+import { ResetPasswordDialog } from './reset-password-dialog'
 
-const COLUMNS = ['name', 'username', 'role', 'lastLogin', 'status', 'actions'] as const
+const COLUMNS = ['name', 'username', 'phone', 'role', 'lastLogin', 'status', 'actions'] as const
 
 function UserStatusBadge({ user }: { user: CharityUser }) {
   const { t } = useTranslation()
@@ -30,9 +34,15 @@ function UserStatusBadge({ user }: { user: CharityUser }) {
   return <Badge variant="success">{t('users.status.active')}</Badge>
 }
 
-/** Accounts of one charity, for admins who manage charities. */
-export function CharityUsers({ users }: { users: CharityUser[] }) {
+/** Accounts of one charity, for its owner and for admins who manage charities. */
+export function CharityUsers({ charityId, users }: { charityId: string; users: CharityUser[] }) {
   const { t } = useTranslation()
+  const me = useUser()
+  // As in the API (auth/policies.ts): owners manage employees, admins the owner too
+  const mayManage = (user: CharityUser) =>
+    user.role === 'charity_employee' || can(me, 'charities.manage')
+  const [adding, setAdding] = useState(false)
+  const [editing, setEditing] = useState<CharityUser | null>(null)
   const [resetting, setResetting] = useState<CharityUser | null>(null)
   const [deactivating, setDeactivating] = useState<CharityUser | null>(null)
   const deactivate = useAction({
@@ -50,7 +60,13 @@ export function CharityUsers({ users }: { users: CharityUser[] }) {
   return (
     <Card className="pb-0">
       <CardHeader>
-        <CardTitle>{t('users.title')}</CardTitle>
+        <CardTitle className="self-center">{t('users.title')}</CardTitle>
+        <CardAction>
+          <Button variant="outline" size="sm" onClick={() => setAdding(true)}>
+            <Plus />
+            {t('users.add.action')}
+          </Button>
+        </CardAction>
       </CardHeader>
       <Table>
         <TableHeader>
@@ -68,6 +84,9 @@ export function CharityUsers({ users }: { users: CharityUser[] }) {
                 <bdi>{user.username}</bdi>
               </TableCell>
               <TableCell>
+                <bdi>{user.phone}</bdi>
+              </TableCell>
+              <TableCell>
                 <Badge variant={user.role === 'charity_owner' ? 'primary' : 'neutral'}>
                   {t(`users.role.${user.role}`)}
                 </Badge>
@@ -79,14 +98,18 @@ export function CharityUsers({ users }: { users: CharityUser[] }) {
                 <UserStatusBadge user={user} />
               </TableCell>
               <TableCell>
-                <div className="flex gap-1">
+                <div className="-ms-2.5 flex">
+                  {mayManage(user) && (
+                    <Button variant="ghost" size="sm" onClick={() => setEditing(user)}>
+                      {t('users.edit.action')}
+                    </Button>
+                  )}
                   <Can permission="users.reset_password">
                     <Button variant="ghost" size="sm" onClick={() => setResetting(user)}>
-                      <KeyRound />
                       {t('users.resetPassword.action')}
                     </Button>
                   </Can>
-                  {user.isActive ? (
+                  {!mayManage(user) ? null : user.isActive ? (
                     <Button
                       variant="ghost"
                       size="sm"
@@ -111,6 +134,8 @@ export function CharityUsers({ users }: { users: CharityUser[] }) {
           ))}
         </TableBody>
       </Table>
+      {adding && <AddEmployeeDialog charityId={charityId} onClose={() => setAdding(false)} />}
+      {editing && <EditUserDialog user={editing} onClose={() => setEditing(null)} />}
       {resetting && (
         <ResetPasswordDialog
           user={resetting}

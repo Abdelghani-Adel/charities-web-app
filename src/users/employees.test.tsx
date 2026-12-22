@@ -1,0 +1,67 @@
+import { fireEvent, screen, within } from '@testing-library/react'
+import { beforeEach, expect, it } from 'vitest'
+import type { CharityUser } from '@/charities/api'
+import i18n from '@/i18n'
+import { json, open, stubApi } from '@/test/app'
+import { makeUser } from '@/test/users'
+
+const account = (overrides: Partial<CharityUser>): CharityUser => ({
+  id: 'u1',
+  fullName: 'Ahmed',
+  username: 'alkheir.owner',
+  phone: '010 5555 1111',
+  role: 'charity_owner',
+  isActive: true,
+  mustChangePassword: false,
+  lastLoginAt: null,
+  ...overrides,
+})
+const mona = account({
+  id: 'u2',
+  fullName: 'Mona',
+  username: 'alkheir.mona',
+  role: 'charity_employee',
+})
+
+const type = (label: RegExp, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } })
+const rowOf = async (name: string) => within((await screen.findByText(name)).closest('tr')!)
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en')
+})
+
+it('lets an owner manage employees but not their own account or passwords', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users'] = () =>
+    json(200, [account({}), mona])
+  open('/charity/employees')
+  const employee = await rowOf('Mona')
+  expect(employee.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
+  expect(employee.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
+  expect((await rowOf('Ahmed')).queryByRole('button')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: 'Password' })).not.toBeInTheDocument()
+})
+
+it('adds an employee and shows them in the list', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  let users = [account({})]
+  server.handlers['GET /api/charities/c1/users'] = () => json(200, users)
+  server.handlers['POST /api/charities/c1/users'] = (body) => {
+    users = [...users, account({ ...body, id: 'u3', role: 'charity_employee' })]
+    return json(201, { id: 'u3' })
+  }
+  open('/charity/employees')
+  fireEvent.click(await screen.findByRole('button', { name: 'Add employee' }))
+  const submit = () => fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+  submit()
+  expect(await screen.findAllByText('This field is required.')).toHaveLength(2)
+  expect(users).toHaveLength(1)
+
+  type(/Full name/, 'Hossam')
+  type(/^Phone/, '011 4444 8888')
+  type(/^Username/, 'alkheir.hossam')
+  type(/Initial password/, 'initial-pass-1')
+  submit()
+  await rowOf('Hossam')
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})

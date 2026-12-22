@@ -202,7 +202,8 @@
       "role": "Role",
       "lastLogin": "Last sign-in",
       "status": "Status",
-      "actions": "Actions"
+      "actions": "Actions",
+      "phone": "Phone"
     },
     "never": "Never signed in",
     "role": {
@@ -230,6 +231,30 @@
     "activate": {
       "action": "Activate",
       "done": "Account activated."
+    },
+    "form": {
+      "fullName": "Full name",
+      "phone": "Phone",
+      "username": "Username",
+      "usernameHint": "Used to sign in. English letters, digits and . _ - only.",
+      "password": "Initial password",
+      "passwordHint": "At least 10 characters. They must change it at first sign-in."
+    },
+    "add": {
+      "action": "Add employee",
+      "title": "Add employee",
+      "text": "A new employee account in this charity.",
+      "submit": "Add",
+      "done": "Employee account created."
+    },
+    "edit": {
+      "action": "Edit",
+      "title": "Edit user",
+      "done": "Changes saved."
     }
+  },
+  "employees": {
+    "intro": "Employees can search, request adding or editing a beneficiary, record aid and report abuse. They cannot manage employees or create fundraising cases.",
+    "forgotPassword": "An employee forgot their password? Contact the platform administration to reset it."
   }
 }

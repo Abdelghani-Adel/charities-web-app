@@ -4,7 +4,6 @@ import { Ban, CircleCheck, SquarePen } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { charitiesKey, charityQuery, type Charity } from '@/charities/api'
-import { CharityUsers } from '@/charities/charity-users'
 import { CharityStatusBadge } from '@/charities/status-badge'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHeader } from '@/components/page-header'
@@ -13,6 +12,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { api } from '@/lib/api'
 import { formatDate } from '@/lib/format'
 import { useAction } from '@/lib/use-action'
+import { CharityUsers } from '@/users/charity-users'
 
 export const Route = createFileRoute('/_app/admin/charities/$charityId/')({
   loader: ({ context, params }) =>
@@ -62,7 +62,7 @@ function CharityPage() {
           </div>
         </CardContent>
       </Card>
-      <CharityUsers users={charity.users} />
+      <CharityUsers charityId={charityId} users={charity.users} />
     </>
   )
 }
