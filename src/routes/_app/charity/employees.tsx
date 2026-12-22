@@ -1,10 +1,8 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
-import { KeyRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ForbiddenError, requireAny } from '@/auth/access'
 import { charityUsersQuery } from '@/charities/api'
-import { Alert, AlertDescription } from '@/components/ui/alert'
 import { CharityUsers } from '@/users/charity-users'
 
 export const Route = createFileRoute('/_app/charity/employees')({
@@ -27,10 +25,6 @@ function EmployeesPage() {
     <>
       <p className="text-muted-foreground">{t('employees.intro')}</p>
       <CharityUsers charityId={charityId} users={users} />
-      <Alert variant="info">
-        <KeyRound />
-        <AlertDescription>{t('employees.forgotPassword')}</AlertDescription>
-      </Alert>
     </>
   )
 }

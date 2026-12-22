@@ -15,7 +15,12 @@ const PERMISSIONS: Record<Role, Permission[]> = {
     'reports.view_all',
   ],
   admin: ['indigents.search'],
-  charity_owner: ['indigents.search', 'charity.profile.manage', 'charity.employees.manage'],
+  charity_owner: [
+    'indigents.search',
+    'charity.profile.manage',
+    'charity.employees.manage',
+    'users.reset_password',
+  ],
   charity_employee: ['indigents.search'],
 }
 

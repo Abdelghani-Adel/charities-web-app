@@ -254,7 +254,6 @@
     }
   },
   "employees": {
-    "intro": "Employees can search, request adding or editing a beneficiary, record aid and report abuse. They cannot manage employees or create fundraising cases.",
-    "forgotPassword": "An employee forgot their password? Contact the platform administration to reset it."
+    "intro": "Employees can search, request adding or editing a beneficiary, record aid and report abuse. They cannot manage employees or create fundraising cases."
   }
 }

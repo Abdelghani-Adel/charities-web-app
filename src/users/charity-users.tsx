@@ -2,7 +2,6 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { can } from '@/auth/access'
-import { Can } from '@/auth/can'
 import { useUser } from '@/auth/use-user'
 import { charitiesKey, type CharityUser } from '@/charities/api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -104,11 +103,11 @@ export function CharityUsers({ charityId, users }: { charityId: string; users: C
                       {t('users.edit.action')}
                     </Button>
                   )}
-                  <Can permission="users.reset_password">
+                  {mayManage(user) && can(me, 'users.reset_password') && (
                     <Button variant="ghost" size="sm" onClick={() => setResetting(user)}>
                       {t('users.resetPassword.action')}
                     </Button>
-                  </Can>
+                  )}
                   {!mayManage(user) ? null : user.isActive ? (
                     <Button
                       variant="ghost"

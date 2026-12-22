@@ -31,15 +31,15 @@ beforeEach(async () => {
   await i18n.changeLanguage('en')
 })
 
-it('lets an owner manage employees but not their own account or passwords', async () => {
+it('lets an owner manage employees and their passwords, but not their own account', async () => {
   stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users'] = () =>
     json(200, [account({}), mona])
   open('/charity/employees')
   const employee = await rowOf('Mona')
   expect(employee.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
   expect(employee.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
+  expect(employee.getByRole('button', { name: 'Password' })).toBeInTheDocument()
   expect((await rowOf('Ahmed')).queryByRole('button')).not.toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: 'Password' })).not.toBeInTheDocument()
 })
 
 it('adds an employee and shows them in the list', async () => {
