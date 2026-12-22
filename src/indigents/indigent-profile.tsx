@@ -1,11 +1,16 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
-import type { LinkProps } from '@tanstack/react-router'
+import { Link, type LinkProps } from '@tanstack/react-router'
+import { FileText } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ReportAbuseButton } from '@/abuse/report-abuse'
 import { ReportsTable } from '@/abuse/reports-table'
+import { ClearFlagButton } from '@/abuse/undo-actions'
 import { AidHistory } from '@/aid/aid-history'
 import { RecordAidButton } from '@/aid/record-aid-button'
+import { areaOf } from '@/auth/access'
+import { useUser } from '@/auth/use-user'
 import { PageHeader } from '@/components/page-header'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDate } from '@/lib/format'
@@ -21,11 +26,19 @@ const TABS = ['details', 'aids', 'reports'] as const
 /** One person's file. The same for both sides of the app. */
 export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   const { t } = useTranslation()
+  const area = areaOf(useUser())
   const [tab, setTab] = useTab(TABS)
   const { data: person } = useSuspenseQuery(indigentQuery(id))
   return (
     <>
       <PageHeader title={person.fullName} back={back}>
+        <Button variant="outline" asChild>
+          <Link to={`/${area}/indigents/$indigentId/report`} params={{ indigentId: id }}>
+            <FileText />
+            {t('report.action')}
+          </Link>
+        </Button>
+        {person.isFlagged && <ClearFlagButton person={person} />}
         <ReportAbuseButton person={person} onSent={() => setTab('reports')} />
         <EditIndigentButton person={person} />
         <RecordAidButton indigentId={id} />

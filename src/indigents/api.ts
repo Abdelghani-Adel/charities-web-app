@@ -1,5 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import type { Aid } from '@/aid/api'
+import type { AbuseReport } from '@/abuse/api'
+import { type Aid, aidKey } from '@/aid/api'
 import { api, type Page, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
@@ -212,3 +213,20 @@ export const checkImport = (file: File) =>
 
 export const runImport = (file: File, charityId: string) =>
   api.post<ImportResult>('/indigents/import', fileForm(file, { charityId, consentGiven: 'true' }))
+
+/** Everything for a person's printed report, not paged. */
+export const indigentReportQuery = (
+  id: string,
+  filters: { from?: string; to?: string; categoryId?: string },
+) =>
+  queryOptions({
+    // Under the aid, so that a correction refreshes it
+    queryKey: [...aidKey, 'report', id, filters],
+    queryFn: () =>
+      api.get<{ aid: Aid[]; reports: AbuseReport[] }>(
+        `/indigents/${id}/report?${toQuery(filters)}`,
+      ),
+    placeholderData: keepPreviousData,
+    // Printed, so always as it is now
+    staleTime: 0,
+  })

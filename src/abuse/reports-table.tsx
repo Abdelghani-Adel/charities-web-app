@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { parseAsStringLiteral } from 'nuqs'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { areaOf } from '@/auth/access'
+import { areaOf, can } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
@@ -84,9 +84,19 @@ export function ReportsTable({ view, indigentId }: { view: ReportsView; indigent
         {indigent.fullName}
       </Link>
     ),
-    type: ({ type, description }) => (
+    type: ({ id, type, description }) => (
       <div className="max-w-90 min-w-50 whitespace-normal">
-        {t(`abuse.type.${type}`)}
+        {view === 'person' && can(user, 'abuse.moderate') ? (
+          <Link
+            to="/admin/inbox/reports/$reportId"
+            params={{ reportId: id }}
+            className="font-semibold text-primary hover:underline"
+          >
+            {t(`abuse.type.${type}`)}
+          </Link>
+        ) : (
+          t(`abuse.type.${type}`)
+        )}
         <span
           // The queue shows one line of it; the report opens in full
           className={`text-xs break-words text-muted-foreground ${view === 'inbox' ? 'line-clamp-1' : 'block whitespace-pre-line'}`}

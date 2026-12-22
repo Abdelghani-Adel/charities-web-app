@@ -68,12 +68,19 @@ export function FactValue({ fact, data }: { fact: Fact; data: Facts }) {
   return fact === 'nationalId' || fact === 'phones' ? <bdi dir="ltr">{value}</bdi> : value
 }
 
-/** Everything known about a person. Empty fields stay visible, so a reviewer sees what is missing. */
-export function IndigentFacts({ data }: { data: Omit<IndigentData, 'districtId' | 'typeIds'> }) {
+/** What is known about a person. Empty fields stay visible, so a reviewer sees what is missing. */
+export function IndigentFacts({
+  data,
+  only = FACTS,
+}: {
+  data: Omit<IndigentData, 'districtId' | 'typeIds'>
+  /** Everything when left out */
+  only?: readonly (typeof FACTS)[number][]
+}) {
   const { t } = useTranslation()
   return (
-    <dl className="grid gap-x-8 gap-y-4 shell:grid-cols-2">
-      {FACTS.map((fact) => (
+    <dl className="grid gap-x-8 gap-y-4 shell:grid-cols-2 print:grid-cols-2">
+      {only.map((fact) => (
         <div
           key={fact}
           className={cn('flex flex-col gap-0.5', fact === 'needsDescription' && 'shell:col-span-2')}

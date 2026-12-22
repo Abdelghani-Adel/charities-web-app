@@ -33,12 +33,12 @@ function useHeading(user: CurrentUser) {
 export function AppShell() {
   const { title, subtitle } = useHeading(useUser())
   return (
-    <div className="flex h-dvh overflow-hidden">
-      <aside className="hidden w-65 shrink-0 shell:block">
+    <div className="flex h-dvh overflow-hidden print:block print:h-auto print:overflow-visible">
+      <aside className="hidden w-65 shrink-0 shell:block print:hidden">
         <SidebarContent />
       </aside>
-      <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex shrink-0 items-center justify-between gap-4 border-b bg-card px-4 py-3 shell:px-8">
+      <div className="flex min-w-0 flex-1 flex-col print:block">
+        <header className="flex shrink-0 items-center justify-between gap-4 border-b bg-card px-4 py-3 shell:px-8 print:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <MobileMenu />
             <div className="min-w-0">
@@ -55,9 +55,9 @@ export function AppShell() {
         <div
           id={CONTENT_ID}
           data-scroll-restoration-id={CONTENT_ID}
-          className="relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable]"
+          className="relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] print:block print:overflow-visible"
         >
-          <main className="flex w-full max-w-350 flex-[1_0_auto] flex-col gap-4 p-4 shell:gap-6 shell:p-8">
+          <main className="flex w-full max-w-350 flex-[1_0_auto] flex-col gap-4 p-4 shell:gap-6 shell:p-8 print:block print:max-w-none print:p-0">
             <Outlet />
           </main>
         </div>

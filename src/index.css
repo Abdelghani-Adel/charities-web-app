@@ -118,3 +118,25 @@
     @apply font-sans;
     }
 }
+
+/* On paper: wide tables wrap instead of scrolling, and rows are not cut between pages */
+@media print {
+  @page {
+    margin: 14mm;
+  }
+  body {
+    background: none;
+    print-color-adjust: exact;
+  }
+  [data-slot='table-container'] {
+    overflow: visible;
+  }
+  [data-slot='table-cell'],
+  [data-slot='table-head'] {
+    padding: 0.375rem 0.5rem;
+    white-space: normal;
+  }
+  [data-slot='table-row'] {
+    break-inside: avoid;
+  }
+}

@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { abuseKey, reportQuery } from '@/abuse/api'
 import { ReportStatusBadge } from '@/abuse/report-status-badge'
+import { WithdrawReportButton } from '@/abuse/undo-actions'
 import { AidHistory } from '@/aid/aid-history'
 import { can, requireAny } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
@@ -101,6 +102,7 @@ function ReviewReportPage() {
           <ReasonCard title={t('abuse.columns.note')} reason={report.reviewNote} />
         )
       )}
+      {report.status === 'confirmed' && <WithdrawReportButton id={reportId} />}
       {!can(user, 'reports.view_all') && (
         <p className="text-xs text-muted-foreground">{t('abuse.review.publicOnly')}</p>
       )}

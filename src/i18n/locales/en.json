@@ -24,7 +24,10 @@
     "no": "No",
     "notSet": "Not set",
     "comma": ", ",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "from": "From",
+    "to": "To",
+    "reason": "Reason"
   },
   "layout": {
     "mainMenu": "Main menu",
@@ -132,7 +135,8 @@
       "aidLocked": "24 hours have passed since this aid was recorded. You can send the change as a request.",
       "aidUnlocked": "This aid was recorded less than 24 hours ago. Reload the page to change it directly.",
       "aidRequest": "Your charity already has a request under review for this aid.",
-      "abuseReport": "Your charity already has a report of this type under review for this person."
+      "abuseReport": "Your charity already has a report of this type under review for this person.",
+      "flag": "This person is not flagged. Reload the page."
     },
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
@@ -849,6 +853,197 @@
         "confirm": "Report confirmed. Every charity can see it now.",
         "reject": "Report rejected."
       }
+    },
+    "clearFlag": {
+      "action": "Remove the flag",
+      "title": "Remove the flag from {{name}}",
+      "text": "No charity will see the \"Confirmed abuse report\" flag any more. The confirmed reports themselves stay in the file. If a report was confirmed by mistake, open it from the reports tab and undo the confirmation.",
+      "hint": "Kept in the audit log.",
+      "done": "Flag removed."
+    },
+    "withdraw": {
+      "action": "Undo confirmation",
+      "title": "Undo the confirmation",
+      "text": "For a report confirmed by mistake. It becomes rejected and other charities no longer see it. The person is no longer flagged, unless they have another confirmed report.",
+      "hint": "The reporting charity sees it.",
+      "done": "Confirmation undone."
+    }
+  },
+  "report": {
+    "action": "Report",
+    "heading": "Beneficiary's report",
+    "title": "Report on {{name}}",
+    "print": "Print / save as PDF",
+    "period": "Period",
+    "always": "All time",
+    "private": "This report has private aid that other charities cannot see. Take care before sharing it.",
+    "reports": "Confirmed abuse reports",
+    "totals": {
+      "times": "Times helped",
+      "money": "Total money",
+      "charities": "Charities that helped",
+      "reports": "Confirmed reports"
+    },
+    "scope": {
+      "charity": "Covers public aid from all charities and your charity's private aid. Cancelled aid is left out.",
+      "all": "Covers all aid, public and private. Cancelled aid is left out.",
+      "public": "Covers public aid only. Cancelled aid is left out."
+    },
+    "made": "Made by {{name}} ({{place}}), {{date}}"
+  },
+  "audit": {
+    "intro": "Who did what, and when. Every action is recorded and cannot be edited or deleted.",
+    "anyChange": "All changes",
+    "anyUser": "All users",
+    "nobody": "Unknown",
+    "hidden": "Details hidden, because your permissions do not cover them.",
+    "became": "became",
+    "empty": "Nothing has been recorded yet.",
+    "noMatch": "No actions match your filters.",
+    "details_one": "{{shown}} detail",
+    "details_other": "{{shown}} details",
+    "columns": {
+      "time": "Time",
+      "user": "User",
+      "action": "Action",
+      "details": "Details"
+    },
+    "role": {
+      "super_admin": "Super admin",
+      "admin": "Admin",
+      "charity_owner": "Charity owner",
+      "charity_employee": "Charity employee"
+    },
+    "group": {
+      "requests": "Requests and decisions",
+      "indigents": "Beneficiary data",
+      "aid": "Aid",
+      "abuse": "Abuse reports",
+      "charities": "Charities",
+      "users": "Users and permissions",
+      "passwords": "Passwords",
+      "lists": "Lists",
+      "sign_in": "Signing in and out"
+    },
+    "action": {
+      "indigent_request": {
+        "submitted": "Sent a request",
+        "resubmitted": "Sent a request again",
+        "approved": "Approved a request",
+        "rejected": "Rejected a request",
+        "changes_requested": "Returned a request to complete"
+      },
+      "aid_request": {
+        "submitted": "Asked to change aid",
+        "resubmitted": "Asked again to change aid",
+        "approved": "Approved a change to aid",
+        "rejected": "Rejected a change to aid",
+        "changes_requested": "Returned a change to aid to complete"
+      },
+      "indigent": {
+        "created": "Added a beneficiary",
+        "updated": "Edited a beneficiary",
+        "flagged": "Flagged a beneficiary",
+        "unflagged": "Removed the flag"
+      },
+      "aid": {
+        "recorded": "Recorded aid",
+        "corrected": "Corrected aid",
+        "cancelled": "Cancelled aid"
+      },
+      "abuse_report": {
+        "submitted": "Sent an abuse report",
+        "confirmed": "Confirmed an abuse report",
+        "rejected": "Rejected an abuse report",
+        "withdrawn": "Undid the confirmation of an abuse report"
+      },
+      "charity": {
+        "created": "Registered a charity",
+        "updated": "Edited a charity",
+        "suspended": "Suspended a charity",
+        "activated": "Reactivated a charity"
+      },
+      "user": {
+        "created": "Created an account",
+        "updated": "Edited an account",
+        "permissions_changed": "Changed permissions",
+        "activated": "Activated an account",
+        "deactivated": "Deactivated an account",
+        "password_reset": "Set a new password for a user"
+      },
+      "auth": {
+        "password_changed": "Changed their password",
+        "login": "Signed in",
+        "login_failed": "Failed to sign in",
+        "logout": "Signed out"
+      },
+      "district": {
+        "created": "Added an area",
+        "updated": "Edited an area"
+      },
+      "indigent_type": {
+        "created": "Added a beneficiary type",
+        "updated": "Edited a beneficiary type"
+      },
+      "aid_category": {
+        "created": "Added an aid category",
+        "updated": "Edited an aid category"
+      }
+    },
+    "field": {
+      "fullName": "Name",
+      "nationalId": "National ID",
+      "phones": "Phone",
+      "phone": "Phone",
+      "districtId": "Area",
+      "area": "Area",
+      "typeIds": "Beneficiary type",
+      "address": "Address",
+      "maritalStatus": "Marital status",
+      "dependentsCount": "Dependents",
+      "occupation": "Occupation",
+      "monthlyIncome": "Monthly income",
+      "healthConditions": "Health conditions",
+      "needsDescription": "Needs",
+      "consentGiven": "Consent to share data",
+      "status": "Status",
+      "source": "Source",
+      "nameAr": "Name (Arabic)",
+      "nameEn": "Name (English)",
+      "licenseNumber": "License number",
+      "email": "Email",
+      "username": "Username",
+      "role": "Role",
+      "charityId": "Charity",
+      "permissions": "Permissions",
+      "unitType": "Measured in",
+      "duplicateWindowDays": "Duplicate check (days)",
+      "isActive": "Offered in forms",
+      "categoryId": "Aid category",
+      "amount": "Amount",
+      "quantity": "Quantity",
+      "description": "Description",
+      "notes": "Notes",
+      "aidDate": "Date of aid",
+      "visibility": "Visibility",
+      "duplicateOverrideReason": "Reason to continue despite the warning",
+      "cancelReason": "Reason for cancelling",
+      "note": "Note from the administration",
+      "reason": "Reason",
+      "isFlagged": "Flagged",
+      "type": "Type of abuse",
+      "incidentDate": "Happened on"
+    },
+    "source": {
+      "import": "Imported from Excel"
+    },
+    "loginFailed": {
+      "unknown_user": "Unknown username",
+      "wrong_password": "Wrong password",
+      "wrong_password_locked": "Wrong password, then locked for a while",
+      "locked": "Locked for a while",
+      "deactivated": "Account is deactivated",
+      "charity_suspended": "Charity is suspended"
     }
   }
 }

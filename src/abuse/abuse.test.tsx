@@ -147,6 +147,27 @@ it('lets a moderator confirm or reject a report from the inbox', async () => {
   expect(note).toBe('Checked with the seller')
 })
 
+it('undoes a confirmation made by mistake', async () => {
+  const server = stubApi(makeUser('super_admin'))
+  let now: AbuseReport = confirmed
+  server.handlers['/api/abuse-reports/b2'] = () =>
+    json(200, { ...now, others: { pending: 0, confirmed: 0, rejected: 0 } })
+  server.handlers[`/api/indigents/${ID}/aid?page=1`] = () => listOf([])
+  server.handlers['POST /api/abuse-reports/b2/withdraw'] = ({ note }) => {
+    now = { ...confirmed, status: 'rejected', reviewNote: note }
+    return new Response(null, { status: 204 })
+  }
+  open('/admin/inbox/reports/b2')
+  await click('Undo confirmation')
+  type(/^Reason/, 'Wrong person')
+  const dialog = within(screen.getByRole('dialog'))
+  fireEvent.click(dialog.getByRole('button', { name: 'Undo confirmation' }))
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: 'Undo confirmation' })).not.toBeInTheDocument(),
+  )
+  screen.getByText('Wrong person')
+})
+
 it('shows each reviewer only the queue they may decide', async () => {
   const server = stubApi(
     makeUser('admin', { permissions: ['indigents.search', 'abuse.moderate'] }),

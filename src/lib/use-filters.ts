@@ -26,6 +26,15 @@ export const usePage = () => useQueryState('page', parseAsPage)
 export const parseAsIdOf = (items: { id: string }[]) =>
   parseAsStringLiteral(items.map((item) => item.id))
 
+/** A whole calendar day (YYYY-MM-DD) in a plausible year. */
+export const isDay = (text: string) =>
+  /^(20\d\d)-(\d\d)-(\d\d)$/.test(text) && !Number.isNaN(Date.parse(text))
+
+export const parseAsDay = createParser({
+  parse: (text) => (isDay(text) ? text : null),
+  serialize: String,
+})
+
 /**
  * A list's filters and page, kept in the address (see CLAUDE.md, "Lists").
  * Any change of filter goes back to the first page.
