@@ -16,6 +16,8 @@ export function FormDialog({
   title,
   description,
   submit,
+  dismiss,
+  destructive = false,
   pending,
   onSubmit,
   onClose,
@@ -25,6 +27,9 @@ export function FormDialog({
   description: ReactNode
   /** Label of the submit button */
   submit: string
+  /** Label of the way out, where "Cancel" could be mistaken for the action */
+  dismiss?: string
+  destructive?: boolean
   pending: boolean
   onSubmit: () => void
   onClose: () => void
@@ -51,10 +56,14 @@ export function FormDialog({
           <DialogFooter>
             <DialogClose asChild>
               <Button type="button" variant="outline">
-                {t('common.cancel')}
+                {dismiss ?? t('common.cancel')}
               </Button>
             </DialogClose>
-            <Button type="submit" disabled={pending}>
+            <Button
+              type="submit"
+              variant={destructive ? 'destructive' : 'default'}
+              disabled={pending}
+            >
               {pending && <Loader2 className="animate-spin" aria-hidden />}
               {submit}
             </Button>

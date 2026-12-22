@@ -40,5 +40,5 @@ export const listsQuery = queryOptions({
 })
 
 /** What a form offers: entries that are on, and those the record already has. */
-export const offered = (items: ListItem[], chosen: readonly string[]) =>
+export const offered = <T extends ListItem>(items: T[], chosen: readonly string[]) =>
   items.filter((item) => item.isActive || chosen.includes(item.id))

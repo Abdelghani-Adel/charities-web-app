@@ -9,8 +9,9 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Textarea } from '@/components/ui/textarea'
-import { type AddRequest, registryKey, requestQuery } from '@/indigents/api'
-import { RequestStatusBadge } from '@/indigents/badges'
+import { type AddRequest, registryKey, requestQuery, type RequestType } from '@/indigents/api'
+import { RequestStatusBadge, RequestTypeBadge } from '@/indigents/badges'
+import { EditDiff } from '@/indigents/edit-diff'
 import { IndigentFacts } from '@/indigents/indigent-facts'
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
@@ -33,6 +34,7 @@ function ReviewPage() {
     <>
       <PageHeader title={request.fullName} back={{ to: '/admin/inbox' }} />
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground">
+        <RequestTypeBadge type={request.type} />
         <RequestStatusBadge status={request.status} />
         {request.charity && <span>{localName(request.charity)}</span>}
         <span>
@@ -46,14 +48,20 @@ function ReviewPage() {
           </Button>
         )}
       </div>
-      {pending && <Similar request={request} />}
-      <Card>
-        <CardContent>
-          <IndigentFacts data={request.data} />
-        </CardContent>
-      </Card>
+      {request.type === 'edit' ? (
+        <EditDiff request={request} />
+      ) : (
+        <>
+          {pending && <Similar request={request} />}
+          <Card>
+            <CardContent>
+              <IndigentFacts data={request.data} />
+            </CardContent>
+          </Card>
+        </>
+      )}
       {pending ? (
-        <Decision id={requestId} />
+        <Decision id={requestId} type={request.type} />
       ) : (
         request.reviewNote && (
           <Card>
@@ -106,7 +114,7 @@ const OUTCOMES = {
 } as const
 type Outcome = keyof typeof OUTCOMES
 
-function Decision({ id }: { id: string }) {
+function Decision({ id, type }: { id: string; type: RequestType }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [note, setNote] = useState('')
@@ -115,7 +123,7 @@ function Decision({ id }: { id: string }) {
   const decide = useAction({
     run: (chosen: Outcome) => api.post(`/indigent-requests/${id}/${chosen}`, { note }),
     refresh: registryKey,
-    done: `review.done.${outcome}`,
+    done: `review.done.${outcome === 'approve' && type === 'edit' ? 'approveEdit' : outcome}`,
     onDone: () => void navigate({ to: '/admin/inbox' }),
   })
 

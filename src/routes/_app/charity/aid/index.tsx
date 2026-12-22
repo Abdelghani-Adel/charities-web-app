@@ -2,8 +2,15 @@ import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { parseAsStringLiteral } from 'nuqs'
 import { useTranslation } from 'react-i18next'
+import { AidActions } from '@/aid/aid-actions'
 import { AidNotes, AidValue, CategoryFilter, VisibilityBadge } from '@/aid/aid-parts'
-import { givenAidQuery, VISIBILITIES, type Visibility } from '@/aid/api'
+import {
+  AID_STATUSES,
+  type AidStatus,
+  givenAidQuery,
+  VISIBILITIES,
+  type Visibility,
+} from '@/aid/api'
 import { RecordAidButton } from '@/aid/record-aid-button'
 import { today } from '@/aid/schemas'
 import { ClearFilters } from '@/components/clear-filters'
@@ -30,7 +37,7 @@ export const Route = createFileRoute('/_app/charity/aid/')({
   component: AidPage,
 })
 
-const COLUMNS = ['date', 'person', 'category', 'value', 'visibility', 'by', 'notes'] as const
+const COLUMNS = ['date', 'person', 'category', 'value', 'visibility', 'by', 'notes', 'actions'] as const
 
 /** This month and the eleven before it, as YYYY-MM */
 function recentMonths() {
@@ -49,12 +56,14 @@ function AidPage() {
     month: parseAsStringLiteral(months),
     category: parseAsIdOf(lists.aidCategories),
     visibility: parseAsStringLiteral(VISIBILITIES),
+    status: parseAsStringLiteral(AID_STATUSES),
   })
   const { data, error } = useQuery(
     givenAidQuery({
       month: filters.month ?? undefined,
       categoryId: filters.category ?? undefined,
       visibility: filters.visibility ?? undefined,
+      status: filters.status ?? undefined,
       page,
     }),
   )
@@ -98,6 +107,19 @@ function AidPage() {
               </option>
             ))}
           </NativeSelect>
+          <NativeSelect
+            className="sm:w-44"
+            aria-label={t('aid.status.label')}
+            value={filters.status ?? ''}
+            onChange={(e) => setFilters({ status: (e.target.value || null) as AidStatus | null })}
+          >
+            <option value="">{t('aid.status.any')}</option>
+            {AID_STATUSES.map((status) => (
+              <option key={status} value={status}>
+                {t(`aid.status.${status}`)}
+              </option>
+            ))}
+          </NativeSelect>
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
         </div>
         <RecordAidButton />
@@ -107,6 +129,8 @@ function AidPage() {
           {t('aid.total', { count: data.total, shown: formatNumber(data.total) })}
           {!!data.money &&
             ` · ${t('aid.money', { amount: t('common.egp', { amount: formatNumber(data.money) }) })}`}
+          {!!data.cancelled &&
+            ` · ${t('aid.status.count', { count: data.cancelled, shown: formatNumber(data.cancelled) })}`}
         </p>
         <Table>
           <TableHeader>
@@ -141,6 +165,9 @@ function AidPage() {
                 <TableCell>{aid.recordedBy}</TableCell>
                 <TableCell>
                   <AidNotes aid={aid} />
+                </TableCell>
+                <TableCell>
+                  <AidActions aid={aid} name={aid.indigent.fullName} />
                 </TableCell>
               </TableRow>
             ))}

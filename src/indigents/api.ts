@@ -42,19 +42,38 @@ export interface IndigentBody {
 
 export type IndigentData = IndigentBody & Pick<IndigentRow, 'birthDate' | 'gender' | 'district' | 'types'>
 
+/** What an edit may change. Only the fields that change are sent; an empty one is null. */
+export type IndigentChanges = Partial<Omit<IndigentBody, 'consentGiven'> & { status: IndigentStatus }>
+
+/** An edit request that is not decided yet */
+export interface OpenEdit {
+  /** Only for who may open it: its own charity and reviewers */
+  requestId: string | null
+  status: 'pending' | 'changes_requested'
+  /** From the user's own charity */
+  own: boolean
+}
+
 export type Indigent = IndigentRow &
   Omit<IndigentData, 'districtId' | 'typeIds'> & {
     createdAt: string
     updatedAt: string
     createdByCharity: Named | null
+    openEdits: OpenEdit[]
   }
+
+export const REQUEST_TYPES = ['add', 'edit'] as const
+export type RequestType = (typeof REQUEST_TYPES)[number]
 
 export interface RequestRow {
   id: string
+  type: RequestType
   status: RequestStatus
   nationalId: string
   fullName: string
-  /** Set once approved */
+  /** What an edit changes; empty for an add */
+  fields: (keyof IndigentChanges)[]
+  /** An add has none until it is approved */
   indigentId: string | null
   submittedAt: string
   submittedBy: string
@@ -64,9 +83,21 @@ export interface RequestRow {
 }
 
 export interface AddRequest extends RequestRow {
+  type: 'add'
   data: IndigentData
   /** People who may be the same person or family; reviewers only */
   similar: { id: string; fullName: string; nationalId: string; reason: 'phone' | 'name' }[]
+}
+
+/** One side of an edit: the changed fields only, with the names behind its choices */
+export type EditSide = IndigentChanges & Partial<Pick<IndigentRow, 'district' | 'types'>>
+
+export interface EditRequest extends RequestRow {
+  type: 'edit'
+  reason: string
+  /** The registry's values: today's while the request is open, those it replaced once decided */
+  before: EditSide
+  after: EditSide
 }
 
 export type LookupResult =
@@ -106,7 +137,11 @@ export const indigentQuery = (id: string) =>
     queryFn: () => api.get<Indigent>(`/indigents/${id}`),
   })
 
-export const requestsQuery = (filters: { status?: RequestStatus; page: number }) =>
+export const requestsQuery = (filters: {
+  status?: RequestStatus
+  type?: RequestType
+  page: number
+}) =>
   queryOptions({
     queryKey: [...registryKey, 'requests', filters],
     queryFn: () =>
@@ -119,7 +154,7 @@ export const requestsQuery = (filters: { status?: RequestStatus; page: number })
 export const requestQuery = (id: string) =>
   queryOptions({
     queryKey: [...registryKey, 'request', id],
-    queryFn: () => api.get<AddRequest>(`/indigent-requests/${id}`),
+    queryFn: () => api.get<AddRequest | EditRequest>(`/indigent-requests/${id}`),
   })
 
 export interface ImportResult {

@@ -1,7 +1,7 @@
 import { Flag } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
-import type { IndigentStatus, RequestStatus } from './api'
+import type { IndigentStatus, RequestStatus, RequestType } from './api'
 
 export function IndigentStatusBadge({ status }: { status: IndigentStatus }) {
   const { t } = useTranslation()
@@ -28,6 +28,11 @@ const VARIANT = {
   approved: 'success',
   rejected: 'destructive',
 } as const
+
+export function RequestTypeBadge({ type }: { type: RequestType }) {
+  const { t } = useTranslation()
+  return <Badge variant={type === 'add' ? 'primary' : 'info'}>{t(`requests.type.${type}`)}</Badge>
+}
 
 export function RequestStatusBadge({ status }: { status: RequestStatus }) {
   const { t } = useTranslation()

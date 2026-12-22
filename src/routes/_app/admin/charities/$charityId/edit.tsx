@@ -78,7 +78,7 @@ function EditCharityPage() {
                 {(field) =>
                   name === 'districtId' ? (
                     <DistrictField
-                      initial={charity.district?.id ?? ''}
+                      initial={charity.district ? [charity.district.id] : []}
                       value={field.state.value}
                       onValueChange={field.handleChange}
                       onBlur={field.handleBlur}

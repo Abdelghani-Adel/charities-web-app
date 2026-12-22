@@ -125,7 +125,10 @@
       "request": "This request has already been decided or changed. Reload the page to see it.",
       "listName": "This name is already on the list.",
       "listChoice": "An area or type you chose is no longer on offer. Reload the page and choose again.",
-      "aidCategory": "This aid category is no longer on offer. Reload the page and choose again."
+      "aidCategory": "This aid category is no longer on offer. Reload the page and choose again.",
+      "edit": "Your charity already has an edit under review for this person.",
+      "noChanges": "You have not changed anything.",
+      "aid": "This aid was cancelled. Reload the page to see it."
     },
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
@@ -381,7 +384,7 @@
     "found": "This person is registered, but your filters hide them."
   },
   "requests": {
-    "mine": "Your charity's requests to add people to the shared list.",
+    "mine": "Your charity's requests to add people to the shared list or edit their data.",
     "add": "Add a beneficiary",
     "all": "All",
     "filter": "Filter by status",
@@ -396,6 +399,7 @@
       "rejected": "Rejected"
     },
     "columns": {
+      "type": "Request type",
       "person": "Beneficiary",
       "nationalId": "National ID",
       "charity": "Charity",
@@ -412,6 +416,40 @@
     "resubmit": {
       "submit": "Send again",
       "done": "Request sent again for review."
+    },
+    "anyType": "Adds and edits",
+    "type": {
+      "add": "Add",
+      "edit": "Edit"
+    }
+  },
+  "edit": {
+    "action": {
+      "admin": "Edit",
+      "charity": "Request edit"
+    },
+    "title": {
+      "admin": "Edit {{name}}",
+      "charity": "Request an edit for {{name}}"
+    },
+    "text": "The shared list changes only after the administration approves. Only the fields you change are sent.",
+    "submit": "Send edit request",
+    "saved": "Changes saved.",
+    "status": "Status of the person",
+    "statusHint": "Inactive: their situation improved and they no longer need help.",
+    "idLocked": "This cannot be changed here. Contact the administration if it is wrong.",
+    "was": "Current value: {{value}}",
+    "reason": "Reason for the edit",
+    "reasonHint": "The administration sees it when reviewing.",
+    "field": "Field",
+    "current": "Current value",
+    "before": "Previous value",
+    "proposed": "Proposed value",
+    "open": {
+      "own": "Your charity's edit of this data is under review.",
+      "returned": "The administration returned your edit request to be completed.",
+      "review": "An edit of this data is waiting for review.",
+      "other": "Someone else asked to edit this data, and it is under review."
     }
   },
   "review": {
@@ -430,7 +468,8 @@
     "done": {
       "approve": "Approved and added to the shared list.",
       "request-changes": "Returned to the charity.",
-      "reject": "Request rejected."
+      "reject": "Request rejected.",
+      "approveEdit": "Approved. The shared list is updated."
     }
   },
   "import": {
@@ -559,7 +598,7 @@
       },
       "indigents_review": {
         "name": "Review beneficiary requests",
-        "text": "Approve or reject requests, and add people directly"
+        "text": "Approve or reject requests, and add or edit people directly"
       },
       "charities_manage": {
         "name": "Manage charities",
@@ -608,7 +647,8 @@
       "charity": "Charity",
       "visibility": "Visibility",
       "by": "Recorded by",
-      "notes": "Notes"
+      "notes": "Notes",
+      "actions": "Actions"
     },
     "history": {
       "title": "Aid history",
@@ -661,6 +701,37 @@
       "excluded": "Left out",
       "back": "Done",
       "again": "Record other aid"
+    },
+    "status": {
+      "label": "Aid status",
+      "any": "Active and cancelled",
+      "active": "Active",
+      "cancelled": "Cancelled",
+      "count_one": "{{shown}} cancelled",
+      "count_other": "{{shown}} cancelled"
+    },
+    "correct": {
+      "action": "Correct",
+      "title": "Correct aid for {{name}}",
+      "text": "If the aid was recorded for the wrong person, cancel it and record it for the right one.",
+      "done": "Aid corrected.",
+      "value": {
+        "money": "Amount (EGP)",
+        "quantity": "Quantity",
+        "any": "Amount or quantity"
+      },
+      "similar": "Similar recent aid",
+      "similarText_one": "This person received the same category within {{count}} day of this date. Write a reason to continue, then save again.",
+      "similarText_other": "This person received the same category within {{count}} days of this date. Write a reason to continue, then save again."
+    },
+    "cancel": {
+      "action": "Cancel",
+      "title": "Cancel aid for {{name}}?",
+      "text": "It stays in the history, marked as cancelled, and no longer counts in totals or duplicate warnings. This cannot be undone.",
+      "submit": "Cancel the aid",
+      "reason": "Reason for cancelling",
+      "reasonHint": "Only your charity and the administration see it.",
+      "done": "Aid cancelled."
     }
   }
 }

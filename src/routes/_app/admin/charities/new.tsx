@@ -83,7 +83,7 @@ function NewCharityPage() {
                 {(field) =>
                   name === 'districtId' ? (
                     <DistrictField
-                      initial=""
+                      initial={[]}
                       value={field.state.value}
                       onValueChange={field.handleChange}
                       onBlur={field.handleBlur}

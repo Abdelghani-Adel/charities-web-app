@@ -3,7 +3,7 @@ import { indigentQuery } from '@/indigents/api'
 import { IndigentProfile } from '@/indigents/indigent-profile'
 import { listsQuery } from '@/lists/api'
 
-export const Route = createFileRoute('/_app/admin/indigents/$indigentId')({
+export const Route = createFileRoute('/_app/charity/indigents/$indigentId/')({
   loader: ({ context, params }) =>
     Promise.all([
       context.queryClient.ensureQueryData(indigentQuery(params.indigentId)),
@@ -13,5 +13,5 @@ export const Route = createFileRoute('/_app/admin/indigents/$indigentId')({
 })
 
 function ProfilePage() {
-  return <IndigentProfile id={Route.useParams().indigentId} back={{ to: '/admin/indigents' }} />
+  return <IndigentProfile id={Route.useParams().indigentId} back={{ to: '/charity/indigents' }} />
 }

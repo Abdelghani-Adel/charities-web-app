@@ -5,7 +5,7 @@ import ar from '@/i18n/locales/ar.json'
 import en from '@/i18n/locales/en.json'
 import { json, open, stubApi } from '@/test/app'
 import { makeUser } from '@/test/users'
-import type { AddRequest, ImportResult } from './api'
+import type { AddRequest, EditRequest, ImportResult, Indigent } from './api'
 
 const ID = '29811053100822'
 const noContent = () => new Response(null, { status: 204 })
@@ -19,6 +19,8 @@ const requestPage = (items: unknown[] = []) =>
 
 const request: AddRequest = {
   id: 'r1',
+  type: 'add',
+  fields: [],
   status: 'pending',
   nationalId: ID,
   fullName: 'نادية فتحي',
@@ -56,6 +58,39 @@ const person = {
   types: [],
   status: 'active',
   isFlagged: false,
+}
+
+/** Registered by an import: no area, and three phones */
+const saeed: Indigent = {
+  ...person,
+  gender: 'male',
+  status: 'active',
+  phones: ['01011112222', '01033334444', '01055556666'],
+  types: [{ id: 't1', nameAr: 'أرامل', nameEn: 'Widows' }],
+  maritalStatus: 'married',
+  dependentsCount: 4,
+  monthlyIncome: 2500,
+  consentGiven: true,
+  createdAt: '2026-12-20T10:00:00Z',
+  updatedAt: '2026-12-20T10:00:00Z',
+  createdByCharity: null,
+  openEdits: [],
+}
+const editRequest: EditRequest = {
+  ...request,
+  id: 'r2',
+  type: 'edit',
+  indigentId: 'p1',
+  fullName: person.fullName,
+  fields: ['monthlyIncome', 'typeIds', 'address'],
+  reason: 'Lost his job',
+  before: { monthlyIncome: 2500, typeIds: ['t1'], types: saeed.types, address: null },
+  after: {
+    monthlyIncome: 1800,
+    typeIds: ['t2'],
+    types: [{ id: 't2', nameAr: 'غارمين', nameEn: 'Debtors' }],
+    address: 'شارع النصر',
+  },
 }
 
 const type = (label: RegExp, value: string) =>
@@ -169,7 +204,7 @@ it('shows possible matches and needs a note to reject', async () => {
     sent.push(body)
     return noContent()
   }
-  server.handlers['/api/indigent-requests?page=1&status=pending'] = () => requestPage()
+  server.handlers['/api/indigent-requests?status=pending&page=1'] = () => requestPage()
   const app = open('/admin/inbox/r1')
   await screen.findByRole('link', { name: 'فتحي عبد الرحمن' })
   await click('Reject')
@@ -179,6 +214,113 @@ it('shows possible matches and needs a note to reject', async () => {
   await click('Reject')
   await waitFor(() => expect(app.path()).toBe('/admin/inbox'))
   expect(sent).toEqual([{ note: 'Already registered' }])
+})
+
+it('asks for an edit with only the changed fields', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  let current = saeed
+  const sent: Record<string, unknown>[] = []
+  server.handlers['/api/indigents/p1'] = () => json(200, current)
+  server.handlers['POST /api/indigent-requests/edit'] = (body) => {
+    sent.push(body)
+    current = { ...saeed, openEdits: [{ requestId: 'r2', status: 'pending', own: true }] }
+    return json(201, { id: 'r2' })
+  }
+  const app = open('/charity/indigents/p1')
+  await click('Request edit', 'link')
+  expect(await screen.findByLabelText(/^National ID/)).toHaveAttribute('readonly')
+  type(/^Reason for the edit/, 'New number')
+  await click('Send edit request')
+  await screen.findByText('You have not changed anything.')
+
+  type(/^Phone/, '')
+  await click('Send edit request')
+  await screen.findByText('This field is required.') // the phone, not the missing area
+  type(/^Phone/, '01099998888')
+  screen.getByText('Current value: 01011112222')
+  type(/^Status of the person/, 'moved')
+  screen.getByText('Current value: Active')
+  await click('Send edit request')
+  await screen.findByText("Your charity's edit of this data is under review.")
+  expect(app.path()).toBe('/charity/indigents/p1')
+  expect(screen.queryByRole('link', { name: 'Request edit' })).not.toBeInTheDocument()
+  expect(sent).toEqual([
+    {
+      indigentId: 'p1',
+      reason: 'New number',
+      changes: { phones: ['01099998888', '01033334444', '01055556666'], status: 'moved' },
+    },
+  ])
+})
+
+it('shows a reviewer the old and new values side by side', async () => {
+  const server = stubApi(makeUser('super_admin'))
+  server.handlers['/api/indigent-requests?status=pending&page=1'] = () => requestPage([editRequest])
+  server.handlers['/api/indigent-requests?status=pending&type=edit&page=1'] = () =>
+    requestPage([editRequest])
+  server.handlers['/api/indigent-requests/r2'] = () => json(200, editRequest)
+  let approved = false
+  server.handlers['POST /api/indigent-requests/r2/approve'] = () => {
+    approved = true
+    return json(200, { indigentId: 'p1' })
+  }
+  const app = open('/admin/inbox')
+  await screen.findByText('Monthly income, Type, Address')
+  type(/^Request type/, 'edit')
+  await waitFor(() => expect(app.path()).toBe('/admin/inbox?type=edit'))
+  await click('سعيد إبراهيم', 'link')
+  await screen.findByText('Lost his job')
+  const rows = screen.getAllByRole('row').map((row) => row.textContent)
+  expect(rows).toEqual([
+    'FieldCurrent valueProposed value',
+    'Monthly incomeEGP 2,500EGP 1,800',
+    'TypeWidowsDebtors',
+    'Address—شارع النصر',
+  ])
+  await click('Approve')
+  await screen.findByText('Approved. The shared list is updated.')
+  expect(approved).toBe(true)
+})
+
+it('lets a charity complete a returned edit', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  let sent: unknown
+  server.handlers['/api/indigents/p1'] = () => json(200, saeed)
+  server.handlers['/api/indigent-requests/r2'] = () =>
+    json(200, { ...editRequest, status: 'changes_requested', reviewNote: 'Which street?' })
+  server.handlers['PUT /api/indigent-requests/r2/edit'] = (body) => {
+    sent = body
+    return noContent()
+  }
+  server.handlers['/api/indigent-requests?page=1'] = () => requestPage()
+  const app = open('/charity/requests/r2')
+  expect(await screen.findByLabelText(/^Address/)).toHaveValue('شارع النصر')
+  expect(screen.getByLabelText(/^Reason for the edit/)).toHaveValue('Lost his job')
+  type(/^Address/, 'شارع البحر')
+  await click('Send again')
+  await waitFor(() => expect(app.path()).toBe('/charity/requests'))
+  expect(sent).toEqual({
+    reason: 'Lost his job',
+    changes: { monthlyIncome: 1800, typeIds: ['t2'], address: 'شارع البحر' },
+  })
+})
+
+it('lets reviewers edit at once, the National ID too', async () => {
+  const server = stubApi(makeUser('super_admin'))
+  let sent: unknown
+  server.handlers['/api/indigents/p1'] = () => json(200, saeed)
+  server.handlers['PATCH /api/indigents/p1'] = (body) => {
+    sent = body
+    return noContent()
+  }
+  open('/admin/indigents/p1')
+  await click('Edit', 'link')
+  await screen.findByLabelText(/^National ID/)
+  type(/^National ID/, ID)
+  expect(screen.queryByLabelText(/^Reason/)).not.toBeInTheDocument()
+  await click('Save changes')
+  await screen.findByText('Changes saved.')
+  expect(sent).toEqual({ nationalId: ID })
 })
 
 it('checks a file before importing it', async () => {

@@ -28,6 +28,8 @@ const given: Aid = {
   notes: null,
   visibility: 'public',
   duplicateOverrideReason: null,
+  status: 'active',
+  cancelReason: null,
   category: { id: 'a1', nameAr: 'مال', nameEn: 'Money' },
   charity: { id: 'c2', nameAr: 'مؤسسة النور', nameEn: 'Al Nour' },
 }
@@ -108,6 +110,7 @@ it("starts from a person's file, which shows what they received", async () => {
       consentGiven: true,
       createdAt: '2026-12-20T10:00:00Z',
       createdByCharity: null,
+      openEdits: [],
     })
   server.handlers[`/api/indigents/${id}/aid?page=1`] = () =>
     page([
@@ -124,6 +127,61 @@ it("starts from a person's file, which shows what they received", async () => {
   await click('Record aid', 'link')
   await screen.findByText('1 beneficiary chosen')
   expect(screen.queryByRole('table')).not.toBeInTheDocument()
+})
+
+it("corrects and cancels the charity's own aid", async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  const own = { ...given, charity: { id: 'c1', nameAr: 'جمعية الخير', nameEn: 'Al Kheir' } }
+  const row = { ...own, indigent: { id: 'p1', fullName: 'سعيد' }, recordedBy: 'منى' }
+  const gone = { ...row, id: 'x9', status: 'cancelled', cancelReason: 'Wrong person' }
+  server.handlers['/api/aid?page=1'] = () =>
+    json(200, { items: [row, gone], total: 2, pageSize: 25, money: 500, cancelled: 1 })
+  const sent: Record<string, unknown>[] = []
+  server.handlers['PUT /api/aid/x1'] = (body) => {
+    sent.push(body)
+    return body.reason || body.aidDate === '2026-12-11'
+      ? new Response(null, { status: 204 })
+      : json(409, {
+          code: 'DUPLICATE_AID',
+          message: '',
+          details: { days: 30, warnings: [{ indigentId: 'p1', aid: [given] }] },
+        })
+  }
+  let cancelled: unknown
+  server.handlers['POST /api/aid/x1/cancel'] = (body) => {
+    cancelled = body
+    return new Response(null, { status: 204 })
+  }
+  open('/charity/aid')
+  await screen.findByText('2 aid records · EGP 500 in money · 1 cancelled')
+  screen.getByText('Wrong person')
+
+  // Only the active one can be changed
+  await click('Correct')
+  type(/^Amount \(EGP\)/, '450')
+  type(/^Date/, '2026-12-01')
+  await click('Save changes')
+  const similar = within(await screen.findByRole('region', { name: 'Similar recent aid' }))
+  similar.getByText('Al Nour')
+  await click('Save changes')
+  await similar.findByText('This field is required.')
+  expect(sent).toHaveLength(1)
+  // The warning belongs to that date only
+  type(/^Date/, '2026-12-11')
+  expect(screen.queryByRole('region', { name: 'Similar recent aid' })).not.toBeInTheDocument()
+  type(/^Date/, '2026-12-01')
+  type(/^Reason to continue/, 'Urgent')
+  await click('Save changes')
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(sent[1]).toMatchObject({ value: 450, aidDate: '2026-12-01', reason: 'Urgent' })
+
+  await click('Cancel')
+  await click('Cancel the aid')
+  await screen.findByText('This field is required.')
+  expect(cancelled).toBeUndefined()
+  type(/^Reason for cancelling/, 'Typed twice')
+  await click('Cancel the aid')
+  await waitFor(() => expect(cancelled).toEqual({ reason: 'Typed twice' }))
 })
 
 it('offers recording to charities only', async () => {

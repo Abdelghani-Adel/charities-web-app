@@ -12,6 +12,7 @@ import { localName } from '@/lib/local-name'
 import { useTab } from '@/lib/use-filters'
 import { indigentQuery } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
+import { EditIndigentButton, EditNotices } from './edit-notice'
 import { IndigentFacts } from './indigent-facts'
 
 const TABS = ['details', 'aids', 'reports'] as const
@@ -24,6 +25,7 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   return (
     <>
       <PageHeader title={person.fullName} back={back}>
+        <EditIndigentButton person={person} />
         <RecordAidButton indigentId={id} />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
@@ -34,6 +36,7 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
           <span>{t('indigents.addedBy', { name: localName(person.createdByCharity) })}</span>
         )}
       </div>
+      <EditNotices edits={person.openEdits} />
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList aria-label={t('indigents.tabs.label')}>
           {TABS.map((key) => (
@@ -50,7 +53,7 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
           </Card>
         </TabsContent>
         <TabsContent value="aids">
-          <AidHistory indigentId={id} />
+          <AidHistory indigentId={id} name={person.fullName} />
         </TabsContent>
         <TabsContent value="reports">
           <SectionPlaceholder />

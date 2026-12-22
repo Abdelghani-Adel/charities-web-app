@@ -1,17 +1,23 @@
-import { Globe, Lock, TriangleAlert } from 'lucide-react'
+import { cn } from 'cn'
+import { Ban, Globe, Lock, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import { NativeSelect } from '@/components/ui/native-select'
-import { formatNumber } from '@/lib/format'
+import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
+import { formatDay, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import type { AidCategory } from '@/lists/api'
 import type { Aid, Visibility } from './api'
 
 /** What was given: the amount or count, and its description. */
-export function AidValue({ aid }: { aid: Pick<Aid, 'amount' | 'quantity' | 'description'> }) {
+export function AidValue({
+  aid,
+}: {
+  aid: Pick<Aid, 'amount' | 'quantity' | 'description' | 'status'>
+}) {
   const { t } = useTranslation()
   return (
-    <>
+    <div className={cn(aid.status === 'cancelled' && 'text-muted-foreground line-through')}>
       {aid.amount !== null
         ? t('common.egp', { amount: formatNumber(aid.amount) })
         : aid.quantity !== null && formatNumber(aid.quantity)}
@@ -20,7 +26,37 @@ export function AidValue({ aid }: { aid: Pick<Aid, 'amount' | 'quantity' | 'desc
           {aid.description}
         </span>
       )}
-    </>
+    </div>
+  )
+}
+
+/** The aid behind a duplicate warning. */
+export function SimilarAid({
+  aid,
+  ownCharityId,
+}: {
+  aid: Aid[]
+  ownCharityId: string | undefined
+}) {
+  const { t } = useTranslation()
+  return (
+    <Table>
+      <TableBody>
+        {aid.map((given) => (
+          <TableRow key={given.id}>
+            <TableCell>{formatDay(given.aidDate)}</TableCell>
+            <TableCell>{localName(given.category)}</TableCell>
+            <TableCell>
+              <AidValue aid={given} />
+            </TableCell>
+            <TableCell>
+              {localName(given.charity)}
+              {given.charity.id === ownCharityId && ` (${t('aid.yours')})`}
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   )
 }
 
@@ -35,11 +71,26 @@ export function VisibilityBadge({ visibility }: { visibility: Visibility }) {
   )
 }
 
-/** The notes on an aid, and the reason when it was given despite a warning. */
-export function AidNotes({ aid }: { aid: Pick<Aid, 'notes' | 'duplicateOverrideReason'> }) {
+/** Whether it was cancelled, its notes, and the reason when it was given despite a warning. */
+export function AidNotes({
+  aid,
+}: {
+  aid: Pick<Aid, 'notes' | 'duplicateOverrideReason' | 'status' | 'cancelReason'>
+}) {
   const { t } = useTranslation()
   return (
     <div className="flex max-w-60 flex-col gap-1 whitespace-normal">
+      {aid.status === 'cancelled' && (
+        <>
+          <Badge variant="destructive">
+            <Ban aria-hidden />
+            {t('aid.status.cancelled')}
+          </Badge>
+          {aid.cancelReason && (
+            <span className="text-xs text-muted-foreground">{aid.cancelReason}</span>
+          )}
+        </>
+      )}
       {aid.notes}
       {aid.duplicateOverrideReason && (
         <>

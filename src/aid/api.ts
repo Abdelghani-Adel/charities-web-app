@@ -5,6 +5,9 @@ import type { Named } from '@/lib/local-name'
 export const VISIBILITIES = ['public', 'private'] as const
 export type Visibility = (typeof VISIBILITIES)[number]
 
+export const AID_STATUSES = ['active', 'cancelled'] as const
+export type AidStatus = (typeof AID_STATUSES)[number]
+
 export interface Aid {
   id: string
   /** YYYY-MM-DD */
@@ -17,6 +20,9 @@ export interface Aid {
   visibility: Visibility
   /** Why it was given despite a warning; hidden from other charities */
   duplicateOverrideReason: string | null
+  status: AidStatus
+  /** Hidden from other charities too */
+  cancelReason: string | null
   category: Named & { id: string }
   charity: Named & { id: string }
 }
@@ -27,7 +33,7 @@ export interface GivenAid extends Aid {
   recordedBy: string
 }
 
-export interface AidBody {
+export interface AidDetails {
   categoryId: string
   /** For each person */
   value: number
@@ -35,6 +41,9 @@ export interface AidBody {
   visibility: Visibility
   description: string
   notes: string
+}
+
+export interface AidBody extends AidDetails {
   people: { indigentId: string; reason?: string }[]
 }
 
@@ -47,6 +56,12 @@ export interface DuplicateAid {
 export const recordAid = (body: AidBody) =>
   api.post<{ records: { id: string; indigentId: string; warned: boolean }[] }>('/aid', body)
 
+/** Fails with DUPLICATE_AID, as recording does, when a new category or date needs a reason. */
+export const correctAid = (id: string, body: AidDetails & { reason?: string }) =>
+  api.put(`/aid/${id}`, body)
+
+export const cancelAid = (id: string, reason: string) => api.post(`/aid/${id}/cancel`, { reason })
+
 export const aidKey = ['aid']
 
 export interface AidFilters {
@@ -54,13 +69,15 @@ export interface AidFilters {
   month?: string
   categoryId?: string
   visibility?: Visibility
+  status?: AidStatus
   page: number
 }
 
 export const givenAidQuery = (filters: AidFilters) =>
   queryOptions({
     queryKey: [...aidKey, 'given', filters],
-    queryFn: () => api.get<Page<GivenAid> & { money: number }>(`/aid?${toQuery(filters)}`),
+    queryFn: () =>
+      api.get<Page<GivenAid> & { money: number; cancelled: number }>(`/aid?${toQuery(filters)}`),
     placeholderData: keepPreviousData,
   })
 

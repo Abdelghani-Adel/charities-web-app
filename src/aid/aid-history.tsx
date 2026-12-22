@@ -18,13 +18,14 @@ import { formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { parseAsIdOf, useFilters } from '@/lib/use-filters'
 import { listsQuery } from '@/lists/api'
+import { AidActions } from './aid-actions'
 import { AidNotes, AidValue, CategoryFilter, VisibilityBadge } from './aid-parts'
 import { aidHistoryQuery } from './api'
 
 const COLUMNS = ['date', 'category', 'value', 'charity', 'visibility', 'notes'] as const
 
 /** The aid a person received, as far as the user may see it. */
-export function AidHistory({ indigentId }: { indigentId: string }) {
+export function AidHistory({ indigentId, name }: { indigentId: string; name: string }) {
   const { t } = useTranslation()
   const { charity } = useUser()
   const { data: lists } = useSuspenseQuery(listsQuery)
@@ -34,6 +35,8 @@ export function AidHistory({ indigentId }: { indigentId: string }) {
   const { data, error } = useQuery(
     aidHistoryQuery(indigentId, { categoryId: filters.category ?? undefined, page }),
   )
+  // Only charities have aid of their own to correct
+  const columns = charity ? [...COLUMNS, 'actions'] : COLUMNS
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
 
@@ -56,7 +59,7 @@ export function AidHistory({ indigentId }: { indigentId: string }) {
       <Table>
         <TableHeader>
           <TableRow>
-            {COLUMNS.map((key) => (
+            {columns.map((key) => (
               <TableHead key={key}>{t(`aid.fields.${key}`)}</TableHead>
             ))}
           </TableRow>
@@ -81,12 +84,17 @@ export function AidHistory({ indigentId }: { indigentId: string }) {
               <TableCell>
                 <AidNotes aid={aid} />
               </TableCell>
+              {charity && (
+                <TableCell>
+                  <AidActions aid={aid} name={name} />
+                </TableCell>
+              )}
             </TableRow>
           ))}
           {!data.items.length && (
             <TableRow>
               <TableCell
-                colSpan={COLUMNS.length}
+                colSpan={columns.length}
                 className="py-8 text-center whitespace-normal text-muted-foreground"
               >
                 {t(filtered ? 'aid.noMatch' : 'aid.history.empty')}

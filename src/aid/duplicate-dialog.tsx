@@ -11,11 +11,9 @@ import {
   DialogFooter,
   DialogTitle,
 } from '@/components/ui/dialog'
-import { Table, TableBody, TableCell, TableRow } from '@/components/ui/table'
 import { Textarea } from '@/components/ui/textarea'
-import { formatDay, formatNumber } from '@/lib/format'
-import { localName } from '@/lib/local-name'
-import { AidValue } from './aid-parts'
+import { formatNumber } from '@/lib/format'
+import { SimilarAid } from './aid-parts'
 import type { DuplicateAid } from './api'
 
 /** By person: the reason to give it again, or null to leave them out */
@@ -91,23 +89,7 @@ export function DuplicateDialog({
                   ))}
                 </div>
               </div>
-              <Table>
-                <TableBody>
-                  {aid.map((given) => (
-                    <TableRow key={given.id}>
-                      <TableCell>{formatDay(given.aidDate)}</TableCell>
-                      <TableCell>{localName(given.category)}</TableCell>
-                      <TableCell>
-                        <AidValue aid={given} />
-                      </TableCell>
-                      <TableCell>
-                        {localName(given.charity)}
-                        {given.charity.id === ownCharityId && ` (${t('aid.yours')})`}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
+              <SimilarAid aid={aid} ownCharityId={ownCharityId} />
               {answer === null ? (
                 <p className="text-xs text-muted-foreground">{t('aid.duplicate.excluded')}</p>
               ) : (

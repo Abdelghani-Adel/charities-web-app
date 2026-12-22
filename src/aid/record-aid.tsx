@@ -1,29 +1,24 @@
-import { useForm } from '@tanstack/react-form'
-import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { Check, CircleCheck, Loader2, TriangleAlert, UserPlus, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUser } from '@/auth/use-user'
-import { FieldFrame } from '@/components/field-frame'
-import { FormField } from '@/components/form-field'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { NativeSelect } from '@/components/ui/native-select'
-import { Textarea } from '@/components/ui/textarea'
 import { registryKey } from '@/indigents/api'
 import { IndigentsList } from '@/indigents/indigents-list'
 import { NationalIdResult } from '@/indigents/national-id-result'
 import { ApiError } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
 import { formatNumber } from '@/lib/format'
-import { localName } from '@/lib/local-name'
 import { toNumber } from '@/lib/text'
-import { listsQuery } from '@/lists/api'
-import { aidKey, type DuplicateAid, recordAid, VISIBILITIES } from './api'
+import { AidFields } from './aid-fields'
+import { aidKey, type DuplicateAid, recordAid } from './api'
 import { type Decisions, DuplicateDialog } from './duplicate-dialog'
-import { aidSchema, type AidValues, emptyAid, today } from './schemas'
+import { type AidValues, emptyAid } from './schemas'
+import { useAidForm } from './use-aid-form'
 
 /** The most the API takes at once */
 const MAX_PEOPLE = 200
@@ -51,7 +46,6 @@ export function RecordAid({
   const { t } = useTranslation()
   const { charity } = useUser()
   const queryClient = useQueryClient()
-  const { data: lists } = useSuspenseQuery(listsQuery)
   const [chosen, setChosen] = useState<ReadonlyMap<string, Person>>(
     () => new Map(person ? [[person.id, person]] : []),
   )
@@ -99,13 +93,8 @@ export function RecordAid({
     // Shown beside the save button, behind the dialog
     onError: () => setDuplicates(undefined),
   })
-  const form = useForm({
-    defaultValues: emptyAid(),
-    validators: { onSubmit: aidSchema },
-    onSubmit: ({ value }) => {
-      if (chosen.size && chosen.size <= MAX_PEOPLE)
-        saving.mutate({ values: value, decisions: new Map() })
-    },
+  const form = useAidForm(emptyAid(), (values) => {
+    if (chosen.size && chosen.size <= MAX_PEOPLE) saving.mutate({ values, decisions: new Map() })
   })
   const choose = (people: Person[], on: boolean) => {
     const next = new Map(chosen)
@@ -139,136 +128,7 @@ export function RecordAid({
                 void form.handleSubmit()
               }}
             >
-              <form.Field name="categoryId">
-                {(field) => (
-                  <FieldFrame
-                    label={t('aid.fields.category')}
-                    required
-                    errors={field.state.meta.errors}
-                  >
-                    {(control) => (
-                      <NativeSelect
-                        {...control}
-                        name="categoryId"
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        onBlur={field.handleBlur}
-                      >
-                        <option value="">{t('aid.form.chooseCategory')}</option>
-                        {lists.aidCategories
-                          .filter((category) => category.isActive)
-                          .map((category) => (
-                            <option key={category.id} value={category.id}>
-                              {localName(category)}
-                            </option>
-                          ))}
-                      </NativeSelect>
-                    )}
-                  </FieldFrame>
-                )}
-              </form.Field>
-              <form.Field name="aidDate">
-                {(field) => (
-                  <FormField
-                    label={t('aid.fields.date')}
-                    required
-                    name="aidDate"
-                    type="date"
-                    max={today()}
-                    value={field.state.value}
-                    onValueChange={field.handleChange}
-                    onBlur={field.handleBlur}
-                    errors={field.state.meta.errors}
-                  />
-                )}
-              </form.Field>
-              <form.Subscribe selector={(s) => s.values.categoryId}>
-                {(categoryId) => {
-                  const category = lists.aidCategories.find((c) => c.id === categoryId)
-                  return (
-                    <form.Field name="value">
-                      {(field) => (
-                        <FormField
-                          label={t(`aid.form.value.${category?.unitType ?? 'any'}`)}
-                          hint={t('aid.form.valueHint')}
-                          required
-                          name="value"
-                          inputMode="decimal"
-                          autoComplete="off"
-                          value={field.state.value}
-                          onValueChange={field.handleChange}
-                          onBlur={field.handleBlur}
-                          errors={field.state.meta.errors}
-                        />
-                      )}
-                    </form.Field>
-                  )
-                }}
-              </form.Subscribe>
-              <form.Field name="description">
-                {(field) => (
-                  <FormField
-                    label={t('aid.form.description')}
-                    hint={t('aid.form.descriptionHint')}
-                    name="description"
-                    autoComplete="off"
-                    value={field.state.value}
-                    onValueChange={field.handleChange}
-                    onBlur={field.handleBlur}
-                    errors={field.state.meta.errors}
-                  />
-                )}
-              </form.Field>
-              <form.Field name="visibility">
-                {(field) => (
-                  <fieldset className="shell:col-span-2">
-                    <legend className="mb-2 text-sm leading-none font-medium">
-                      {t('aid.fields.visibility')}
-                    </legend>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {VISIBILITIES.map((visibility) => (
-                        <label
-                          key={visibility}
-                          className="flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 has-checked:border-primary has-checked:bg-primary-soft"
-                        >
-                          <input
-                            type="radio"
-                            name="visibility"
-                            className="mt-0.5 size-4 shrink-0 accent-primary"
-                            checked={field.state.value === visibility}
-                            onChange={() => field.handleChange(visibility)}
-                          />
-                          <span>
-                            {t(`aid.visibility.${visibility}`)}
-                            <span className="block text-xs text-muted-foreground">
-                              {t(`aid.form.visibilityHint.${visibility}`)}
-                            </span>
-                          </span>
-                        </label>
-                      ))}
-                    </div>
-                  </fieldset>
-                )}
-              </form.Field>
-              <form.Field name="notes">
-                {(field) => (
-                  <FieldFrame
-                    label={t('aid.fields.notes')}
-                    className="shell:col-span-2"
-                    errors={field.state.meta.errors}
-                  >
-                    {(control) => (
-                      <Textarea
-                        {...control}
-                        name="notes"
-                        value={field.state.value}
-                        onChange={(e) => field.handleChange(e.target.value)}
-                        onBlur={field.handleBlur}
-                      />
-                    )}
-                  </FieldFrame>
-                )}
-              </form.Field>
+              <AidFields form={form} />
             </form>
           </CardContent>
         </Card>

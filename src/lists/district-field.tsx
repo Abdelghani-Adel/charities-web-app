@@ -8,13 +8,15 @@ import { listsQuery, offered } from './api'
 /** Chooses an area from the managed list. */
 export function DistrictField({
   initial,
+  hint,
   value,
   onValueChange,
   onBlur,
   errors,
 }: {
   /** The area on record, offered even when it has been switched off */
-  initial: string
+  initial: string[]
+  hint?: string
   value: string
   onValueChange: (id: string) => void
   onBlur: () => void
@@ -23,7 +25,7 @@ export function DistrictField({
   const { t } = useTranslation()
   const { data: lists } = useSuspenseQuery(listsQuery)
   return (
-    <FieldFrame label={t('lists.area')} errors={errors} required>
+    <FieldFrame label={t('lists.area')} hint={hint} errors={errors} required>
       {(control) => (
         <NativeSelect
           {...control}
@@ -34,7 +36,7 @@ export function DistrictField({
           onBlur={onBlur}
         >
           <option value="">{t('lists.choose')}</option>
-          {offered(lists.districts, [initial]).map((district) => (
+          {offered(lists.districts, initial).map((district) => (
             <option key={district.id} value={district.id}>
               {localName(district)}
             </option>

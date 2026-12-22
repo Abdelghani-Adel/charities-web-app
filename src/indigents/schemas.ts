@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { optionalText, phone, requiredText } from '@/lib/fields'
 import { cleanNationalId, readNationalId } from '@/lib/national-id'
 import { toNumber } from '@/lib/text'
-import type { IndigentBody, MaritalStatus } from './api'
+import type { Indigent, IndigentBody, IndigentChanges, IndigentStatus, MaritalStatus } from './api'
 
 export const nationalId = z
   .string()
@@ -37,6 +37,9 @@ export const indigentSchema = z.object({
   healthConditions: optionalText(1000),
   needsDescription: optionalText(2000),
   consentGiven: z.boolean().refine((v) => v, 'validation.consent'),
+  /** These two belong to edits only */
+  status: z.string(),
+  reason: z.string(),
 })
 export type IndigentValues = z.infer<typeof indigentSchema>
 
@@ -55,9 +58,25 @@ export const emptyIndigent: IndigentValues = {
   healthConditions: '',
   needsDescription: '',
   consentGiven: false,
+  status: '',
+  reason: '',
 }
 
-export function toBody({ phone, otherPhone, ...values }: IndigentValues): IndigentBody {
+/**
+ * For an edit of someone registered. Imported people may lack a phone, an area
+ * or a type: that may stay so, but an edit cannot empty them.
+ */
+export const editSchema = (before: IndigentValues, reasonRequired: boolean) =>
+  indigentSchema.extend({
+    phone: before.phone ? phone : z.union([z.literal(''), phone], 'validation.phone'),
+    districtId: before.districtId ? requiredText(36) : z.string(),
+    typeIds: before.typeIds.length ? indigentSchema.shape.typeIds : z.array(z.string()),
+    consentGiven: z.boolean(),
+    reason: reasonRequired ? requiredText(1000) : z.string(),
+  })
+
+export function toBody(all: IndigentValues): IndigentBody {
+  const { phone, otherPhone, status: _status, reason: _reason, ...values } = all
   const number = (text: string) => (text.trim() ? toNumber(text) : null)
   return {
     ...values,
@@ -84,4 +103,45 @@ export const toValues = (body: IndigentBody): IndigentValues => ({
   healthConditions: body.healthConditions ?? '',
   needsDescription: body.needsDescription ?? '',
   consentGiven: body.consentGiven,
+  status: '',
+  reason: '',
 })
+
+/** A registered person as form values, with a returned edit request's changes over them. */
+export const toEditValues = (
+  person: Indigent,
+  request?: { after: IndigentChanges; reason: string },
+): IndigentValues => {
+  const { status, ...body } = {
+    ...person,
+    districtId: person.district?.id ?? null,
+    typeIds: person.types.map((type) => type.id),
+    ...request?.after,
+  }
+  return { ...toValues(body), status, reason: request?.reason ?? '' }
+}
+
+export const sameValue = (a: string | boolean | string[], b: string | boolean | string[]) =>
+  Array.isArray(a) && Array.isArray(b)
+    ? a.length === b.length && a.every((one) => b.includes(one))
+    : a === b
+
+/** Only what differs from the person's present values, so nothing else is overwritten. */
+export function toChanges(values: IndigentValues, person: Indigent): IndigentChanges {
+  const before = toEditValues(person)
+  const { consentGiven: _, ...body } = toBody(values)
+  const all: IndigentChanges = {
+    ...body,
+    // The form shows two phones; any others stay
+    phones: [...body.phones, ...person.phones.slice(2)],
+    status: values.status as IndigentStatus,
+  }
+  const differs = (name: keyof IndigentValues) => !sameValue(values[name], before[name])
+  return Object.fromEntries(
+    Object.entries(all).filter(([key]) =>
+      key === 'phones'
+        ? differs('phone') || differs('otherPhone')
+        : differs(key as keyof IndigentValues),
+    ),
+  )
+}

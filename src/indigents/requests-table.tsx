@@ -3,9 +3,11 @@ import { Link, type LinkProps } from '@tanstack/react-router'
 import { cn } from 'cn'
 import { parseAsStringLiteral } from 'nuqs'
 import { useTranslation } from 'react-i18next'
+import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
+import { NativeSelect } from '@/components/ui/native-select'
 import {
   Table,
   TableBody,
@@ -17,12 +19,20 @@ import {
 import { formatDateTime, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { useFilters } from '@/lib/use-filters'
-import { REQUEST_STATUSES, requestsQuery, type RequestRow, type RequestStatus } from './api'
-import { RequestStatusBadge } from './badges'
+import {
+  REQUEST_STATUSES,
+  REQUEST_TYPES,
+  requestsQuery,
+  type RequestRow,
+  type RequestStatus,
+  type RequestType,
+} from './api'
+import { RequestStatusBadge, RequestTypeBadge } from './badges'
+import { factOf } from './edit-fields'
 
 const STATUSES = ['all', ...REQUEST_STATUSES] as const
 
-/** Add requests by status: the reviewer's inbox, or a charity's own requests. */
+/** Add and edit requests by status: the reviewer's inbox, or a charity's own requests. */
 export function RequestsTable({
   side,
   initial,
@@ -36,34 +46,65 @@ export function RequestsTable({
   const { t } = useTranslation()
   const { filters, setFilters, page, setPage } = useFilters({
     status: parseAsStringLiteral(STATUSES).withDefault(initial ?? 'all'),
+    type: parseAsStringLiteral(REQUEST_TYPES),
   })
   const shown = filters.status
   const { data, error } = useQuery(
-    requestsQuery({ status: shown === 'all' ? undefined : shown, page }),
+    requestsQuery({
+      status: shown === 'all' ? undefined : shown,
+      type: filters.type ?? undefined,
+      page,
+    }),
   )
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
   const all = Object.values(data.counts).reduce((a, b) => a + b, 0)
-  const columns = ['person', 'nationalId', side === 'admin' ? 'charity' : 'by', 'date', 'status']
+  const columns = [
+    'type',
+    'person',
+    'nationalId',
+    side === 'admin' ? 'charity' : 'by',
+    'date',
+    'status',
+  ]
 
   return (
     <Card className="gap-0 py-0">
-      <div role="group" aria-label={t('requests.filter')} className="flex flex-wrap gap-1 border-b p-3">
-        {STATUSES.map((status) => (
-          <button
-            key={status}
-            type="button"
-            aria-pressed={shown === status}
-            className={cn(
-              'rounded-lg px-3 py-1.5 font-medium text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
-              'aria-pressed:bg-primary-soft aria-pressed:text-primary',
-            )}
-            onClick={() => setFilters({ status })}
-          >
-            {t(status === 'all' ? 'requests.all' : `requests.status.${status}`)} (
-            {formatNumber(status === 'all' ? all : data.counts[status])})
-          </button>
-        ))}
+      <div className="flex flex-col gap-3 border-b p-3 shell:flex-row shell:items-center">
+        <div role="group" aria-label={t('requests.filter')} className="me-auto flex flex-wrap gap-1">
+          {STATUSES.map((status) => (
+            <button
+              key={status}
+              type="button"
+              aria-pressed={shown === status}
+              className={cn(
+                'rounded-lg px-3 py-1.5 font-medium text-muted-foreground outline-none hover:bg-muted focus-visible:ring-3 focus-visible:ring-ring/50',
+                'aria-pressed:bg-primary-soft aria-pressed:text-primary',
+              )}
+              onClick={() => setFilters({ status })}
+            >
+              {t(status === 'all' ? 'requests.all' : `requests.status.${status}`)} (
+              {formatNumber(status === 'all' ? all : data.counts[status])})
+            </button>
+          ))}
+        </div>
+        <ClearFilters
+          shown={filters.type !== null || shown !== (initial ?? 'all')}
+          onClear={() => setFilters(null)}
+        />
+        <NativeSelect
+          className="sm:w-44"
+          aria-label={t('requests.columns.type')}
+          value={filters.type ?? ''}
+          onChange={(e) => setFilters({ type: (e.target.value || null) as RequestType | null })}
+        >
+          <option value="">{t('requests.anyType')}</option>
+          {REQUEST_TYPES.map((type) => (
+            <option key={type} value={type}>
+              {t(`requests.type.${type}`)}
+            </option>
+          ))}
+        </NativeSelect>
       </div>
       <Table>
         <TableHeader>
@@ -77,12 +118,22 @@ export function RequestsTable({
           {data.items.map((request) => (
             <TableRow key={request.id}>
               <TableCell>
+                <RequestTypeBadge type={request.type} />
+              </TableCell>
+              <TableCell>
                 <Link
                   {...linkTo(request)}
                   className="font-semibold text-primary hover:underline"
                 >
                   {request.fullName}
                 </Link>
+                {!!request.fields.length && (
+                  <span className="block max-w-80 truncate text-xs text-muted-foreground">
+                    {request.fields
+                      .map((field) => t(`indigents.fields.${factOf(field)}`))
+                      .join(t('common.comma'))}
+                  </span>
+                )}
                 {side === 'charity' && request.reviewNote && request.status !== 'pending' && (
                   <span className="block max-w-80 truncate text-xs text-muted-foreground">
                     {request.reviewNote}
