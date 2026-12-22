@@ -1,15 +1,14 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 import { parseAsStringLiteral } from 'nuqs'
 import { useTranslation } from 'react-i18next'
 import {
   ACTION_GROUPS,
   type ActionGroup,
-  type AuditEntry,
   auditQuery,
   auditUsersQuery,
 } from '@/audit/api'
-import { AuditChanges } from '@/audit/audit-changes'
+import { AuditTable } from '@/audit/audit-table'
 import { requireAny } from '@/auth/access'
 import { ClearFilters } from '@/components/clear-filters'
 import { DateFilter } from '@/components/date-filter'
@@ -17,15 +16,6 @@ import { Pager } from '@/components/pager'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
-import { formatDateTime } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { parseAsDay, parseAsIdOf, useFilters } from '@/lib/use-filters'
 
@@ -34,8 +24,6 @@ export const Route = createFileRoute('/_app/admin/audit')({
   loader: ({ context }) => context.queryClient.ensureQueryData(auditUsersQuery),
   component: AuditPage,
 })
-
-const COLUMNS = ['time', 'user', 'action', 'details'] as const
 
 /** Who did what and when (FR-H1). */
 function AuditPage() {
@@ -116,77 +104,12 @@ function AuditPage() {
           />
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
         </div>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              {COLUMNS.map((key) => (
-                <TableHead key={key}>{t(`audit.columns.${key}`)}</TableHead>
-              ))}
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {data.items.map((entry) => (
-              <TableRow key={entry.id} className="*:align-top">
-                <TableCell>{formatDateTime(entry.createdAt)}</TableCell>
-                <TableCell>
-                  <Who actor={entry.actor} />
-                </TableCell>
-                <TableCell>
-                  <div className="max-w-60 min-w-40 whitespace-normal">
-                    {t(`audit.action.${entry.action}`, { defaultValue: entry.action })}
-                    <Subject subject={entry.subject} />
-                  </div>
-                </TableCell>
-                <TableCell>
-                  <div className="max-w-110 min-w-60 whitespace-normal">
-                    <AuditChanges entry={entry} />
-                  </div>
-                </TableCell>
-              </TableRow>
-            ))}
-            {!data.items.length && (
-              <TableRow>
-                <TableCell
-                  colSpan={COLUMNS.length}
-                  className="py-10 text-center whitespace-normal text-muted-foreground"
-                >
-                  {t(filtered ? 'audit.noMatch' : 'audit.empty')}
-                </TableCell>
-              </TableRow>
-            )}
-          </TableBody>
-        </Table>
+        <AuditTable
+          entries={data.items}
+          empty={t(filtered ? 'audit.noMatch' : 'audit.empty')}
+        />
         <Pager page={page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
       </Card>
     </>
-  )
-}
-
-function Who({ actor }: { actor: AuditEntry['actor'] }) {
-  const { t } = useTranslation()
-  if (!actor) return t('audit.nobody')
-  return (
-    <>
-      <span className="font-semibold">{actor.fullName}</span>
-      <span className="block text-xs text-muted-foreground">
-        {t(`audit.role.${actor.role}`)}
-        {actor.charity && ` · ${localName(actor.charity)}`}
-      </span>
-    </>
-  )
-}
-
-function Subject({ subject }: { subject: AuditEntry['subject'] }) {
-  if (!subject) return null
-  const name = localName(subject)
-  if (!subject.indigentId) return <span className="block text-muted-foreground">{name}</span>
-  return (
-    <Link
-      to="/admin/indigents/$indigentId"
-      params={{ indigentId: subject.indigentId }}
-      className="block font-semibold text-primary hover:underline"
-    >
-      {name}
-    </Link>
   )
 }

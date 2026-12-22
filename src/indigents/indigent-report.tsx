@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
 import type { LinkProps } from '@tanstack/react-router'
 import { Lock, Printer } from 'lucide-react'
-import { useEffect, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AidNotes, AidValue, CategoryFilter, VisibilityBadge } from '@/aid/aid-parts'
 import { can } from '@/auth/access'
@@ -21,10 +21,11 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { formatDate, formatDateTime, formatDay, formatNumber } from '@/lib/format'
+import { formatDate, formatDay, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { parseAsDay, parseAsIdOf, useFilters } from '@/lib/use-filters'
 import { listsQuery } from '@/lists/api'
+import { ReportFooter, ReportScope, ReportTotals, useReportTitle } from '@/reports/report-parts'
 import { indigentQuery, indigentReportQuery } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
 import { IndigentFacts } from './indigent-facts'
@@ -45,7 +46,7 @@ const FACTS = [
  * print or save as PDF (FR-G1). The app around it is left out on paper.
  */
 export function IndigentReport({ id, back }: { id: string; back: LinkProps }) {
-  const { t, i18n } = useTranslation()
+  const { t } = useTranslation()
   const user = useUser()
   const { data: person } = useSuspenseQuery(indigentQuery(id))
   const { data: lists } = useSuspenseQuery(listsQuery)
@@ -63,15 +64,7 @@ export function IndigentReport({ id, back }: { id: string; back: LinkProps }) {
     }),
   )
 
-  // Browsers suggest the page's title as the name of the PDF
-  const title = t('report.title', { name: person.fullName })
-  useEffect(() => {
-    const before = document.title
-    document.title = title
-    return () => {
-      document.title = before
-    }
-  }, [title, i18n.language])
+  useReportTitle(t('report.title', { name: person.fullName }))
 
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
@@ -132,23 +125,10 @@ export function IndigentReport({ id, back }: { id: string; back: LinkProps }) {
             <IndigentStatusBadge status={person.status} />
             {person.isFlagged && <FlagBadge />}
           </div>
-          <p className="text-muted-foreground">
-            {t('report.period')}: {from || to ? '' : t('report.always')}
-            {from && ` ${t('common.from')} ${formatDay(from)}`}
-            {to && ` ${t('common.to')} ${formatDay(to)}`}
-            {' · '}
-            {t('aid.fields.category')}: {category ? localName(category) : t('aid.anyCategory')}
-          </p>
+          <ReportScope from={from} to={to} category={category} />
         </header>
         <IndigentFacts data={person} only={FACTS} />
-        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          {totals.map(([key, value]) => (
-            <div key={key} className="rounded-lg border px-4 py-3">
-              <dt className="text-xs text-muted-foreground">{t(`report.totals.${key}`)}</dt>
-              <dd className="text-lg font-bold">{value}</dd>
-            </div>
-          ))}
-        </dl>
+        <ReportTotals totals={totals.map(([key, value]) => [t(`report.totals.${key}`), value])} />
         <Section
           title={t('aid.history.title')}
           columns={(['date', 'category', 'value', 'charity', 'visibility', 'notes'] as const).map(
@@ -194,16 +174,7 @@ export function IndigentReport({ id, back }: { id: string; back: LinkProps }) {
             </TableRow>
           ))}
         </Section>
-        <footer className="flex flex-col gap-1 border-t pt-4 text-xs text-muted-foreground">
-          <p>{t(`report.scope.${scope}`)}</p>
-          <p>
-            {t('report.made', {
-              name: user.fullName,
-              place: user.charity ? localName(user.charity) : t('app.platform'),
-              date: formatDateTime(new Date(dataUpdatedAt).toISOString()),
-            })}
-          </p>
-        </footer>
+        <ReportFooter scope={t(`report.scope.${scope}`)} at={dataUpdatedAt} />
       </Card>
     </>
   )

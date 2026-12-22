@@ -65,7 +65,32 @@
   },
   "dashboard": {
     "welcome": "Welcome, {{name}}",
-    "empty": "Figures and recent activity will show here as the next sections are added."
+    "find": "Look up the beneficiary before giving any aid",
+    "search": "Search",
+    "served": "People your charity helped",
+    "aidThisMonth": "Aid this month",
+    "publicAid": "Public aid this month",
+    "pending": "Requests under review",
+    "toComplete": "Requests to complete",
+    "latestAid": "Latest recorded aid",
+    "answers": "Latest answers to your requests",
+    "noAnswers": "The administration has not answered any request yet.",
+    "all": "See all",
+    "charities": "Active charities",
+    "registered": "People on the shared list",
+    "waiting": "Waiting for review",
+    "openInbox": "Open the inbox",
+    "nothingWaits": "Nothing is waiting for review.",
+    "oldest": "Oldest from {{date}}",
+    "report": "Abuse report",
+    "repeats": "Repeated aid",
+    "publicRepeats": "Repeated public aid",
+    "repeat": {
+      "overridden": "Aid given despite a repeat warning (last 30 days)",
+      "area": "Area with most of it (last 30 days)",
+      "flagged": "People with a confirmed abuse report"
+    },
+    "latestChanges": "Latest changes"
   },
   "section": {
     "soonTitle": "This section is being built",
@@ -1045,5 +1070,14 @@
       "deactivated": "Account is deactivated",
       "charity_suspended": "Charity is suspended"
     }
+  },
+  "charityReport": {
+    "heading": "Charity's report",
+    "title": "Aid report of {{name}}",
+    "people": "Different people helped",
+    "overridden": "Given despite a warning",
+    "byCategory": "Aid by category",
+    "byMonth": "Aid by month",
+    "scope": "Covers all of the charity's aid, public and private. Cancelled aid is left out."
   }
 }

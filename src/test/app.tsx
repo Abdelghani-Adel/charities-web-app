@@ -8,6 +8,27 @@ import { lists } from './lists'
 
 export const json = (status: number, body: unknown) => new Response(JSON.stringify(body), { status })
 
+/** The home pages before anything happened */
+const home: Record<string, unknown> = {
+  '/api/dashboard/charity': {
+    people: 0,
+    aidThisMonth: 0,
+    latestAid: [],
+    requests: { pending: 0, toComplete: 0, answered: [] },
+  },
+  '/api/dashboard/platform': {
+    charities: 0,
+    people: 0,
+    flagged: 0,
+    aidThisMonth: 0,
+    overridden: 0,
+    overriddenArea: null,
+    requests: null,
+    reports: null,
+  },
+  '/api/audit-log?page=1': { items: [], total: 0, pageSize: 25 },
+}
+
 /** A stand-in API holding one session. Handlers are keyed by URL, or by 'METHOD url'. */
 export function stubApi(initial: CurrentUser | null) {
   const server = {
@@ -32,6 +53,7 @@ export function stubApi(initial: CurrentUser | null) {
           : json(401, { code: 'UNAUTHENTICATED', message: '' })
       }
       if (url === '/api/lists') return json(200, lists)
+      if (url in home) return json(200, home[url])
       throw new Error(`Unexpected call: ${url}`)
     }),
   )
