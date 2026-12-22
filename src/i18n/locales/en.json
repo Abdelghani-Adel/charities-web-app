@@ -60,7 +60,8 @@
       "fundraising": "Fundraising",
       "abuse": "Abuse reports",
       "employees": "Employees",
-      "reports": "Reports"
+      "reports": "Reports",
+      "distributions": "Distribution days"
     }
   },
   "dashboard": {
@@ -158,7 +159,12 @@
       "abuseReport": "Your charity already has a report of this type under review for this person.",
       "flag": "This person is not flagged. Reload the page.",
       "fundraisingCase": "This case has ended. Reload the page to see it.",
-      "contribution": "This contribution was already cancelled. Reload the page."
+      "contribution": "This contribution was already cancelled. Reload the page.",
+      "distributionStarted": "Someone has already received, so this change is no longer possible.",
+      "distributionEnded": "This distribution has ended. Reload the page to see it.",
+      "distributionEarly": "The day of the distribution has not come yet.",
+      "distributionReceived": "This person was already marked as received.",
+      "distributionFull": "A distribution can have up to 1,000 people on its list."
     },
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
@@ -948,7 +954,8 @@
       "passwords": "Passwords",
       "lists": "Lists",
       "sign_in": "Signing in and out",
-      "fundraising": "Fundraising"
+      "fundraising": "Fundraising",
+      "distributions": "Distribution days"
     },
     "action": {
       "indigent_request": {
@@ -1023,6 +1030,16 @@
       "contribution": {
         "recorded": "Recorded a contribution",
         "cancelled": "Cancelled a contribution"
+      },
+      "distribution": {
+        "created": "Created a distribution",
+        "updated": "Edited a distribution",
+        "people_added": "Added people to a distribution",
+        "people_removed": "Removed people from a distribution",
+        "reason_given": "Wrote a reason to continue for people in a distribution",
+        "closed": "Ended a distribution",
+        "cancelled": "Cancelled a distribution",
+        "reopened": "Reopened a distribution"
       }
     },
     "field": {
@@ -1074,7 +1091,13 @@
       "deadline": "Deadline",
       "outcomeNote": "Closing note",
       "contributionDate": "Date of contribution",
-      "sourceName": "Donor"
+      "sourceName": "Donor",
+      "name": "Name",
+      "date": "Date",
+      "place": "Place",
+      "value": "For each person",
+      "stock": "Total available",
+      "people": "Number of people"
     },
     "source": {
       "import": "Imported from Excel"
@@ -1237,5 +1260,136 @@
     "byCharity": "Aid by charity",
     "byArea": "Aid by home area",
     "share": "{{shown}} ({{percent}}%)"
+  },
+  "distributions": {
+    "intro": "Prepare the list of people before the day, then mark each person as received when they come.",
+    "empty": "There are no distribution days yet.",
+    "noMatch": "No distribution days match.",
+    "status": {
+      "open": "Open",
+      "closed": "Ended",
+      "cancelled": "Cancelled"
+    },
+    "fields": {
+      "name": "Name of the distribution",
+      "date": "Day of the distribution",
+      "place": "Place (optional)",
+      "stock": "Total available (optional)",
+      "received": "Received",
+      "status": "Status",
+      "category": "Category",
+      "value": "For each person"
+    },
+    "new": {
+      "action": "New distribution",
+      "submit": "Save and choose people",
+      "done": "Distribution created. Now choose the people.",
+      "nameHint": "Example: Ramadan food boxes",
+      "stockHint": "Shows what is left during the distribution.",
+      "dateHint": "People can be marked from this day on, and their aid carries its date."
+    },
+    "edit": {
+      "action": "Edit",
+      "title": "Edit the distribution",
+      "done": "Changes saved.",
+      "fixed": "Some people have already received, so the day, category, value and visibility cannot change."
+    },
+    "end": {
+      "action": "End distribution",
+      "title": "End the distribution?",
+      "text": "Nobody else can be marked, and those who have not received are shown as did not come. You can reopen it later.",
+      "done": "Distribution ended."
+    },
+    "cancel": {
+      "action": "Cancel distribution",
+      "title": "Cancel the distribution?",
+      "text": "Nobody has received yet. It stays in the list, marked as cancelled, and you can reopen it later.",
+      "done": "Distribution cancelled."
+    },
+    "reopen": {
+      "action": "Reopen",
+      "done": "Distribution reopened."
+    },
+    "totals": {
+      "listed": "On the list",
+      "received": "Received",
+      "waiting": "Not received yet",
+      "absent": "Did not come",
+      "given": "Handed out",
+      "left": "Left"
+    },
+    "each": "{{value}} for each person",
+    "notStarted": "People can be marked from {{date}}.",
+    "undecided": "Some people recently received the same category and have no reason to continue. Number: {{shown}}.",
+    "undecidedHint": "Write a reason or remove them now, so nobody is held up at the door.",
+    "showRecent": "Show them",
+    "short": "What is left is not enough for everyone still waiting. Needed: {{needed}}. Left: {{left}}.",
+    "tabs": {
+      "label": "Sections of the distribution",
+      "receive": "Mark as received",
+      "prepare": "Prepare the list"
+    },
+    "people": {
+      "search": "Search by name, National ID or phone",
+      "state": "Received or not",
+      "any": "Everyone ({{shown}})",
+      "waiting": "Not received ({{shown}})",
+      "received": "Received ({{shown}})",
+      "recent": "Recently received the same ({{shown}})",
+      "empty": "The list is empty.",
+      "noMatch": "Nobody on this list matches. If the name does not find them, search their whole National ID.",
+      "add": "Add people",
+      "select": "Choose {{name}}",
+      "chosen": "Chosen: {{shown}}",
+      "remove": "Remove from the list",
+      "removed": "Removed from the list."
+    },
+    "recent": "Recently received the same",
+    "decided": "Reason to continue: {{reason}}",
+    "reason": {
+      "action": "Write a reason",
+      "title": "Reason to continue despite recent aid",
+      "text": "The same reason is saved with the aid of everyone you chose. Choose one person to write a reason just for them.",
+      "hint": "Only your charity and the administration see it.",
+      "submit": "Save the reason",
+      "done": "Reason saved."
+    },
+    "receive": {
+      "action": "Received",
+      "label": "Mark {{name}} as received",
+      "done": "{{name}} is marked as received.",
+      "at": "Received {{time}} · marked by {{by}}",
+      "warnTitle": "{{name}} recently received the same category",
+      "warnText": "Nothing is saved yet. Write a reason to continue.",
+      "submit": "Mark as received"
+    },
+    "unlisted": {
+      "title": "{{name}} is registered, but not on the list of this distribution.",
+      "add": "Add to the distribution",
+      "ask": "The charity owner can add them to the list.",
+      "hint": "Once the administration approves, the charity owner adds them to this distribution so they can receive.",
+      "done": "Added to the list."
+    },
+    "pick": {
+      "title": "Add people to {{name}}",
+      "text": "Choose people one by one, or filter the list (by area or type, for example) and add everyone who matches at once.",
+      "chosen": "Add those chosen ({{shown}})",
+      "matching": "Add everyone who matches",
+      "matchingTitle": "Add everyone who matches?",
+      "matchingText": "Adds everyone who matches the current search and filters, on every page. If you have not chosen a status, only active people are added.",
+      "added": "Added to the list: {{added}}. Already on it: {{already}}.",
+      "done": "Back to the distribution"
+    },
+    "sheet": {
+      "action": "Print the list",
+      "heading": "Distribution list",
+      "number": "No.",
+      "received": "Received",
+      "signature": "Signature",
+      "absent": "Did not come",
+      "needsReason": "Recently received the same, needs a reason",
+      "scope": "A backup in case the internet goes down. Mark those who received on the platform afterwards.",
+      "private": "This distribution is private to your charity. Take care before sharing the list."
+    }
   }
 }

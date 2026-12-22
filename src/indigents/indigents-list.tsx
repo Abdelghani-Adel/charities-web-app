@@ -25,6 +25,7 @@ import { usePrivateSearch } from '@/lib/use-private-search'
 import { listsQuery } from '@/lists/api'
 import {
   INDIGENT_STATUSES,
+  type IndigentFilters,
   type IndigentRow,
   indigentsQuery,
   type IndigentStatus,
@@ -38,6 +39,7 @@ export function IndigentsList({
   linkTo,
   actions,
   selection,
+  forMatching,
   unlisted,
 }: {
   /** Where a name leads; plain text when left out */
@@ -49,6 +51,8 @@ export function IndigentsList({
     has: (id: string) => boolean
     onChange: (people: IndigentRow[], on: boolean) => void
   }
+  /** Beside the total, for acting on everyone the filters match */
+  forMatching?: (filters: Omit<IndigentFilters, 'page'>) => ReactNode
   /** Shown in place of an empty list when the search was a whole National ID */
   unlisted?: (nationalId: string) => ReactNode
 }) {
@@ -61,16 +65,14 @@ export function IndigentsList({
     served: parseAsBoolean,
   })
   const [q, setQ] = usePrivateSearch()
-  const { data, error, isPlaceholderData } = useQuery(
-    indigentsQuery({
-      q,
-      status: filters.status ?? undefined,
-      typeId: filters.type ?? undefined,
-      districtId: filters.area ?? undefined,
-      served: (selection && filters.served) ?? undefined,
-      page,
-    }),
-  )
+  const wanted = {
+    q,
+    status: filters.status ?? undefined,
+    typeId: filters.type ?? undefined,
+    districtId: filters.area ?? undefined,
+    served: (selection && filters.served) ?? undefined,
+  }
+  const { data, error, isPlaceholderData } = useQuery(indigentsQuery({ ...wanted, page }))
 
   const searchedId = readNationalId(q) && cleanNationalId(q)
 
@@ -153,9 +155,13 @@ export function IndigentsList({
         unlisted(searchedId)
       ) : (
         <Card className="gap-0 py-0">
-          <p className="border-b px-6 py-3 text-muted-foreground" aria-live="polite">
-            {t('indigents.total', { count: data.total, shown: formatNumber(data.total) })}
-          </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-6 py-3 text-muted-foreground">
+            <p aria-live="polite">
+              {t('indigents.total', { count: data.total, shown: formatNumber(data.total) })}
+            </p>
+            {/* Never for a total that is still the previous filters' */}
+            {!!data.total && !isPlaceholderData && forMatching?.(wanted)}
+          </div>
           <Table>
             <TableHeader>
               <TableRow>

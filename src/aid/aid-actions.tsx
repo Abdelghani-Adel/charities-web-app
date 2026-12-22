@@ -32,7 +32,16 @@ import { useAidForm } from './use-aid-form'
  * Correct or cancel, on the charity's own aid that is not cancelled yet (FR-D6):
  * at once for 24 hours, then by request.
  */
-export function AidActions({ aid, name }: { aid: Aid; name: string }) {
+export function AidActions({
+  aid,
+  name,
+  cancelOnly = false,
+}: {
+  aid: Aid
+  name: string
+  /** Where a mistake is undone, not corrected */
+  cancelOnly?: boolean
+}) {
   const { t } = useTranslation()
   const user = useUser()
   const [open, setOpen] = useState<'correct' | 'cancel'>()
@@ -52,10 +61,12 @@ export function AidActions({ aid, name }: { aid: Aid; name: string }) {
   const label = aid.locked ? 'request' : 'action'
   return (
     <div className="flex gap-1">
-      <Button size="sm" variant="outline" onClick={() => setOpen('correct')}>
-        <SquarePen />
-        {t(`aid.correct.${label}`)}
-      </Button>
+      {!cancelOnly && (
+        <Button size="sm" variant="outline" onClick={() => setOpen('correct')}>
+          <SquarePen />
+          {t(`aid.correct.${label}`)}
+        </Button>
+      )}
       <Button size="sm" variant="ghost" onClick={() => setOpen('cancel')}>
         <Ban />
         {t(`aid.cancel.${label}`)}

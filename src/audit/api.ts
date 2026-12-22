@@ -8,6 +8,7 @@ export const ACTION_GROUPS = [
   'requests',
   'indigents',
   'aid',
+  'distributions',
   'abuse',
   'fundraising',
   'charities',

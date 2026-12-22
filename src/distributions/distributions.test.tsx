@@ -1,0 +1,227 @@
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { beforeEach, expect, it } from 'vitest'
+import type { Aid } from '@/aid/api'
+import i18n from '@/i18n'
+import { json, listOf, open, stubApi } from '@/test/app'
+import { makeUser } from '@/test/users'
+import type { Distribution, Listed } from './api'
+
+const ID = 'b3c1f0de-5a51-4c7e-9d0a-3f1f0a2b4c5d'
+const distribution = (extra: Partial<Distribution> = {}): Distribution => ({
+  id: ID,
+  name: 'Ramadan boxes',
+  date: '2026-12-20',
+  place: 'Main hall',
+  categoryId: 'a1',
+  category: { id: 'a1', nameAr: 'مال', nameEn: 'Money', unitType: 'money' },
+  value: 100,
+  stock: 1000,
+  description: null,
+  visibility: 'public',
+  status: 'open',
+  createdBy: 'منى',
+  started: true,
+  listed: 2,
+  received: 0,
+  given: 0,
+  recent: 1,
+  undecided: 1,
+  ...extra,
+})
+const given: Aid = {
+  id: 'x1',
+  aidDate: '2026-12-11',
+  amount: 100,
+  quantity: null,
+  description: null,
+  notes: null,
+  visibility: 'public',
+  duplicateOverrideReason: null,
+  status: 'active',
+  cancelReason: null,
+  category: { id: 'a1', nameAr: 'مال', nameEn: 'Money' },
+  charity: { id: 'c2', nameAr: 'مؤسسة النور', nameEn: 'Al Nour' },
+  locked: false,
+  request: null,
+}
+const listed = (id: string, fullName: string, extra: Partial<Listed> = {}): Listed => ({
+  indigent: {
+    id,
+    fullName,
+    nationalId: '28503123100457',
+    status: 'active',
+    isFlagged: false,
+    district: null,
+  },
+  reason: null,
+  received: null,
+  recent: [],
+  ...extra,
+})
+const noContent = () => new Response(null, { status: 204 })
+const path = `/api/distributions/${ID}`
+const click = async (name: string | RegExp, role = 'button') =>
+  fireEvent.click(await screen.findByRole(role, { name }))
+
+beforeEach(async () => {
+  await i18n.changeLanguage('en')
+})
+
+it('marks people with one tap, asking for a reason only after a warning', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  const people = [listed('p1', 'سعيد'), listed('p2', 'هدى', { recent: [given] })]
+  const receive = (at: number) => {
+    const aid = { ...given, id: `n${at}`, charity: { id: 'c1', nameAr: 'جمعية الخير', nameEn: null } }
+    people[at] = { ...people[at], recent: [], received: { at: '2026-12-20T10:00:00Z', by: 'منى', aid } }
+    return json(201, { aidId: aid.id })
+  }
+  server.handlers[path] = () =>
+    json(200, distribution({ received: people.filter((one) => one.received).length }))
+  server.handlers[`POST ${path}/people/search`] = () => listOf(people)
+  server.handlers[`POST ${path}/people/p1/receive`] = () => receive(0)
+  const reasons: unknown[] = []
+  server.handlers[`POST ${path}/people/p2/receive`] = (body) => {
+    reasons.push(body.reason)
+    if (body.reason) return receive(1)
+    const warnings = [{ indigentId: 'p2', aid: [given] }]
+    return json(409, { code: 'DUPLICATE_AID', message: '', details: { days: 30, warnings } })
+  }
+  open(`/charity/distributions/${ID}`)
+
+  await click('Mark سعيد as received')
+  await screen.findByText(/marked by منى/)
+  expect(screen.queryByRole('button', { name: 'Mark سعيد as received' })).not.toBeInTheDocument()
+  // A mistake is undone by cancelling the aid
+  screen.getByRole('button', { name: 'Cancel' })
+  // Preparing is for the owner
+  expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
+
+  await click('Mark هدى as received')
+  const dialog = within(await screen.findByRole('dialog'))
+  dialog.getByText('Al Nour')
+  fireEvent.click(dialog.getByRole('button', { name: 'Mark as received' }))
+  await dialog.findByText('This field is required.')
+  fireEvent.change(dialog.getByRole('textbox'), { target: { value: 'Large family' } })
+  fireEvent.click(dialog.getByRole('button', { name: 'Mark as received' }))
+  await waitFor(() => expect(screen.getAllByText(/marked by منى/)).toHaveLength(2))
+  expect(reasons).toEqual([undefined, 'Large family'])
+})
+
+it('shows that a colleague was faster', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  server.handlers[path] = () => json(200, distribution())
+  let loads = 0
+  server.handlers[`POST ${path}/people/search`] = () => {
+    loads++
+    return listOf([listed('p1', 'سعيد')])
+  }
+  server.handlers[`POST ${path}/people/p1/receive`] = () =>
+    json(409, { code: 'CONFLICT', message: '', details: { field: 'distributionReceived' } })
+  open(`/charity/distributions/${ID}`)
+  await click('Mark سعيد as received')
+  await screen.findByText('This person was already marked as received.')
+  await waitFor(() => expect(loads).toBe(2))
+})
+
+it('lets the owner decide about flagged people before the day', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution({ started: false, date: '2027-02-01' }))
+  const states: unknown[] = []
+  server.handlers[`POST ${path}/people/search`] = (body) => {
+    states.push(body.state)
+    return listOf([listed('p2', 'هدى', { recent: [given] })])
+  }
+  let sent: unknown
+  server.handlers[`POST ${path}/people/reason`] = (body) => {
+    sent = body
+    return noContent()
+  }
+  const app = open(`/charity/distributions/${ID}`)
+  await screen.findByText('People can be marked from 1 Feb 2027.')
+  await click('Show them', 'link')
+  await waitFor(() => expect(states).toContain('recent'))
+  expect(app.path()).toBe(`/charity/distributions/${ID}?state=recent`)
+  screen.getByText('Al Nour')
+  expect(screen.queryByRole('button', { name: /as received$/ })).not.toBeInTheDocument()
+
+  await click('Choose هدى', 'checkbox')
+  await click('Write a reason')
+  fireEvent.change(await screen.findByRole('textbox'), { target: { value: 'Large family' } })
+  await click('Save the reason')
+  await waitFor(() => expect(sent).toEqual({ indigentIds: ['p2'], reason: 'Large family' }))
+})
+
+it('creates a distribution, then fills its list by filter', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers['/api/distributions?page=1'] = () =>
+    json(200, {
+      items: [],
+      total: 0,
+      pageSize: 25,
+      counts: { open: 0, closed: 0, cancelled: 0 },
+    })
+  let created: unknown
+  server.handlers['POST /api/distributions'] = (body) => {
+    created = body
+    return json(201, { id: ID })
+  }
+  server.handlers[path] = () => json(200, distribution({ listed: 0, recent: 0, undecided: 0 }))
+  server.handlers['POST /api/indigents/search'] = () =>
+    listOf([{ ...listed('p1', 'سعيد').indigent, birthDate: '1985-03-12', gender: 'male', types: [] }])
+  let added: unknown
+  server.handlers[`POST ${path}/people/matching`] = (body) => {
+    added = body
+    return json(200, { added: 40, already: 2 })
+  }
+  open('/charity/distributions')
+  await click('New distribution', 'link')
+  await click('Save and choose people')
+  expect(await screen.findAllByText('This field is required.')).toHaveLength(3)
+  const type = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  type(/^Name of the distribution/, 'Ramadan boxes')
+  type(/^Category/, 'a1')
+  type(/^Amount for each person/, '١٠٠')
+  await click('Save and choose people')
+  await screen.findByText('Add people to Ramadan boxes')
+  expect(created).toMatchObject({ name: 'Ramadan boxes', value: 100, stock: null })
+
+  await screen.findByText('سعيد')
+  type(/^Area/, 'd1')
+  await click('Add everyone who matches')
+  fireEvent.click(
+    within(await screen.findByRole('dialog')).getByRole('button', {
+      name: 'Add everyone who matches',
+    }),
+  )
+  await screen.findByText('Added to the list: 40. Already on it: 2.')
+  expect(added).toEqual({ q: '', districtId: 'd1' })
+})
+
+it('offers the add request for someone nobody has registered', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  server.handlers[path] = () => json(200, distribution())
+  server.handlers[`POST ${path}/people/search`] = (body) =>
+    listOf(body.q ? [] : [listed('p1', 'سعيد')])
+  server.handlers['POST /api/indigents/lookup'] = () => json(200, { result: 'none' })
+  open(`/charity/distributions/${ID}`)
+  fireEvent.change(await screen.findByRole('searchbox'), { target: { value: '28503123100457' } })
+  await screen.findByRole('link', { name: /Add/ })
+  screen.getByText(/Once the administration approves/)
+})
+
+it('prints everyone with a place to sign', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  server.handlers[path] = () => json(200, distribution())
+  server.handlers[`${path}/sheet?`] = () =>
+    json(200, {
+      distribution: distribution(),
+      people: [listed('p1', 'سعيد'), listed('p2', 'هدى', { recent: [given] })],
+    })
+  open(`/charity/distributions/${ID}/print`)
+  const table = within(await screen.findByRole('table'))
+  expect(table.getAllByRole('row')).toHaveLength(3)
+  table.getByText('Signature')
+  table.getByText('Recently received the same, needs a reason')
+})

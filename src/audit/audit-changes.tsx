@@ -5,7 +5,7 @@ import { localName, type Named } from '@/lib/local-name'
 import type { AuditChange, AuditEntry } from './api'
 
 const MONEY = ['amount', 'monthlyIncome', 'targetAmount']
-const DAYS = ['aidDate', 'incidentDate', 'deadline', 'contributionDate']
+const DAYS = ['date', 'aidDate', 'incidentDate', 'deadline', 'contributionDate']
 
 /** More than this many lines start folded */
 const FOLD_AFTER = 3

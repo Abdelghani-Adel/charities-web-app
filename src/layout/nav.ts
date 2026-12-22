@@ -1,5 +1,6 @@
 import {
   Building2,
+  CalendarCheck,
   ChartColumn,
   FileText,
   Gift,
@@ -45,6 +46,7 @@ export const NAV: Record<Area, readonly NavItem[]> = {
     { key: 'indigents', icon: Users, anyOf: ['indigents.search'] },
     { key: 'requests', icon: FileText },
     { key: 'aid', icon: Gift, anyOf: ['aid.record'] },
+    { key: 'distributions', icon: CalendarCheck, anyOf: ['aid.record'] },
     { key: 'fundraising', icon: Heart },
     { key: 'abuse', icon: TriangleAlert, anyOf: ['abuse.report'] },
     { key: 'employees', icon: IdCard, anyOf: ['charity.employees.manage'] },

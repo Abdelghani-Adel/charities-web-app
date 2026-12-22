@@ -6,7 +6,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { localName } from '@/lib/local-name'
 import { listsQuery, offered } from '@/lists/api'
-import { VISIBILITIES } from './api'
+import { VISIBILITIES, type Visibility } from './api'
 import { today } from './schemas'
 import type { AidForm } from './use-aid-form'
 
@@ -103,33 +103,7 @@ export function AidFields({
       </form.Field>
       <form.Field name="visibility">
         {(field) => (
-          <fieldset className="shell:col-span-2">
-            <legend className="mb-2 text-sm leading-none font-medium">
-              {t('aid.fields.visibility')}
-            </legend>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {VISIBILITIES.map((visibility) => (
-                <label
-                  key={visibility}
-                  className="flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 has-checked:border-primary has-checked:bg-primary-soft"
-                >
-                  <input
-                    type="radio"
-                    name="visibility"
-                    className="mt-0.5 size-4 shrink-0 accent-primary"
-                    checked={field.state.value === visibility}
-                    onChange={() => field.handleChange(visibility)}
-                  />
-                  <span>
-                    {t(`aid.visibility.${visibility}`)}
-                    <span className="block text-xs text-muted-foreground">
-                      {t(`aid.form.visibilityHint.${visibility}`)}
-                    </span>
-                  </span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+          <VisibilityChoice value={field.state.value} onValueChange={field.handleChange} />
         )}
       </form.Field>
       <form.Field name="notes">
@@ -152,5 +126,47 @@ export function AidFields({
         )}
       </form.Field>
     </>
+  )
+}
+
+/** Public or private, with what each means. */
+export function VisibilityChoice({
+  value,
+  onValueChange,
+  disabled,
+}: {
+  value: Visibility
+  onValueChange: (visibility: Visibility) => void
+  disabled?: boolean
+}) {
+  const { t } = useTranslation()
+  return (
+    <fieldset className="shell:col-span-2" disabled={disabled}>
+      <legend className="mb-2 text-sm leading-none font-medium">
+        {t('aid.fields.visibility')}
+      </legend>
+      <div className="grid gap-2 sm:grid-cols-2">
+        {VISIBILITIES.map((visibility) => (
+          <label
+            key={visibility}
+            className="flex cursor-pointer items-start gap-2.5 rounded-lg border px-3 py-2 has-checked:border-primary has-checked:bg-primary-soft"
+          >
+            <input
+              type="radio"
+              name="visibility"
+              className="mt-0.5 size-4 shrink-0 accent-primary"
+              checked={value === visibility}
+              onChange={() => onValueChange(visibility)}
+            />
+            <span>
+              {t(`aid.visibility.${visibility}`)}
+              <span className="block text-xs text-muted-foreground">
+                {t(`aid.form.visibilityHint.${visibility}`)}
+              </span>
+            </span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
   )
 }

@@ -19,6 +19,8 @@ export function ConfirmDialog({
   title,
   text,
   action,
+  dismiss,
+  variant = 'destructive',
   pending,
   onConfirm,
 }: {
@@ -27,6 +29,9 @@ export function ConfirmDialog({
   title: string
   text: ReactNode
   action: string
+  /** Label of the way out, where "Cancel" could be mistaken for the action */
+  dismiss?: string
+  variant?: 'destructive' | 'default'
   pending: boolean
   onConfirm: () => void
 }) {
@@ -40,9 +45,9 @@ export function ConfirmDialog({
         </DialogHeader>
         <DialogFooter>
           <DialogClose asChild>
-            <Button variant="outline">{t('common.cancel')}</Button>
+            <Button variant="outline">{dismiss ?? t('common.cancel')}</Button>
           </DialogClose>
-          <Button variant="destructive" disabled={pending} onClick={onConfirm}>
+          <Button variant={variant} disabled={pending} onClick={onConfirm}>
             {pending && <Loader2 className="animate-spin" aria-hidden />}
             {action}
           </Button>

@@ -20,6 +20,7 @@ const PERMISSIONS: Record<Role, Permission[]> = {
   charity_owner: [
     'indigents.search',
     'aid.record',
+    'distributions.manage',
     'abuse.report',
     'fundraising.manage',
     'fundraising.contribute',

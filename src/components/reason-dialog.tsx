@@ -10,6 +10,7 @@ export function ReasonDialog({
   description,
   hint,
   submit,
+  maxLength = 1000,
   pending,
   onSubmit,
   onClose,
@@ -18,6 +19,7 @@ export function ReasonDialog({
   description: string
   hint: string
   submit: string
+  maxLength?: number
   pending: boolean
   onSubmit: (reason: string) => void
   onClose: () => void
@@ -47,7 +49,7 @@ export function ReasonDialog({
         {(control) => (
           <Textarea
             {...control}
-            maxLength={1000}
+            maxLength={maxLength}
             value={reason}
             onChange={(e) => setReason(e.target.value)}
           />

@@ -12,6 +12,7 @@ export type Permission =
   | 'indigents.review'
   | 'indigents.import'
   | 'aid.record'
+  | 'distributions.manage'
   | 'abuse.report'
   | 'abuse.moderate'
   | 'fundraising.manage'
