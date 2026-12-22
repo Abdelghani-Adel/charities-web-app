@@ -1,0 +1,72 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { toast } from 'sonner'
+import { PageHeader } from '@/components/page-header'
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import { requestQuery } from '@/indigents/api'
+import { RequestStatusBadge } from '@/indigents/badges'
+import { IndigentFacts } from '@/indigents/indigent-facts'
+import { IndigentForm } from '@/indigents/indigent-form'
+import { toValues } from '@/indigents/schemas'
+import { api } from '@/lib/api'
+import { formatDateTime } from '@/lib/format'
+
+export const Route = createFileRoute('/_app/charity/requests/$requestId')({
+  loader: ({ context, params }) =>
+    context.queryClient.ensureQueryData(requestQuery(params.requestId)),
+  component: MyRequestPage,
+})
+
+function MyRequestPage() {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { requestId } = Route.useParams()
+  const { data: request } = useSuspenseQuery(requestQuery(requestId))
+  const toComplete = request.status === 'changes_requested'
+
+  return (
+    <>
+      <PageHeader title={request.fullName} back={{ to: '/charity/requests' }} />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground">
+        <RequestStatusBadge status={request.status} />
+        <span>
+          {t('requests.sent', { name: request.submittedBy, date: formatDateTime(request.submittedAt) })}
+        </span>
+        {request.indigentId && (
+          <Button size="sm" variant="outline" asChild>
+            <Link to="/charity/search/$indigentId" params={{ indigentId: request.indigentId }}>
+              {t('search.open')}
+            </Link>
+          </Button>
+        )}
+      </div>
+      {request.reviewNote && request.status !== 'pending' && (
+        <Alert variant={request.status === 'rejected' ? 'danger' : toComplete ? 'warning' : 'info'}>
+          <AlertTitle>{t('requests.note')}</AlertTitle>
+          <AlertDescription className="whitespace-pre-line">{request.reviewNote}</AlertDescription>
+        </Alert>
+      )}
+      {toComplete ? (
+        <IndigentForm
+          defaultValues={toValues(request.data)}
+          submit={t('requests.resubmit.submit')}
+          save={(body) => api.put(`/indigent-requests/${requestId}`, body)}
+          onSaved={async () => {
+            toast.success(t('requests.resubmit.done'))
+            await navigate({ to: '/charity/requests' })
+          }}
+          cancel={{ to: '/charity/requests' }}
+        />
+      ) : (
+        <Card>
+          <CardContent>
+            <IndigentFacts data={request.data} />
+          </CardContent>
+        </Card>
+      )}
+    </>
+  )
+}

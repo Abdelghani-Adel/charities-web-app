@@ -15,7 +15,14 @@
     "showPassword": "Show password",
     "hidePassword": "Hide password",
     "save": "Save changes",
-    "back": "Back"
+    "back": "Back",
+    "page": "Page {{page}} of {{pages}}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "egp": "EGP {{amount}}",
+    "yes": "Yes",
+    "no": "No",
+    "notSet": "Not set"
   },
   "layout": {
     "mainMenu": "Main menu",
@@ -108,7 +115,25 @@
     "username": "At least 3 characters: English letters, digits and . _ - only.",
     "taken": {
       "licenseNumber": "This license number belongs to another charity.",
-      "username": "This username is already in use."
+      "username": "This username is already in use.",
+      "nationalId": {
+        "registered": "This National ID is already on the shared list.",
+        "pending": "A request for this National ID is already under review."
+      },
+      "request": "This request has already been decided or changed. Reload the page to see it."
+    },
+    "nationalId": "Enter a valid 14-digit National ID.",
+    "dependents": "Enter a whole number from 0 to 50.",
+    "number": "Enter a number.",
+    "consent": "The person must agree before you can add them.",
+    "reviewNote": "Write the reason so the charity knows what to do.",
+    "file": {
+      "missing": "Choose a file.",
+      "unreadable": "This file could not be read. Save it again as Excel (.xlsx) or CSV.",
+      "old_excel": "This is an old Excel format (.xls). Open it in Excel and save it as .xlsx.",
+      "missing_columns": "The National ID or name column was not found. Keep the template's headings in the first row.",
+      "empty": "The file has no rows to import.",
+      "too_many_rows": "The file has more than 5,000 rows. Split it into smaller files."
     }
   },
   "errors": {
@@ -120,7 +145,9 @@
     "INTERNAL": "Something went wrong. Try again.",
     "FORBIDDEN": "You are not allowed to do this.",
     "NOT_FOUND": "This item no longer exists.",
-    "CONFLICT": "This is already registered."
+    "CONFLICT": "This is already registered.",
+    "BAD_FILE": "This file could not be read.",
+    "FILE_TOO_LARGE": "The file is larger than 5 MB."
   },
   "status": {
     "home": "Back to home",
@@ -255,5 +282,193 @@
   },
   "employees": {
     "intro": "Employees can search, request adding or editing a beneficiary, record aid and report abuse. They cannot manage employees or create fundraising cases."
+  },
+  "indigents": {
+    "search": "Search by name, National ID or phone",
+    "anyStatus": "Any status",
+    "import": "Import from Excel",
+    "add": "Add directly",
+    "addSubmit": "Add to the list",
+    "added": "Added to the shared list.",
+    "total_one": "{{shown}} beneficiary",
+    "total_other": "{{shown}} beneficiaries",
+    "noMatch": "No beneficiary matches your search.",
+    "empty": "The shared list is still empty. Import a list or add someone directly.",
+    "flagged": "Confirmed abuse report",
+    "addedOn": "Added {{date}}",
+    "addedBy": "by {{name}}",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "moved": "Moved away",
+      "deceased": "Deceased"
+    },
+    "gender": {
+      "male": "Male",
+      "female": "Female"
+    },
+    "marital": {
+      "single": "Single",
+      "married": "Married",
+      "divorced": "Divorced",
+      "widowed": "Widowed"
+    },
+    "fields": {
+      "fullName": "Full name",
+      "nationalId": "National ID",
+      "birthDate": "Birth date",
+      "gender": "Gender",
+      "phones": "Phone",
+      "maritalStatus": "Marital status",
+      "area": "Area",
+      "address": "Address",
+      "dependentsCount": "Dependents",
+      "occupation": "Occupation",
+      "monthlyIncome": "Monthly income",
+      "healthConditions": "Health",
+      "needsDescription": "Needs",
+      "consentGiven": "Agreed to share data",
+      "status": "Status"
+    },
+    "form": {
+      "person": "Personal details",
+      "situation": "Address and situation",
+      "fullName": "Full name (Arabic, four parts)",
+      "nationalId": "National ID",
+      "nationalIdHint": "14 digits. Birth date and gender are read from it.",
+      "phone": "Phone",
+      "otherPhone": "Another phone",
+      "area": "Area",
+      "address": "Address details",
+      "dependentsCount": "Number of dependents",
+      "occupation": "Occupation",
+      "monthlyIncome": "Monthly income (EGP)",
+      "healthConditions": "Health",
+      "consent": "I confirm that this person agreed to share their data with the charities registered on the platform, in line with the personal data protection law."
+    }
+  },
+  "search": {
+    "hint": "Always search before adding someone.",
+    "submit": "Search",
+    "open": "Open file",
+    "openRequest": "Open the request",
+    "none": {
+      "title": "Nobody is registered with this National ID",
+      "text": "You can add them now. The administration reviews the request, and other charities see the person only after it is approved.",
+      "add": "Add a new beneficiary"
+    },
+    "pending": "This National ID is under review by the administration.",
+    "changes_requested": "Your charity already asked to add this person, and the administration returned the request to be completed."
+  },
+  "requests": {
+    "mine": "Your charity's requests to add people to the shared list.",
+    "add": "Add a beneficiary",
+    "all": "All",
+    "filter": "Filter by status",
+    "none": "There are no requests here.",
+    "nonePending": "No requests are waiting for review.",
+    "sent": "Sent by {{name}}, {{date}}",
+    "note": "Note from the administration",
+    "status": {
+      "pending": "Under review",
+      "changes_requested": "To complete",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "columns": {
+      "person": "Beneficiary",
+      "nationalId": "National ID",
+      "charity": "Charity",
+      "by": "Sent by",
+      "date": "Sent on",
+      "status": "Status"
+    },
+    "new": {
+      "title": "Add a new beneficiary",
+      "text": "The person joins the shared list only after the administration approves. You will find the answer in My requests.",
+      "submit": "Send for review",
+      "done": "Request sent for review."
+    },
+    "resubmit": {
+      "submit": "Send again",
+      "done": "Request sent again for review."
+    }
+  },
+  "review": {
+    "title": "Decision",
+    "note": "Note to the charity",
+    "noteHint": "Required to reject or to ask for changes.",
+    "approve": "Approve",
+    "request-changes": "Ask for changes",
+    "reject": "Reject",
+    "noSimilar": "No similar person was found on the shared list.",
+    "similar": "Possible match on the shared list. Check before approving:",
+    "reason": {
+      "phone": "same phone",
+      "name": "same birth date and first name"
+    },
+    "done": {
+      "approve": "Approved and added to the shared list.",
+      "request-changes": "Returned to the charity.",
+      "reject": "Request rejected."
+    }
+  },
+  "import": {
+    "title": "Import a list of beneficiaries",
+    "template": "1. Fill in the template",
+    "templateText": "Keep the headings as they are. Only the National ID and name are required. Excel is safer than CSV, because it keeps all 14 digits of the National ID.",
+    "xlsx": "Excel template",
+    "csv": "CSV template",
+    "upload": "2. Upload the file",
+    "file": "File",
+    "fileHint": "Excel (.xlsx) or CSV, up to 5,000 rows and 5 MB. Nothing is added before you confirm.",
+    "charity": "Charity that owns the list",
+    "charityHint": "Shown on each person's file.",
+    "noCharity": "None",
+    "checking": "Checking the file",
+    "consent": "I confirm that everyone in this file agreed to share their data with the charities registered on the platform, in line with the personal data protection law.",
+    "submit_one": "Add {{shown}} person",
+    "submit_other": "Add {{shown}} people",
+    "done_one": "{{shown}} person was added to the shared list.",
+    "done_other": "{{shown}} people were added to the shared list.",
+    "toList": "Open the list",
+    "another": "Import another file",
+    "figures": {
+      "new": "New, will be added",
+      "added": "Added",
+      "registered": "Already registered",
+      "pending": "Under review",
+      "repeated": "Repeated in the file",
+      "invalid": "With errors"
+    },
+    "skipped": "Rows that are not added",
+    "more": "And {{shown}} more rows.",
+    "columns": {
+      "row": "Row",
+      "name": "Name",
+      "nationalId": "National ID",
+      "reason": "Reason"
+    },
+    "reasons": {
+      "registered": "Already on the shared list. Their data does not change.",
+      "pending": "A charity's request for this person is waiting in the review inbox.",
+      "repeated": "The same National ID is in an earlier row."
+    },
+    "problems": {
+      "nationalId": "The National ID is not valid.",
+      "nationalIdShortened": "Excel shortened the National ID. Format the column as text and type it again.",
+      "fullName": "The name is missing or too long.",
+      "phones": "The phone number is not valid.",
+      "area": "The area is too long.",
+      "address": "The address is too long.",
+      "maritalStatus": "The marital status is not one of the choices.",
+      "dependentsCount": "Dependents must be a whole number from 0 to 50.",
+      "occupation": "The occupation is too long.",
+      "monthlyIncome": "The monthly income must be a number.",
+      "healthConditions": "The health text is too long.",
+      "needsDescription": "The needs text is too long."
+    }
   }
 }

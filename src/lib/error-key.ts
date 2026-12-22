@@ -14,6 +14,11 @@ export function errorKey(error: unknown): string {
     const key = `validation.taken.${field}`
     if (i18n.exists(key)) return key
   }
+  if (error.code === 'BAD_FILE') {
+    const reason = (error.details as { reason?: string } | undefined)?.reason
+    const key = `validation.file.${reason}`
+    if (i18n.exists(key)) return key
+  }
   const key = `errors.${error.code}`
   return i18n.exists(key) ? key : 'errors.INTERNAL'
 }

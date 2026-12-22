@@ -17,7 +17,14 @@ export function stubApi(initial: CurrentUser | null) {
     'fetch',
     vi.fn(async (url: string, init: RequestInit) => {
       const handler = server.handlers[`${init.method} ${url}`] ?? server.handlers[url]
-      if (handler) return handler(init.body ? JSON.parse(init.body as string) : {})
+      if (handler)
+        return handler(
+          init.body instanceof FormData
+            ? (Object.fromEntries(init.body) as Record<string, string>)
+            : init.body
+              ? JSON.parse(init.body as string)
+              : {},
+        )
       if (url === '/api/auth/me') {
         return server.user
           ? json(200, server.user)

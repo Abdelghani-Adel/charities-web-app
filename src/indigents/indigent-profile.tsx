@@ -1,0 +1,34 @@
+import { useSuspenseQuery } from '@tanstack/react-query'
+import type { LinkProps } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { charityName } from '@/charities/name'
+import { PageHeader } from '@/components/page-header'
+import { Card, CardContent } from '@/components/ui/card'
+import { formatDate } from '@/lib/format'
+import { indigentQuery } from './api'
+import { FlagBadge, IndigentStatusBadge } from './badges'
+import { IndigentFacts } from './indigent-facts'
+
+/** One person's file. The same for both sides of the app. */
+export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
+  const { t } = useTranslation()
+  const { data: person } = useSuspenseQuery(indigentQuery(id))
+  return (
+    <>
+      <PageHeader title={person.fullName} back={back} />
+      <Card>
+        <CardContent className="flex flex-col gap-6">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-muted-foreground">
+            <IndigentStatusBadge status={person.status} />
+            {person.isFlagged && <FlagBadge />}
+            <span>{t('indigents.addedOn', { date: formatDate(person.createdAt) })}</span>
+            {person.createdByCharity && (
+              <span>{t('indigents.addedBy', { name: charityName(person.createdByCharity) })}</span>
+            )}
+          </div>
+          <IndigentFacts data={person} />
+        </CardContent>
+      </Card>
+    </>
+  )
+}

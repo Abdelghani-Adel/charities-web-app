@@ -31,7 +31,8 @@ export const DASHBOARD = 'dashboard'
 export const NAV: Record<Area, readonly NavItem[]> = {
   admin: [
     { key: DASHBOARD, icon: House },
-    { key: 'inbox', icon: Inbox, anyOf: ['indigents.review', 'abuse.moderate'] },
+    // Abuse moderators join once abuse reports arrive in the inbox
+    { key: 'inbox', icon: Inbox, anyOf: ['indigents.review'] },
     { key: 'charities', icon: Building2, anyOf: ['charities.manage'] },
     { key: 'indigents', icon: Users, anyOf: ['indigents.search'] },
     { key: 'fundraising', icon: Heart },

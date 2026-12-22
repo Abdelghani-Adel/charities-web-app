@@ -11,6 +11,8 @@ export type ApiErrorCode =
   | 'BAD_ORIGIN'
   | 'NOT_FOUND'
   | 'CONFLICT'
+  | 'BAD_FILE'
+  | 'FILE_TOO_LARGE'
   | 'TOO_MANY_REQUESTS'
   | 'INTERNAL'
   | 'NETWORK'
@@ -33,13 +35,15 @@ export const hasCode = (error: unknown, ...codes: ApiErrorCode[]) =>
   error instanceof ApiError && codes.includes(error.code)
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  // The browser sets the content type of a form itself, with its boundary
+  const isJson = body !== undefined && !(body instanceof FormData)
   let res: Response
   try {
     res = await fetch(`/api${path}`, {
       method,
       credentials: 'include',
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: isJson ? { 'Content-Type': 'application/json' } : undefined,
+      body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
     })
   } catch {
     throw new ApiError(0, 'NETWORK')
