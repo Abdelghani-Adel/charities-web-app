@@ -83,8 +83,11 @@ interface Page<T> {
 /** People and requests change together (an approval adds a person), so they refresh together. */
 export const registryKey = ['registry']
 
-export const lookup = (nationalId: string) =>
-  api.post<LookupResult>('/indigents/lookup', { nationalId })
+export const lookupQuery = (nationalId: string) =>
+  queryOptions({
+    queryKey: [...registryKey, 'lookup', nationalId],
+    queryFn: () => api.post<LookupResult>('/indigents/lookup', { nationalId }),
+  })
 
 export interface IndigentFilters {
   q: string

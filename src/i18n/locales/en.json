@@ -50,7 +50,7 @@
     },
     "charity": {
       "dashboard": "Dashboard",
-      "search": "Find a beneficiary",
+      "indigents": "Beneficiaries",
       "requests": "My requests",
       "aid": "Aid",
       "fundraising": "Fundraising",
@@ -298,7 +298,7 @@
     "total_one": "{{shown}} beneficiary",
     "total_other": "{{shown}} beneficiaries",
     "noMatch": "No beneficiary matches your search.",
-    "empty": "The shared list is still empty. Import a list or add someone directly.",
+    "empty": "The shared list is still empty.",
     "flagged": "Confirmed abuse report",
     "addedOn": "Added {{date}}",
     "addedBy": "by {{name}}",
@@ -357,8 +357,6 @@
     "anyArea": "Any area"
   },
   "search": {
-    "hint": "Always search before adding someone.",
-    "submit": "Search",
     "open": "Open file",
     "openRequest": "Open the request",
     "none": {
@@ -367,7 +365,8 @@
       "add": "Add a new beneficiary"
     },
     "pending": "This National ID is under review by the administration.",
-    "changes_requested": "Your charity already asked to add this person, and the administration returned the request to be completed."
+    "changes_requested": "Your charity already asked to add this person, and the administration returned the request to be completed.",
+    "found": "This person is registered, but your filters hide them."
   },
   "requests": {
     "mine": "Your charity's requests to add people to the shared list.",

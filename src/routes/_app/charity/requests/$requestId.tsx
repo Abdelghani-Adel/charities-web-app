@@ -37,7 +37,7 @@ function MyRequestPage() {
         </span>
         {request.indigentId && (
           <Button size="sm" variant="outline" asChild>
-            <Link to="/charity/search/$indigentId" params={{ indigentId: request.indigentId }}>
+            <Link to="/charity/indigents/$indigentId" params={{ indigentId: request.indigentId }}>
               {t('search.open')}
             </Link>
           </Button>

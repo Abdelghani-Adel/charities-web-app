@@ -46,6 +46,18 @@ const request: AddRequest = {
   similar: [{ id: 'p1', fullName: 'فتحي عبد الرحمن', nationalId: ID, reason: 'phone' }],
 }
 
+const person = {
+  id: 'p1',
+  nationalId: '28503123100457',
+  fullName: 'سعيد إبراهيم',
+  birthDate: '1985-03-12',
+  gender: 'male',
+  district: null,
+  types: [],
+  status: 'active',
+  isFlagged: false,
+}
+
 const type = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 const click = async (name: string | RegExp, role = 'button') =>
@@ -69,14 +81,22 @@ it('goes from an unknown National ID to a request for review', async () => {
       : json(201, { id: 'r1' })
   }
   server.handlers['/api/indigent-requests?page=1'] = () => requestPage([request])
-  const app = open('/charity/search')
+  const searches: unknown[] = []
+  server.handlers['POST /api/indigents/search'] = (body) => {
+    searches.push(body)
+    return json(200, { items: body.q ? [] : [person], total: body.q ? 0 : 1, pageSize: 25 })
+  }
+  const app = open('/charity/indigents')
 
-  await screen.findByRole('button', { name: 'Search' })
-  type(/National ID/, '123')
-  await click('Search')
-  await screen.findByText('Enter a valid 14-digit National ID.')
-  type(/National ID/, '٢٩٨١١٠٥٣١٠٠٨٢٢')
-  await click('Search')
+  expect(await screen.findByRole('link', { name: 'سعيد إبراهيم' })).toHaveAttribute(
+    'href',
+    '/charity/indigents/p1',
+  )
+  fireEvent.change(screen.getByLabelText('Type'), { target: { value: 't2' } })
+  await waitFor(() => expect(searches.at(-1)).toMatchObject({ q: '', typeId: 't2' }))
+  type(/^Search by name/, 'nobody')
+  await screen.findByText('No beneficiary matches your search.')
+  type(/^Search by name/, '٢٩٨١١٠٥٣١٠٠٨٢٢')
   await click('Add a new beneficiary', 'link')
 
   expect(await screen.findByLabelText('Birth date')).toHaveValue('5 Nov 1998')

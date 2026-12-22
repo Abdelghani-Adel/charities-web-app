@@ -17,9 +17,8 @@ function MyRequestsPage() {
     <>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground">{t('requests.mine')}</p>
-        {/* Adding starts with a search, so nobody is entered twice */}
         <Button asChild>
-          <Link to="/charity/search">
+          <Link to="/charity/indigents/new">
             <Plus />
             {t('requests.add')}
           </Link>
