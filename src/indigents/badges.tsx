@@ -29,9 +29,16 @@ const VARIANT = {
   rejected: 'destructive',
 } as const
 
+const TYPE_VARIANT = {
+  add: 'primary',
+  edit: 'info',
+  aid_correct: 'warning',
+  aid_cancel: 'destructive',
+} as const
+
 export function RequestTypeBadge({ type }: { type: RequestType }) {
   const { t } = useTranslation()
-  return <Badge variant={type === 'add' ? 'primary' : 'info'}>{t(`requests.type.${type}`)}</Badge>
+  return <Badge variant={TYPE_VARIANT[type]}>{t(`requests.type.${type}`)}</Badge>
 }
 
 export function RequestStatusBadge({ status }: { status: RequestStatus }) {

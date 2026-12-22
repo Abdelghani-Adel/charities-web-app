@@ -25,6 +25,10 @@ export interface Aid {
   cancelReason: string | null
   category: Named & { id: string }
   charity: Named & { id: string }
+  /** Recorded more than 24 hours ago, so its charity needs a request to change it */
+  locked: boolean
+  /** The open request to change it; its own charity only */
+  request: { id: string; status: 'pending' | 'changes_requested' } | null
 }
 
 /** A row of the charity's own list */
@@ -61,6 +65,17 @@ export const correctAid = (id: string, body: AidDetails & { reason?: string }) =
   api.put(`/aid/${id}`, body)
 
 export const cancelAid = (id: string, reason: string) => api.post(`/aid/${id}/cancel`, { reason })
+
+/** What a charity asks to change on older aid. A reason inside the changes answers a duplicate warning. */
+export type AidChange =
+  | { type: 'aid_correct'; changes: AidDetails & { reason?: string }; reason: string }
+  | { type: 'aid_cancel'; reason: string }
+
+/** Sends the change to the reviewers, or sends again the request they returned. */
+export const requestAidChange = (aidId: string, change: AidChange, requestId?: string) =>
+  requestId
+    ? api.put(`/indigent-requests/${requestId}/aid`, change)
+    : api.post('/indigent-requests/aid', { aidId, ...change })
 
 export const aidKey = ['aid']
 

@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import i18n from '@/i18n'
-import type { IndigentRow } from '@/indigents/api'
+import type { AidRequest, IndigentRow } from '@/indigents/api'
 import { json, open, stubApi } from '@/test/app'
 import { makeUser } from '@/test/users'
 import type { Aid } from './api'
@@ -32,6 +32,8 @@ const given: Aid = {
   cancelReason: null,
   category: { id: 'a1', nameAr: 'مال', nameEn: 'Money' },
   charity: { id: 'c2', nameAr: 'مؤسسة النور', nameEn: 'Al Nour' },
+  locked: false,
+  request: null,
 }
 const page = (items: unknown[]) => json(200, { items, total: items.length, pageSize: 25, money: 0 })
 
@@ -182,6 +184,127 @@ it("corrects and cancels the charity's own aid", async () => {
   type(/^Reason for cancelling/, 'Typed twice')
   await click('Cancel the aid')
   await waitFor(() => expect(cancelled).toEqual({ reason: 'Typed twice' }))
+})
+
+const ownAid: Aid = {
+  ...given,
+  locked: true,
+  charity: { id: 'c1', nameAr: 'جمعية الخير', nameEn: 'Al Kheir' },
+}
+const aidRequest: AidRequest = {
+  id: 'r9',
+  type: 'aid_correct',
+  status: 'pending',
+  nationalId: '28503123100457',
+  fullName: 'سعيد',
+  fields: ['aidDate', 'amount'],
+  indigentId: 'p1',
+  submittedAt: '2026-12-22T10:00:00Z',
+  submittedBy: 'منى',
+  reviewedAt: null,
+  reviewNote: null,
+  charity: ownAid.charity,
+  reason: 'Typed wrong',
+  aid: ownAid,
+  before: { aidDate: '2026-12-11', amount: 500 },
+  after: { aidDate: '2026-12-01', amount: 450 },
+  similar: [],
+}
+
+it('asks the administration once 24 hours have passed', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  const row = { ...ownAid, indigent: { id: 'p1', fullName: 'سعيد' }, recordedBy: 'منى' }
+  let current = { ...row, locked: false }
+  const reviewed = { ...row, id: 'x2', request: { id: 'r9', status: 'pending' } }
+  server.handlers['/api/aid?page=1'] = () => page([current, reviewed])
+  server.handlers['PUT /api/aid/x1'] = () => {
+    current = row
+    return json(409, { code: 'CONFLICT', message: '', details: { field: 'aidLocked' } })
+  }
+  const sent: unknown[] = []
+  server.handlers['POST /api/indigent-requests/aid'] = (body) => {
+    sent.push(body)
+    return json(201, { id: 'r1' })
+  }
+  open('/charity/aid')
+  expect(await screen.findByRole('link', { name: 'Your request is under review' })).toHaveAttribute(
+    'href',
+    '/charity/requests/r9',
+  )
+
+  // The time runs out while the dialog is open: it becomes a request, keeping what was typed
+  await click('Correct')
+  type(/^Amount \(EGP\)/, '450')
+  await click('Save changes')
+  await click('Send request')
+  await screen.findByText('This field is required.')
+  expect(sent).toHaveLength(0)
+  type(/^Reason for the correction/, 'Typed wrong')
+  await click('Send request')
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(sent[0]).toMatchObject({
+    type: 'aid_correct',
+    aidId: 'x1',
+    changes: { value: 450, aidDate: '2026-12-11' },
+    reason: 'Typed wrong',
+  })
+
+  await click('Request cancellation')
+  type(/^Reason for cancelling/, 'Typed twice')
+  await click('Send request')
+  await waitFor(() =>
+    expect(sent[1]).toEqual({ type: 'aid_cancel', aidId: 'x1', reason: 'Typed twice' }),
+  )
+})
+
+it('shows a reviewer the record, both values and similar aid', async () => {
+  const server = stubApi(makeUser('super_admin'))
+  server.handlers['/api/indigent-requests/r9'] = () => json(200, { ...aidRequest, similar: [given] })
+  server.handlers['/api/indigent-requests?status=pending&page=1'] = () =>
+    json(200, {
+      items: [aidRequest],
+      total: 1,
+      pageSize: 25,
+      counts: { pending: 1, changes_requested: 0, approved: 0, rejected: 0 },
+    })
+  server.handlers['POST /api/indigent-requests/r9/approve'] = () => json(200, { indigentId: 'p1' })
+  open('/admin/inbox')
+  await screen.findByText('Date, Amount')
+  await click('سعيد', 'link')
+  await screen.findByText('Typed wrong')
+  screen.getByText('Al Nour') // the similar aid
+  const change = screen.getByRole('row', { name: /^Amount EGP 500 EGP 450/ })
+  expect(change).toBeInTheDocument()
+  await click('Approve')
+  await screen.findByText('Approved. The aid is corrected.')
+})
+
+it('lets a charity complete a returned aid request', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers['/api/indigent-requests/r9'] = () =>
+    json(200, { ...aidRequest, status: 'changes_requested', reviewNote: 'Which day?' })
+  server.handlers['/api/indigent-requests?page=1'] = () => json(200, {
+    items: [],
+    total: 0,
+    pageSize: 25,
+    counts: { pending: 0, changes_requested: 0, approved: 0, rejected: 0 },
+  })
+  let sent: unknown
+  server.handlers['PUT /api/indigent-requests/r9/aid'] = (body) => {
+    sent = body
+    return new Response(null, { status: 204 })
+  }
+  const app = open('/charity/requests/r9')
+  await screen.findByText('Which day?')
+  await click('Complete the request')
+  type(/^Date/, '2026-12-02')
+  await click('Send request')
+  await waitFor(() => expect(app.path()).toBe('/charity/requests'))
+  expect(sent).toMatchObject({
+    type: 'aid_correct',
+    changes: { value: 450, aidDate: '2026-12-02' },
+    reason: 'Typed wrong',
+  })
 })
 
 it('offers recording to charities only', async () => {

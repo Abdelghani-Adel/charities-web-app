@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
+import type { Aid } from '@/aid/api'
 import { api, type Page, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
@@ -62,7 +63,7 @@ export type Indigent = IndigentRow &
     openEdits: OpenEdit[]
   }
 
-export const REQUEST_TYPES = ['add', 'edit'] as const
+export const REQUEST_TYPES = ['add', 'edit', 'aid_correct', 'aid_cancel'] as const
 export type RequestType = (typeof REQUEST_TYPES)[number]
 
 export interface RequestRow {
@@ -71,8 +72,8 @@ export interface RequestRow {
   status: RequestStatus
   nationalId: string
   fullName: string
-  /** What an edit changes; empty for an add */
-  fields: (keyof IndigentChanges)[]
+  /** What an edit or a correction changes; empty for the others */
+  fields: string[]
   /** An add has none until it is approved */
   indigentId: string | null
   submittedAt: string
@@ -94,10 +95,39 @@ export type EditSide = IndigentChanges & Partial<Pick<IndigentRow, 'district' | 
 
 export interface EditRequest extends RequestRow {
   type: 'edit'
+  fields: (keyof IndigentChanges)[]
   reason: string
   /** The registry's values: today's while the request is open, those it replaced once decided */
   before: EditSide
   after: EditSide
+}
+
+/** One side of a correction: the changed fields only, with the category's name */
+export type AidSide = Partial<
+  Pick<
+    Aid,
+    | 'aidDate'
+    | 'amount'
+    | 'quantity'
+    | 'description'
+    | 'notes'
+    | 'visibility'
+    | 'duplicateOverrideReason'
+    | 'category'
+  > & { categoryId: string }
+>
+
+/** A charity's request to change aid it recorded more than 24 hours ago */
+export interface AidRequest extends RequestRow {
+  type: 'aid_correct' | 'aid_cancel'
+  fields: Exclude<keyof AidSide, 'category'>[]
+  reason: string
+  aid: Aid
+  /** As for an edit; both empty for a cancellation */
+  before: AidSide
+  after: AidSide
+  /** Aid of the same category near the new date; reviewers only */
+  similar: Aid[]
 }
 
 export type LookupResult =
@@ -154,7 +184,7 @@ export const requestsQuery = (filters: {
 export const requestQuery = (id: string) =>
   queryOptions({
     queryKey: [...registryKey, 'request', id],
-    queryFn: () => api.get<AddRequest | EditRequest>(`/indigent-requests/${id}`),
+    queryFn: () => api.get<AddRequest | EditRequest | AidRequest>(`/indigent-requests/${id}`),
   })
 
 export interface ImportResult {

@@ -128,7 +128,10 @@
       "aidCategory": "This aid category is no longer on offer. Reload the page and choose again.",
       "edit": "Your charity already has an edit under review for this person.",
       "noChanges": "You have not changed anything.",
-      "aid": "This aid was cancelled. Reload the page to see it."
+      "aid": "This aid was cancelled. Reload the page to see it.",
+      "aidLocked": "24 hours have passed since this aid was recorded. You can send the change as a request.",
+      "aidUnlocked": "This aid was recorded less than 24 hours ago. Reload the page to change it directly.",
+      "aidRequest": "Your charity already has a request under review for this aid."
     },
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
@@ -384,7 +387,7 @@
     "found": "This person is registered, but your filters hide them."
   },
   "requests": {
-    "mine": "Your charity's requests to add people to the shared list or edit their data.",
+    "mine": "Your charity's requests to add people, edit their data or change earlier aid.",
     "add": "Add a beneficiary",
     "all": "All",
     "filter": "Filter by status",
@@ -417,10 +420,12 @@
       "submit": "Send again",
       "done": "Request sent again for review."
     },
-    "anyType": "Adds and edits",
+    "anyType": "All types",
     "type": {
       "add": "Add",
-      "edit": "Edit"
+      "edit": "Edit",
+      "aid_correct": "Aid correction",
+      "aid_cancel": "Aid cancellation"
     }
   },
   "edit": {
@@ -466,10 +471,14 @@
       "name": "same birth date and first name"
     },
     "done": {
-      "approve": "Approved and added to the shared list.",
+      "approve": {
+        "add": "Approved and added to the shared list.",
+        "edit": "Approved. The shared list is updated.",
+        "aid_correct": "Approved. The aid is corrected.",
+        "aid_cancel": "Approved. The aid is cancelled."
+      },
       "request-changes": "Returned to the charity.",
-      "reject": "Request rejected.",
-      "approveEdit": "Approved. The shared list is updated."
+      "reject": "Request rejected."
     }
   },
   "import": {
@@ -722,7 +731,8 @@
       },
       "similar": "Similar recent aid",
       "similarText_one": "This person received the same category within {{count}} day of this date. Write a reason to continue, then save again.",
-      "similarText_other": "This person received the same category within {{count}} days of this date. Write a reason to continue, then save again."
+      "similarText_other": "This person received the same category within {{count}} days of this date. Write a reason to continue, then save again.",
+      "request": "Request correction"
     },
     "cancel": {
       "action": "Cancel",
@@ -731,7 +741,43 @@
       "submit": "Cancel the aid",
       "reason": "Reason for cancelling",
       "reasonHint": "Only your charity and the administration see it.",
-      "done": "Aid cancelled."
+      "done": "Aid cancelled.",
+      "request": "Request cancellation"
+    },
+    "directText": "Your charity can make changes itself for 24 hours after recording, then by request to the administration.",
+    "changes": {
+      "categoryId": "Category",
+      "aidDate": "Date",
+      "amount": "Amount",
+      "quantity": "Quantity",
+      "description": "Description",
+      "notes": "Notes",
+      "visibility": "Visibility",
+      "duplicateOverrideReason": "Reason to continue despite the warning"
+    },
+    "request": {
+      "title": {
+        "aid_correct": "Request a correction of aid for {{name}}",
+        "aid_cancel": "Request to cancel aid for {{name}}"
+      },
+      "text": "This aid was recorded more than 24 hours ago, so it changes only after the administration approves.",
+      "cancelText": "Once approved, it stays in the history, marked as cancelled. This cannot be undone.",
+      "submit": "Send request",
+      "sent": "Request sent to the administration.",
+      "open": {
+        "pending": "Your request is under review",
+        "changes_requested": "Complete your request"
+      },
+      "complete": "Complete the request",
+      "record": {
+        "aid_correct": "The recorded aid",
+        "aid_cancel": "The aid to cancel"
+      },
+      "reason": {
+        "aid_correct": "Reason for the correction",
+        "aid_cancel": "Reason for cancelling"
+      },
+      "similar": "This person received the same category near the proposed date:"
     }
   }
 }

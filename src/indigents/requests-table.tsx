@@ -28,7 +28,7 @@ import {
   type RequestType,
 } from './api'
 import { RequestStatusBadge, RequestTypeBadge } from './badges'
-import { factOf } from './edit-fields'
+import { fieldKey } from './edit-fields'
 
 const STATUSES = ['all', ...REQUEST_STATUSES] as const
 
@@ -130,7 +130,7 @@ export function RequestsTable({
                 {!!request.fields.length && (
                   <span className="block max-w-80 truncate text-xs text-muted-foreground">
                     {request.fields
-                      .map((field) => t(`indigents.fields.${factOf(field)}`))
+                      .map((field) => t(fieldKey(request.type, field)))
                       .join(t('common.comma'))}
                   </span>
                 )}

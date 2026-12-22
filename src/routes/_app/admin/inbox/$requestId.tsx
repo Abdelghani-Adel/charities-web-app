@@ -1,8 +1,10 @@
-import { useSuspenseQuery } from '@tanstack/react-query'
+import { useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Check, CircleCheck, SquarePen, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { aidKey } from '@/aid/api'
+import { AidRequestDetails } from '@/aid/aid-request'
 import { FieldFrame } from '@/components/field-frame'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -50,6 +52,8 @@ function ReviewPage() {
       </div>
       {request.type === 'edit' ? (
         <EditDiff request={request} />
+      ) : request.type !== 'add' ? (
+        <AidRequestDetails request={request} />
       ) : (
         <>
           {pending && <Similar request={request} />}
@@ -117,14 +121,19 @@ type Outcome = keyof typeof OUTCOMES
 function Decision({ id, type }: { id: string; type: RequestType }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const queryClient = useQueryClient()
   const [note, setNote] = useState('')
   const [noteMissing, setNoteMissing] = useState(false)
   const [outcome, setOutcome] = useState<Outcome>('approve')
   const decide = useAction({
     run: (chosen: Outcome) => api.post(`/indigent-requests/${id}/${chosen}`, { note }),
     refresh: registryKey,
-    done: `review.done.${outcome === 'approve' && type === 'edit' ? 'approveEdit' : outcome}`,
-    onDone: () => void navigate({ to: '/admin/inbox' }),
+    done: outcome === 'approve' ? `review.done.approve.${type}` : `review.done.${outcome}`,
+    onDone: () => {
+      // Approving may have changed aid
+      void queryClient.invalidateQueries({ queryKey: aidKey })
+      void navigate({ to: '/admin/inbox' })
+    },
   })
 
   return (

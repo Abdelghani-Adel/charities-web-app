@@ -2,6 +2,8 @@ import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { ResendAidRequest } from '@/aid/aid-actions'
+import { AidRequestDetails } from '@/aid/aid-request'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -14,10 +16,15 @@ import { EditIndigentForm, IndigentForm } from '@/indigents/indigent-form'
 import { toValues } from '@/indigents/schemas'
 import { api } from '@/lib/api'
 import { formatDateTime } from '@/lib/format'
+import { listsQuery } from '@/lists/api'
 
 export const Route = createFileRoute('/_app/charity/requests/$requestId')({
+  // The lists fill the forms for completing a request
   loader: ({ context, params }) =>
-    context.queryClient.ensureQueryData(requestQuery(params.requestId)),
+    Promise.all([
+      context.queryClient.ensureQueryData(requestQuery(params.requestId)),
+      context.queryClient.ensureQueryData(listsQuery),
+    ]),
   component: MyRequestPage,
 })
 
@@ -61,6 +68,11 @@ function MyRequestPage() {
         ) : (
           <EditDiff request={request} />
         )
+      ) : request.type !== 'add' ? (
+        <>
+          <AidRequestDetails request={request} />
+          {toComplete && <ResendAidRequest request={request} onSent={() => void resent()} />}
+        </>
       ) : toComplete ? (
         <IndigentForm
           defaultValues={toValues(request.data)}
