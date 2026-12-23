@@ -196,7 +196,7 @@
     "NOT_FOUND": "This item no longer exists.",
     "CONFLICT": "This is already registered.",
     "BAD_FILE": "This file could not be read.",
-    "FILE_TOO_LARGE": "The file is larger than 5 MB."
+    "FILE_TOO_LARGE": "The file is larger than 4 MB."
   },
   "status": {
     "home": "Back to home",
@@ -529,7 +529,7 @@
     "csv": "CSV template",
     "upload": "2. Upload the file",
     "file": "File",
-    "fileHint": "Excel (.xlsx) or CSV, up to 5,000 rows and 5 MB. Nothing is added before you confirm.",
+    "fileHint": "Excel (.xlsx) or CSV, up to 5,000 rows and 4 MB. Nothing is added before you confirm.",
     "charity": "Charity that owns the list",
     "charityHint": "Shown on each person's file.",
     "noCharity": "None",

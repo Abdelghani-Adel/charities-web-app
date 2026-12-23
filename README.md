@@ -9,7 +9,7 @@ Web front end for the Hurghada charities platform.
 - shadcn/ui components
 - Bilingual: Arabic (RTL) and English
 
-The API lives in [backend-core](https://github.com/Hurghada-Charities/backend-core).
+The API lives in [backend-core](https://github.com/Abdelghani-Adel/charities-backend-core).
 
 ## Local development
 
@@ -31,3 +31,7 @@ pnpm test
 - `API_PROXY_TARGET` points the dev server at an API other than `http://localhost:3000`.
 - Translations live in `src/i18n/locales/{ar,en}.json`. Arabic is the default and switches the page to RTL.
 - UI components come from shadcn/ui (`pnpm dlx shadcn@latest add <component>`), configured with RTL support.
+
+## Deployment
+
+Pushing to `main` deploys to the Vercel project `charities-web-app`. `vercel.json` forwards `/api` to the API project, so the session cookie stays on one address, and sends every other path to the app.
