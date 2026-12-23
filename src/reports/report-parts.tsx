@@ -22,13 +22,10 @@ export function ReportScope({
   from,
   to,
   category,
-  more = [],
 }: {
   from: string | null
   to: string | null
   category: AidCategory | undefined
-  /** Other filters, each with what it is set to */
-  more?: (readonly [label: string, value: string])[]
 }) {
   const { t } = useTranslation()
   return (
@@ -38,7 +35,6 @@ export function ReportScope({
       {to && ` ${t('common.to')} ${formatDay(to)}`}
       {' · '}
       {t('aid.fields.category')}: {category ? localName(category) : t('aid.anyCategory')}
-      {more.map(([label, value]) => ` · ${label}: ${value}`)}
     </p>
   )
 }

@@ -16,6 +16,16 @@ export const formatMonth = (month: string) =>
     new Date(`${month}-01`),
   )
 
+/** The same without its year, where that is written elsewhere */
+export const formatMonthName = (month: string) =>
+  new Intl.DateTimeFormat(locale(), { month: 'short', timeZone: 'UTC' }).format(
+    new Date(`${month}-01`),
+  )
+
+/** Rounded, such as 4.6K, for charts */
+export const formatCompact = (value: number) =>
+  new Intl.NumberFormat(locale(), { notation: 'compact', maximumFractionDigits: 1 }).format(value)
+
 export const formatNumber = (value: number) => new Intl.NumberFormat(locale()).format(value)
 
 export const formatDateTime = (iso: string) =>

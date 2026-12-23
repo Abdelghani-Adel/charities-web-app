@@ -122,6 +122,7 @@
 /* On paper: wide tables wrap instead of scrolling, and rows are not cut between pages */
 @media print {
   @page {
+    size: A4;
     margin: 14mm;
   }
   body {

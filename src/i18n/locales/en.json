@@ -1111,15 +1111,6 @@
       "charity_suspended": "Charity is suspended"
     }
   },
-  "charityReport": {
-    "heading": "Charity's report",
-    "title": "Aid report of {{name}}",
-    "people": "Different people helped",
-    "overridden": "Given despite a warning",
-    "byCategory": "Aid by category",
-    "byMonth": "Aid by month",
-    "scope": "Covers all of the charity's aid, public and private. Cancelled aid is left out."
-  },
   "fundraising": {
     "outside": "The platform does not collect money. Amounts paid or handed over outside it are recorded here.",
     "newHint": "To open a case, open the person's file.",
@@ -1249,17 +1240,6 @@
       "report_submitted": "New abuse report from {{charity}} about “{{name}}”",
       "case_funded_other": "The case “{{name}}” by {{charity}} reached its target"
     }
-  },
-  "platformReport": {
-    "title": "Aid report for Hurghada",
-    "charity": "Charity",
-    "anyCharity": "All charities",
-    "area": "Home area",
-    "anyArea": "All areas",
-    "noArea": "Area not recorded",
-    "byCharity": "Aid by charity",
-    "byArea": "Aid by home area",
-    "share": "{{shown}} ({{percent}}%)"
   },
   "distributions": {
     "intro": "Prepare the list of people first, then mark each person as received when they come, over one day or several.",
@@ -1396,5 +1376,100 @@
     },
     "from": "From {{date}}",
     "byDay": "Received on each day:"
+  },
+  "reports": {
+    "title": {
+      "charity": "Aid report of {{name}}",
+      "platform": "Aid report for Hurghada"
+    },
+    "tabs": {
+      "label": "Parts of the report",
+      "summary": "Summary",
+      "people": "Beneficiaries",
+      "records": "Aid records",
+      "charities": "Charities",
+      "areas": "Areas",
+      "duplicates": "Duplicates"
+    },
+    "period": {
+      "label": "Period",
+      "month": "This month",
+      "3months": "Last 3 months",
+      "year": "This year",
+      "all": "All time",
+      "custom": "Chosen dates",
+      "range": "{{from}} to {{to}}",
+      "from": "From {{from}}",
+      "to": "Until {{to}}",
+      "compared": "compared with {{from}} to {{to}}"
+    },
+    "filters": {
+      "category": "Aid category",
+      "charity": "Charity",
+      "anyCharity": "All charities",
+      "area": "Home area",
+      "anyArea": "All areas"
+    },
+    "figures": {
+      "times": "Times aid was given",
+      "people": "Different people helped",
+      "money": "Total money",
+      "overridden": "Given despite a duplicate warning",
+      "up": "Up {{percent}}% (was {{before}})",
+      "down": "Down {{percent}}% (was {{before}})",
+      "same": "No change",
+      "none": "None in the previous period",
+      "share": "{{shown}} ({{percent}}%)"
+    },
+    "chart": {
+      "title": "Aid by month",
+      "label": "What the chart shows",
+      "times": "Count",
+      "money": "Money",
+      "inside": "Months of the period",
+      "outside": "Other months, to compare",
+      "whole": "Each column is a whole month."
+    },
+    "byCategory": "Aid by category",
+    "columns": {
+      "category": "Category",
+      "times": "Times",
+      "share": "Share",
+      "money": "Money (EGP)",
+      "person": "Beneficiary",
+      "area": "Area",
+      "lastAid": "Last aid",
+      "date": "Date",
+      "value": "Value",
+      "visibility": "Visibility",
+      "notes": "Notes",
+      "charity": "Charity",
+      "people": "People",
+      "overridden": "Despite a warning",
+      "listed": "On the list",
+      "helped": "Helped",
+      "coverage": "Reached",
+      "charities": "Charities",
+      "given": "What was given"
+    },
+    "noArea": "Area not recorded",
+    "low": "Far below average",
+    "areasNote": "Aid reached {{people}} of the {{listed}} people on the list ({{percent}}%). Marked areas were reached less than half as well.",
+    "duplicatesNote": "People who got the same category from more than one charity within the days that category warns about.",
+    "duplicatesCount": "People: {{people}} · Cases: {{cases}} · Money: EGP {{money}}",
+    "unexplained": "No reason recorded: {{shown}}",
+    "noReason": "No reason recorded",
+    "noDuplicates": "Nobody got the same category from more than one charity in this period.",
+    "private": "Private",
+    "empty": "No aid in this period.",
+    "showAll": "Show all ({{shown}})",
+    "showLess": "Show the first 10 only",
+    "cut": "The first {{shown}} rows of {{total}}. Choose a shorter period to print the rest.",
+    "print": "Print / save as PDF",
+    "preparing": "Preparing…",
+    "scope": {
+      "charity": "Covers all of the charity's aid, public and private. Cancelled aid is left out.",
+      "platform": "Covers all aid, public and private. Cancelled aid is left out."
+    }
   }
 }

@@ -1,8 +1,9 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import type { Visibility } from '@/aid/api'
+import type { Aid, Visibility } from '@/aid/api'
 import type { RequestType } from '@/indigents/api'
-import { api, toQuery } from '@/lib/api'
+import { api, type Page, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
+import type { UnitType } from '@/lists/api'
 
 /** How often aid was given, and the money among it in EGP. Cancelled aid is left out. */
 export interface AidTotals {
@@ -10,22 +11,62 @@ export interface AidTotals {
   money: number
 }
 
-export interface CharityReport extends AidTotals {
+type Entry = Named & { id: string }
+
+export interface Figures extends AidTotals {
   /** Different people who received it */
   people: number
   /** Given with a reason, despite a warning of similar recent aid */
   overridden: number
+}
+
+export interface ReportSummary {
+  figures: Figures
+  /** Of the period asked to compare with */
+  before: Figures | null
   /** Most frequent first */
-  categories: (Named & { id: string } & AidTotals)[]
-  /** From the first month (YYYY-MM) with aid to the last, empty ones too */
+  categories: (Entry & { unitType: UnitType } & AidTotals)[]
+  /** Whole months (YYYY-MM), empty ones too: at least twelve, so some may be before the period */
   months: ({ month: string } & AidTotals)[]
 }
 
-export interface PlatformReport extends CharityReport {
-  /** Most frequent first, like the areas */
-  charities: (Named & { id: string } & AidTotals)[]
-  /** Where the people live; the id is null for those without a known area */
-  areas: (Named & { id: string | null; people: number } & AidTotals)[]
+export interface PersonRow extends AidTotals {
+  id: string
+  fullName: string
+  district: Entry | null
+  /** YYYY-MM-DD */
+  lastAid: string
+}
+
+export type RecordRow = Aid & { indigent: { id: string; fullName: string } }
+
+export type CharityRow = Entry & Figures
+
+/** The id is null for people whose area is not known */
+export interface AreaRow extends Named, AidTotals {
+  id: string | null
+  /** People on the list who live there, and those among them who were helped */
+  listed: number
+  people: number
+}
+
+/** One person who received one category from several charities close together */
+export interface DuplicateRow extends AidTotals {
+  id: string
+  charities: number
+  lastAid: string
+  person: { id: string; fullName: string; district: Entry | null }
+  category: Entry
+  /** Oldest first */
+  aid: Aid[]
+}
+
+/** The counts are of all pages */
+export type Duplicates = Page<DuplicateRow> & {
+  people: number
+  money: number
+  /** Cases where no charity wrote why it gave again */
+  unexplained: number
 }
 
 export interface CharityDashboard {
@@ -67,36 +108,56 @@ export interface PlatformDashboard {
 // Figures change with work all over the app, so each visit asks again
 const fresh = { staleTime: 0 }
 
-export const charityReportQuery = (filters: {
-  from?: string
-  to?: string
-  categoryId?: string
-}) =>
-  queryOptions({
-    queryKey: ['figures', 'charity-report', filters],
-    queryFn: () => api.get<CharityReport>(`/reports/charity?${toQuery(filters)}`),
-    placeholderData: keepPreviousData,
-    ...fresh,
-  })
-
-export const platformReportQuery = (filters: {
+/** What every part of a report is filtered by. The last two are for the platform's. */
+export interface ReportFilters {
   from?: string
   to?: string
   categoryId?: string
   charityId?: string
   districtId?: string
-}) =>
+}
+
+/** Which rows of a paged table; all of them (up to 2,000) to print */
+export interface RowsAsked {
+  sort: string
+  page?: number
+  whole?: true
+}
+
+const reportQuery = <T>(path: string, params: object) =>
   queryOptions({
-    queryKey: ['figures', 'platform-report', filters],
-    queryFn: () => api.get<PlatformReport>(`/reports/platform?${toQuery(filters)}`),
+    queryKey: ['figures', 'report', path, params],
+    queryFn: () => api.get<T>(`/reports/${path}?${toQuery(params)}`),
     placeholderData: keepPreviousData,
     ...fresh,
   })
 
+export type Side = 'charity' | 'platform'
+
+export const summaryQuery = (
+  side: Side,
+  filters: ReportFilters & { compareFrom?: string; compareTo?: string },
+) => reportQuery<ReportSummary>(side, filters)
+
+export const peopleQuery = (filters: ReportFilters & RowsAsked) =>
+  reportQuery<Page<PersonRow>>('charity/people', filters)
+
+export const recordsQuery = (filters: ReportFilters & RowsAsked) =>
+  reportQuery<Page<RecordRow>>('charity/records', filters)
+
+export const charitiesQuery = (filters: ReportFilters) =>
+  reportQuery<CharityRow[]>('platform/charities', filters)
+
+export const areasQuery = (filters: ReportFilters) =>
+  reportQuery<AreaRow[]>('platform/areas', filters)
+
+export const duplicatesQuery = (filters: ReportFilters & RowsAsked) =>
+  reportQuery<Duplicates>('platform/duplicates', filters)
+
 /** Every charity, for the report's filter */
 export const charityNamesQuery = queryOptions({
   queryKey: ['figures', 'charity-names'],
-  queryFn: () => api.get<(Named & { id: string })[]>('/reports/platform/charities'),
+  queryFn: () => api.get<Entry[]>('/reports/platform/charity-names'),
 })
 
 export const charityDashboardQuery = queryOptions({

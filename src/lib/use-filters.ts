@@ -60,14 +60,23 @@ export function useFilters<T extends UseQueryStatesKeysMap>(parsers: T) {
   }
 }
 
-/** The open tab, kept in the address. Opening another drops the filters and page of the one left. */
-export function useTab<T extends string>(tabs: readonly [T, ...T[]]) {
+/**
+ * The open tab, kept in the address. Opening another drops the filters and page
+ * of the one left, except the keys in `keep`, which all the tabs share.
+ */
+export function useTab<T extends string>(
+  tabs: readonly [T, ...T[]],
+  keep: readonly string[] = [],
+) {
   const navigate = useNavigate()
   const [tab] = useQueryState('tab', parseAsStringLiteral(tabs))
   const setTab = (next: string) =>
     void navigate({
       to: '.',
-      search: { tab: next === tabs[0] ? undefined : next } as never,
+      search: ((old: Record<string, unknown>) => ({
+        ...Object.fromEntries(Object.entries(old).filter(([key]) => keep.includes(key))),
+        tab: next === tabs[0] ? undefined : next,
+      })) as never,
       resetScroll: false,
     })
   return [tab ?? tabs[0], setTab] as const
