@@ -169,6 +169,9 @@
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
     "number": "Enter a number.",
+    "tooMuch": "This is more than the most allowed.",
+    "decimals": "Use at most two decimals.",
+    "year": "Check the year.",
     "consent": "The person must agree before you can add them.",
     "reviewNote": "Write the reason so the charity knows what to do.",
     "file": {
@@ -191,6 +194,7 @@
     "CHARITY_SUSPENDED": "Your charity's account is suspended. Contact the platform administration.",
     "TOO_MANY_REQUESTS": "Too many attempts. Wait a minute and try again.",
     "NETWORK": "Could not reach the server. Check your connection and try again.",
+    "VALIDATION_FAILED": "Some of what you entered was not accepted. Check it and try again.",
     "INTERNAL": "Something went wrong. Try again.",
     "FORBIDDEN": "You are not allowed to do this.",
     "NOT_FOUND": "This item no longer exists.",

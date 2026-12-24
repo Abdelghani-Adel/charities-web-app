@@ -1,21 +1,19 @@
 import { z } from 'zod'
 import { VISIBILITIES } from '@/aid/api'
-import { optionalText, requiredText } from '@/lib/fields'
-import { toNumber } from '@/lib/text'
-
-const between = (text: string, min: number, max: number) => {
-  const n = toNumber(text)
-  return !text || (n >= min && n <= max)
-}
+import { amount, optionalText, requiredText } from '@/lib/fields'
 
 /** Same rules as the API (backend-core: distributions/distributions.schemas.ts), with messages. */
 export const distributionSchema = z.object({
   name: requiredText(120),
-  date: requiredText(10),
+  // The bounds catch mistyped years
+  date: requiredText(12).refine(
+    (day) => !day || (day >= '2000-01-01' && day <= '2099-12-31' && day.length === 10),
+    'validation.year',
+  ),
   place: optionalText(200),
   categoryId: requiredText(36),
-  value: requiredText(20).refine((v) => between(v, 0.01, 9_999_999), 'validation.aidValue'),
-  stock: optionalText(20).refine((v) => between(v, 0, 999_999_999), 'validation.number'),
+  value: amount(0.01, 9_999_999).min(1, 'validation.required'),
+  stock: amount(0, 999_999_999),
   description: optionalText(300),
   visibility: z.enum(VISIBILITIES),
 })

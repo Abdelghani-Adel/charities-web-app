@@ -1,6 +1,5 @@
 import { z } from 'zod'
-import { optionalText, requiredText } from '@/lib/fields'
-import { toNumber } from '@/lib/text'
+import { amount, optionalText, requiredText } from '@/lib/fields'
 import { VISIBILITIES } from './api'
 
 /** Today in Egypt as YYYY-MM-DD, the latest day the API takes. */
@@ -10,10 +9,7 @@ export const today = (at = new Date()) =>
 /** Same rules as the API (backend-core: aid/aid.schemas.ts), with messages. */
 export const aidSchema = z.object({
   categoryId: requiredText(36),
-  value: requiredText(20).refine((v) => {
-    const n = toNumber(v)
-    return !v || (n >= 0.01 && n <= 9_999_999)
-  }, 'validation.aidValue'),
+  value: amount(0.01, 9_999_999).min(1, 'validation.required'),
   aidDate: requiredText(10).refine(
     (v) => !v || (v >= '2000-01-01' && v <= today()),
     'validation.pastDate',
