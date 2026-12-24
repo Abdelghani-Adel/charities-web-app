@@ -11,7 +11,7 @@ import { formatDate, formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { caseQuery, isRunning } from './api'
 import { CaseActions } from './case-actions'
-import { CaseProgress, CaseStatusBadge, OverdueBadge } from './case-parts'
+import { CaseProgress, CaseStatusBadge, DeadlineBadge } from './case-parts'
 import { ContributionsTable } from './contributions-table'
 
 /** One case with its contributions. The same for both sides of the app. */
@@ -23,7 +23,7 @@ export function CasePage({ id }: { id: string }) {
   return (
     <>
       <PageHeader title={item.title} back={{ to: `/${area}/fundraising` }}>
-        <OverdueBadge item={item} />
+        <DeadlineBadge item={item} />
         <CaseStatusBadge status={item.status} />
       </PageHeader>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem] shell:gap-6">
