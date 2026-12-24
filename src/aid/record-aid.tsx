@@ -114,7 +114,7 @@ export function RecordAid({
   if (saving.data) return <Summary outcome={saving.data} back={back} onAgain={onAgain} />
 
   return (
-    <div className="grid items-start gap-4 shell:grid-cols-[minmax(0,1fr)_18rem] shell:gap-6">
+    <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem] shell:gap-6">
       <UnsavedGuard
         // The person whose file it was started from was not chosen here
         changed={() => !form.state.isDefaultValue || chosen.size > (person ? 1 : 0)}
@@ -128,7 +128,7 @@ export function RecordAid({
             <form
               id="record-aid"
               noValidate
-              className="grid items-start gap-4 shell:grid-cols-2"
+              className="grid items-start gap-4 xl:grid-cols-2"
               onSubmit={(e) => {
                 e.preventDefault()
                 setTried(true)
@@ -154,7 +154,7 @@ export function RecordAid({
           </Button>
         )}
       </div>
-      <Card className="shell:sticky shell:top-4">
+      <Card className="xl:sticky xl:top-4">
         <CardHeader>
           <CardTitle>
             {t('aid.form.chosen', { count: chosen.size, shown: formatNumber(chosen.size) })}

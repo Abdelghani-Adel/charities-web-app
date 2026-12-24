@@ -26,7 +26,7 @@ export function CasePage({ id }: { id: string }) {
         <OverdueBadge item={item} />
         <CaseStatusBadge status={item.status} />
       </PageHeader>
-      <div className="grid items-start gap-4 shell:grid-cols-[minmax(0,1fr)_18rem] shell:gap-6">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem] shell:gap-6">
         <div className="flex min-w-0 flex-col gap-4 shell:gap-6">
           <Card>
             <CardContent className="flex flex-col gap-4">
