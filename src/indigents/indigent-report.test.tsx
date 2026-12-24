@@ -18,7 +18,6 @@ const person = {
   phones: ['01012345678'],
   maritalStatus: null,
   dependentsCount: 3,
-  consentGiven: true,
   createdAt: '2026-12-20T10:00:00Z',
   createdByCharity: null,
   openEdits: [],

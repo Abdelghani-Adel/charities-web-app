@@ -18,8 +18,8 @@ function EmployeesPage() {
 
   return (
     <>
-      <p className="text-muted-foreground">{t('employees.intro')}</p>
-      <CharityUsers charityId={charityId} />
+      <p className="print:hidden text-muted-foreground">{t('employees.intro')}</p>
+      <CharityUsers charityId={charityId} printable />
     </>
   )
 }
