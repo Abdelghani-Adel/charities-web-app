@@ -3,11 +3,27 @@
 import * as React from "react"
 import { cn } from "cn"
 
+/**
+ * Marks a table that fits its place. Only those can keep their headings in sight while the page
+ * scrolls: what scrolls sideways by itself holds them back.
+ */
+function watchWidth(container: HTMLDivElement | null) {
+  if (!container || !("ResizeObserver" in window)) return
+  const observer = new ResizeObserver(() =>
+    container.toggleAttribute("data-fits", container.scrollWidth <= container.clientWidth)
+  )
+  observer.observe(container)
+  // The rows can widen it too
+  if (container.firstElementChild) observer.observe(container.firstElementChild)
+  return () => observer.disconnect()
+}
+
 function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
+      ref={watchWidth}
       data-slot="table-container"
-      className="@container relative w-full overflow-x-auto"
+      className="group/table @container relative w-full overflow-x-auto data-fits:overflow-visible"
     >
       <table
         data-slot="table"
@@ -69,7 +85,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
     <th
       data-slot="table-head"
       className={cn(
-        "h-10 bg-muted px-3 first:ps-6 last:pe-6 text-start align-middle text-xs font-semibold whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pe-0",
+        "h-10 bg-muted group-data-fits/table:sticky group-data-fits/table:top-0 group-data-fits/table:z-10 group-data-fits/table:shadow-[inset_0_-1px_var(--border)] print:static! px-3 first:ps-6 last:pe-6 text-start align-middle text-xs font-semibold whitespace-nowrap text-muted-foreground [&:has([role=checkbox])]:pe-0",
         className
       )}
       {...props}
