@@ -378,6 +378,20 @@ it('offers the add request for someone nobody has registered', async () => {
   screen.getByText(/Once the administration approves/)
 })
 
+it('warns about the stock only while someone is waiting', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  let received = 2
+  server.handlers[path] = () => json(200, distribution({ received, stock: 100, given: received * 100 }))
+  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  const app = open(`/charity/distributions/${ID}`)
+  await screen.findByText('Stock left', { exact: false }).catch(() => undefined)
+  await screen.findByRole('tab', { name: /./, selected: true })
+  expect(screen.queryByText(/What is left is not enough/)).not.toBeInTheDocument()
+  received = 1
+  await app.queryClient.invalidateQueries()
+  await screen.findByText(/What is left is not enough/)
+})
+
 it('prints everyone with a place to sign', async () => {
   const server = stubApi(makeUser('charity_employee'))
   server.handlers[path] = () => json(200, distribution())
