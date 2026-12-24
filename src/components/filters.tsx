@@ -31,7 +31,13 @@ export function Filters({
         {t('common.filters')}
         {!!count && ` (${formatNumber(count)})`}
       </Button>
-      <div id={id} className={cn('contents', !open && 'max-sm:hidden')}>
+      <div
+        id={id}
+        className={cn(
+          'contents max-sm:*:animate-in max-sm:*:duration-180 max-sm:*:ease-[cubic-bezier(0.23,1,0.32,1)] max-sm:*:fade-in-0 max-sm:*:slide-in-from-top-1',
+          !open && 'max-sm:hidden',
+        )}
+      >
         {children}
       </div>
     </>
