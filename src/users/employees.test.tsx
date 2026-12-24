@@ -31,6 +31,15 @@ beforeEach(async () => {
   await i18n.changeLanguage('en')
 })
 
+it('opens the phone menu on the current page, not on signing out', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({})])
+  open('/charity/employees')
+  fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
+  const menu = within(await screen.findByRole('dialog'))
+  await waitFor(() => expect(menu.getByRole('link', { name: 'Employees' })).toHaveFocus())
+})
+
 it('lets an owner manage employees and their passwords, but not their own account', async () => {
   stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
     listOf([account({}), mona])

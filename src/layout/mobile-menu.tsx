@@ -20,6 +20,16 @@ export function MobileMenu() {
         <Dialog.Overlay className="fixed inset-0 z-50 bg-foreground/45 data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0 shell:hidden" />
         <Dialog.Content
           aria-describedby={undefined}
+          // Radix skips links, so it would start on "Sign out"
+          onOpenAutoFocus={(e) => {
+            const menu = e.currentTarget as HTMLElement
+            const link =
+              menu.querySelector<HTMLElement>('a[aria-current=page]') ??
+              menu.querySelector<HTMLElement>('nav a')
+            if (!link) return
+            e.preventDefault()
+            link.focus()
+          }}
           className="fixed inset-y-0 start-0 z-50 w-65 max-w-[85vw] shadow-xl duration-200 outline-none data-open:animate-in data-closed:animate-out ltr:data-open:slide-in-from-left ltr:data-closed:slide-out-to-left rtl:data-open:slide-in-from-right rtl:data-closed:slide-out-to-right shell:hidden"
         >
           <Dialog.Title className="sr-only">{t('layout.mainMenu')}</Dialog.Title>
