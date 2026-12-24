@@ -72,10 +72,10 @@ export function DistributionTotals({ item }: { item: Distribution }) {
   )
 }
 
-/** The owner's two jobs. The first tab is the one for today. */
+/** The owner's two jobs. The first tab is the one for today; with nobody listed yet, that is preparing. */
 function Sections({ item }: { item: Distribution }) {
   const { t } = useTranslation()
-  const tabs = item.started ? (['receive', 'prepare'] as const) : (['prepare', 'receive'] as const)
+  const tabs = item.started && item.listed ? (['receive', 'prepare'] as const) : (['prepare', 'receive'] as const)
   const [tab, setTab] = useTab<'receive' | 'prepare'>(tabs)
   return (
     <Tabs value={tab} onValueChange={setTab}>

@@ -1,7 +1,7 @@
 import { z } from 'zod'
-import { optionalText, phone, requiredText } from '@/lib/fields'
+import { amount, optionalText, phone as anyPhone, requiredText } from '@/lib/fields'
 import { cleanNationalId, readNationalId } from '@/lib/national-id'
-import { toNumber } from '@/lib/text'
+import { toLatinDigits, toNumber } from '@/lib/text'
 import type { Indigent, IndigentBody, IndigentChanges, IndigentStatus, MaritalStatus } from './api'
 
 export const nationalId = z
@@ -9,6 +9,12 @@ export const nationalId = z
   .trim()
   .min(1, 'validation.required')
   .refine((v) => !v || readNationalId(v) !== null, 'validation.nationalId')
+
+/** The registry keeps a phone as its digits, at most 15 (backend-core: normalizePhone). */
+const phone = anyPhone.refine((v) => {
+  const digits = toLatinDigits(v).replace(/[\s()-]/g, '').replace(/^(\+|00)20/, '0')
+  return !v || /^\+?\d{5,15}$/.test(digits)
+}, 'validation.phone')
 
 /** A number typed as text; empty is allowed. */
 const optionalNumber = (max: number, message: string, whole = false) =>
@@ -33,7 +39,7 @@ export const indigentSchema = z.object({
   address: optionalText(300),
   dependentsCount: optionalNumber(50, 'validation.dependents', true),
   occupation: optionalText(100),
-  monthlyIncome: optionalNumber(9_999_999, 'validation.number'),
+  monthlyIncome: amount(0, 9_999_999),
   healthConditions: optionalText(1000),
   needsDescription: optionalText(2000),
   consentGiven: z.boolean().refine((v) => v, 'validation.consent'),

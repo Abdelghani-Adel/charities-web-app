@@ -13,9 +13,12 @@ import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { api } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
+import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { listsQuery } from '@/lists/api'
+import { sendOnce } from '@/lib/send-once'
 import { DistrictField } from '@/lists/district-field'
 
 export const Route = createFileRoute('/_app/admin/charities/new')({
@@ -59,18 +62,19 @@ function NewCharityPage() {
     defaultValues,
     validators: { onSubmit: newCharitySchema },
     // The failure is shown from register.error
-    onSubmit: ({ value }) => register.mutateAsync(value).catch(() => undefined),
+    onSubmit: sendOnce((value) => register.mutateAsync(value)),
   })
 
   return (
     <>
+      <UnsavedGuard changed={() => !form.state.isDefaultValue} />
       <PageHeader title={t('charities.form.newTitle')} back={{ to: '/admin/charities' }} />
       <form
         noValidate
         className="flex flex-col gap-4 shell:gap-6"
         onSubmit={(e) => {
           e.preventDefault()
-          void form.handleSubmit()
+          void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
         }}
       >
         <Card>

@@ -27,8 +27,12 @@ export const parseAsIdOf = (items: { id: string }[]) =>
   parseAsStringLiteral(items.map((item) => item.id))
 
 /** A whole calendar day (YYYY-MM-DD) in a plausible year. */
-export const isDay = (text: string) =>
-  /^(20\d\d)-(\d\d)-(\d\d)$/.test(text) && !Number.isNaN(Date.parse(text))
+export const isDay = (text: string) => {
+  if (!/^20\d\d-\d\d-\d\d$/.test(text)) return false
+  const time = Date.parse(text)
+  // 30 February is read as 2 March, so it must come back as it was
+  return !Number.isNaN(time) && new Date(time).toISOString().startsWith(text)
+}
 
 export const parseAsDay = createParser({
   parse: (text) => (isDay(text) ? text : null),
@@ -55,7 +59,7 @@ export function useFilters<T extends UseQueryStatesKeysMap>(parsers: T) {
     filters,
     setFilters,
     page,
-    setPage: (next: number) => void setPage(next),
+    setPage: (next: number, options?: { history: 'replace' }) => void setPage(next, options),
     filtered: Object.values(filters).some((value) => value !== null && value !== ''),
   }
 }

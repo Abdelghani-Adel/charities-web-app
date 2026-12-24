@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
-import { Link, type LinkProps } from '@tanstack/react-router'
+import { Link, type LinkProps, useBlocker } from '@tanstack/react-router'
 import { UserPlus, Users } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -38,6 +38,13 @@ export function PickPeople({ id }: { id: string }) {
     },
     onError: (error) => toast.error(t(errorKey(error))),
     onSettled: () => setAsking(undefined),
+  })
+  // Only this page knows who is ticked. Filters change the address of the same page
+  const blocker = useBlocker({
+    shouldBlockFn: ({ current, next }) =>
+      !!chosen.size && current.pathname !== next.pathname && next.pathname !== '/login',
+    enableBeforeUnload: () => !!chosen.size,
+    withResolver: true,
   })
   const back: LinkProps = {
     to: '/charity/distributions/$distributionId',
@@ -95,6 +102,16 @@ export function PickPeople({ id }: { id: string }) {
         variant="default"
         pending={add.isPending}
         onConfirm={() => asking && add.mutate(() => addMatching(id, asking))}
+      />
+      <ConfirmDialog
+        open={blocker.status === 'blocked'}
+        onOpenChange={(open) => !open && blocker.reset?.()}
+        title={t('distributions.pick.leaveTitle')}
+        text={t('distributions.pick.leaveText', { shown: formatNumber(chosen.size) })}
+        action={t('distributions.pick.leave')}
+        dismiss={t('distributions.pick.stay')}
+        pending={false}
+        onConfirm={() => blocker.proceed?.()}
       />
     </>
   )

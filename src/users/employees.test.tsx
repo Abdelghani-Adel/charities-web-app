@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import type { CharityUser } from '@/charities/api'
 import i18n from '@/i18n'
@@ -31,6 +31,15 @@ beforeEach(async () => {
   await i18n.changeLanguage('en')
 })
 
+it('opens the phone menu on the current page, not on signing out', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({})])
+  open('/charity/employees')
+  fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
+  const menu = within(await screen.findByRole('dialog'))
+  await waitFor(() => expect(menu.getByRole('link', { name: 'Employees' })).toHaveFocus())
+})
+
 it('lets an owner manage employees and their passwords, but not their own account', async () => {
   stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
     listOf([account({}), mona])
@@ -40,6 +49,17 @@ it('lets an owner manage employees and their passwords, but not their own accoun
   expect(employee.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
   expect(employee.getByRole('button', { name: 'Password' })).toBeInTheDocument()
   expect((await rowOf('Ahmed')).queryByRole('button')).not.toBeInTheDocument()
+})
+
+it('gives the keyboard back to the button that opened a dialog', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({})])
+  open('/charity/employees')
+  const opener = await screen.findByRole('button', { name: 'Add employee' })
+  opener.focus()
+  fireEvent.click(opener)
+  fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' })
+  await waitFor(() => expect(opener).toHaveFocus())
 })
 
 it('adds an employee and shows them in the list', async () => {
@@ -64,4 +84,21 @@ it('adds an employee and shows them in the list', async () => {
   submit()
   await rowOf('Hossam')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('keeps what was typed when the click misses the dialog', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({})])
+  open('/charity/employees')
+  fireEvent.click(await screen.findByRole('button', { name: 'Add employee' }))
+  type(/Full name/, 'Hossam')
+  // Radix starts listening for outside clicks a moment after opening
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  const overlay = document.querySelector('[data-slot=dialog-overlay]')!
+  fireEvent.pointerDown(overlay)
+  fireEvent.click(overlay)
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  expect(screen.getByLabelText(/Full name/)).toHaveValue('Hossam')
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })

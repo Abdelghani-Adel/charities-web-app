@@ -18,6 +18,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/api'
 import { localName } from '@/lib/local-name'
+import { sendOnce } from '@/lib/send-once'
 import { toNumber } from '@/lib/text'
 import { useAction } from '@/lib/use-action'
 import { type CaseDetails, type Contribution, fundraisingKey, isRunning } from './api'
@@ -96,7 +97,7 @@ function ContributeDialog({ caseId, onClose }: DialogProps) {
       notes: '',
     } as ContributionValues,
     validators: { onSubmit: contributionSchema },
-    onSubmit: ({ value }) => send.mutate(value),
+    onSubmit: sendOnce((value) => send.mutateAsync(value)),
   })
   return (
     <FormDialog
@@ -214,7 +215,7 @@ function CloseDialog({ caseId, onClose }: DialogProps) {
   const form = useForm({
     defaultValues: { outcome: 'closed' as (typeof OUTCOMES)[number], note: '' },
     validators: { onSubmit: closeSchema },
-    onSubmit: ({ value }) => send.mutate(value),
+    onSubmit: sendOnce((value) => send.mutateAsync(value)),
   })
   return (
     <FormDialog

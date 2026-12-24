@@ -37,7 +37,7 @@ export function useRows<K extends string>(keys: readonly K[], first: K | `-${K}`
       void setPage(null)
     },
     page: all ? page : 1,
-    setPage: (next: number) => void setPage(next),
+    setPage: (next: number, options?: { history: 'replace' }) => void setPage(next, options),
   }
 }
 export type Rows = ReturnType<typeof useRows>

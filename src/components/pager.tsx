@@ -1,4 +1,6 @@
+import { useIsFetching, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
 import { formatNumber } from '@/lib/format'
@@ -18,10 +20,21 @@ export function Pager({
   page: number
   pageSize: number
   total: number
-  onPage: (page: number) => void
+  onPage: (page: number, options?: { history: 'replace' }) => void
 }) {
   const { t } = useTranslation()
   const pages = Math.max(1, Math.ceil(total / pageSize))
+  const queryClient = useQueryClient()
+  const fetching = useIsFetching()
+  // An old link may ask for a page that is no longer there. The total can still be the previous
+  // filters' until the list has loaded, and a load starts only after this effect
+  useEffect(() => {
+    if (page <= pages || fetching) return
+    const timer = setTimeout(() => {
+      if (!queryClient.isFetching()) onPage(pages, { history: 'replace' })
+    })
+    return () => clearTimeout(timer)
+  })
   if (pages === 1 && page === 1) return null
   return (
     <div className="flex items-center justify-between gap-3 border-t px-6 py-3 text-muted-foreground">

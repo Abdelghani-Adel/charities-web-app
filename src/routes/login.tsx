@@ -1,7 +1,7 @@
 import { useForm } from '@tanstack/react-form'
 import { useMutation } from '@tanstack/react-query'
 import { createFileRoute, redirect, useRouter } from '@tanstack/react-router'
-import { Heart, Loader2, TriangleAlert } from 'lucide-react'
+import { Check, Heart, Loader2, TriangleAlert } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { z } from 'zod'
 import { homePath, landingPath } from '@/auth/access'
@@ -32,15 +32,20 @@ function LoginPage() {
   const points = t('login.points', { returnObjects: true }) as string[]
   return (
     <div className="grid min-h-svh grid-rows-[auto_1fr] shell:grid-cols-2 shell:grid-rows-1">
-      <section className="flex flex-col justify-center gap-3 bg-sidebar p-8 text-sidebar-foreground shell:order-last shell:gap-5 shell:p-16">
+      <section className="flex flex-col justify-center gap-3 bg-sidebar bg-[radial-gradient(120%_80%_at_50%_0%,var(--sidebar-accent),transparent)] p-6 text-sidebar-foreground shell:order-last shell:gap-5 shell:p-16">
         <span className="flex w-max rounded-xl bg-sidebar-primary p-3 text-white shell:rounded-2xl shell:p-4">
           <Heart className="size-7 shell:size-10" aria-hidden />
         </span>
         <p className="text-3xl font-bold text-white shell:text-[40px]">{t('app.name')}</p>
         <p className="shell:text-lg">{t('login.pitch')}</p>
-        <ul className="hidden list-disc flex-col gap-1.5 ps-5 text-sm shell:flex">
+        <ul className="hidden max-w-lg flex-col gap-3 border-t border-sidebar-border pt-6 shell:flex">
           {points.map((point) => (
-            <li key={point}>{point}</li>
+            <li key={point} className="flex items-center gap-3">
+              <span className="rounded-full bg-sidebar-accent p-1 text-sidebar-ring">
+                <Check className="size-3.5" aria-hidden />
+              </span>
+              {point}
+            </li>
           ))}
         </ul>
       </section>
@@ -81,18 +86,20 @@ function LoginCard() {
   })
 
   return (
-    <Card className="w-full max-w-110">
+    <Card className="w-full max-w-110 shadow-lg shadow-foreground/5">
       <CardContent>
         <form
           noValidate
-          className="flex flex-col gap-4"
+          className="flex flex-col gap-5"
           onSubmit={(e) => {
             e.preventDefault()
             void form.handleSubmit()
           }}
         >
-          <h1 className="text-2xl font-bold">{t('login.title')}</h1>
-          <p className="text-muted-foreground">{t('login.intro')}</p>
+          <div className="flex flex-col gap-1.5">
+            <h1 className="text-2xl font-bold">{t('login.title')}</h1>
+            <p className="text-muted-foreground">{t('login.intro')}</p>
+          </div>
           {signIn.error && (
             <Alert variant="danger">
               <TriangleAlert />
@@ -129,7 +136,7 @@ function LoginCard() {
               />
             )}
           </form.Field>
-          <Button type="submit" className="w-full" disabled={signIn.isPending}>
+          <Button type="submit" size="lg" className="w-full" disabled={signIn.isPending}>
             {signIn.isPending && <Loader2 className="animate-spin" aria-hidden />}
             {t('login.submit')}
           </Button>

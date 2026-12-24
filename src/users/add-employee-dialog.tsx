@@ -5,6 +5,7 @@ import { FormDialog } from '@/components/form-dialog'
 import { FormField } from '@/components/form-field'
 import { api } from '@/lib/api'
 import { useAction } from '@/lib/use-action'
+import { sendOnce } from '@/lib/send-once'
 import { NEW_USER_FIELDS } from './new-user-fields'
 import { emptyUser, newUserSchema, type NewUserValues } from './schemas'
 
@@ -26,7 +27,7 @@ export function AddEmployeeDialog({
   const form = useForm({
     defaultValues: emptyUser,
     validators: { onSubmit: newUserSchema },
-    onSubmit: ({ value }) => add.mutate(value),
+    onSubmit: sendOnce((value) => add.mutateAsync(value)),
   })
 
   return (

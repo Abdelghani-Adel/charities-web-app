@@ -16,6 +16,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { errorKey } from '@/lib/error-key'
 import { optionalText, requiredText } from '@/lib/fields'
+import { sendOnce } from '@/lib/send-once'
 import { abuseKey, REPORT_TYPES, sendReport } from './api'
 
 interface Props {
@@ -64,7 +65,7 @@ function ReportDialog({ person, onSent, onClose }: Props & { onClose: () => void
   const form = useForm({
     defaultValues: { type: '', incidentDate: '', description: '' },
     validators: { onSubmit: reportSchema },
-    onSubmit: ({ value }) => send.mutate(value),
+    onSubmit: sendOnce((value) => send.mutateAsync(value)),
   })
 
   return (

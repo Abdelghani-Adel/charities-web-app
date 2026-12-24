@@ -54,6 +54,8 @@ export function DuplicateDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
+        // A stray click must not throw away what was typed
+        onInteractOutside={(e) => e.preventDefault()}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl"
       >
         <DialogTitle>
