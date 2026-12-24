@@ -131,7 +131,8 @@ it('goes from an unknown National ID to a request for review', async () => {
   await waitFor(() => expect(searches.at(-1)).toMatchObject({ q: '', typeId: 't2' }))
   await waitFor(() => expect(app.path()).toBe('/charity/indigents?type=t2'))
   type(/^Search by name/, 'nobody')
-  await screen.findByText('No beneficiary matches your search.')
+  await screen.findByText(/No beneficiary matches your search\./)
+  screen.getByText(/Search the whole National ID before adding someone new/)
   // A name or National ID stays out of the address
   expect(app.path()).toBe('/charity/indigents?type=t2')
   await click('Clear filters')

@@ -223,6 +223,9 @@ export function IndigentsList({
                     className="py-10 text-center whitespace-normal text-muted-foreground"
                   >
                     {t(filtered || q ? 'indigents.noMatch' : 'indigents.empty')}
+                    {q && !searchedId && (
+                      <span className="mt-1 block">{t('indigents.noMatchHint')}</span>
+                    )}
                   </TableCell>
                 </TableRow>
               )}
