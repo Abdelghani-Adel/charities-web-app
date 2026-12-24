@@ -25,10 +25,21 @@
     "notSet": "Not set",
     "required": "required",
     "comma": ", ",
+    "filters": "Filters",
     "clearFilters": "Clear filters",
     "from": "From",
     "to": "To",
     "reason": "Reason"
+  },
+  "print": {
+    "search": "Search",
+    "action": "Print",
+    "preparing": "Preparing…",
+    "page": "Current page",
+    "all": "All pages ({{pages}})",
+    "unfiltered": "No filters",
+    "total": "Total: {{shown}}",
+    "by": "Printed by {{name}} ({{place}}), {{date}}"
   },
   "unsaved": {
     "title": "You have not saved",
@@ -1175,6 +1186,10 @@
     },
     "raised": "EGP {{amount}} raised",
     "progress": "{{percent}}% of EGP {{amount}}",
+    "left": "EGP {{amount}} still needed",
+    "daysLeft_zero": "Last day",
+    "daysLeft_one": "{{shown}} day left",
+    "daysLeft_other": "{{shown}} days left",
     "until": "Deadline {{date}}",
     "openedOn": "Opened {{date}}",
     "overdue": "Deadline passed",

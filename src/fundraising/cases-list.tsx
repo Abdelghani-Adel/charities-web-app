@@ -6,6 +6,7 @@ import { areaOf } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { StatusFilter } from '@/components/status-filter'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
@@ -28,7 +29,7 @@ import {
   type CaseType,
   type FundraisingCase,
 } from './api'
-import { CaseProgress, CaseStatusBadge, OverdueBadge } from './case-parts'
+import { CaseProgress, CaseStatusBadge, CaseTypeIcon, DeadlineBadge } from './case-parts'
 
 const STATUSES = ['all', ...CASE_STATUSES] as const
 
@@ -46,14 +47,15 @@ export function CasesList() {
   const { status, type } = filters
   // An admin has no charity, whatever the address says
   const mine = filters.mine && !!charity
-  const { data, error } = useQuery(
+  const list = usePrintableList(page, (paging) =>
     casesQuery({
       from: mine ? 'own' : undefined,
       status: status === 'all' ? undefined : status,
       type: type ?? undefined,
-      page,
+      ...paging,
     }),
   )
+  const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
 
@@ -63,7 +65,19 @@ export function CasesList() {
 
   return (
     <>
-      <Card className="flex flex-col gap-3 p-3 shell:flex-row shell:items-center">
+      <PrintHeading
+        list={list}
+        title={t('nav.admin.fundraising')}
+        filters={[
+          [
+            t('fundraising.fields.status'),
+            status !== 'all' && t(`fundraising.status.${status}`),
+          ],
+          [t('fundraising.fields.charity'), mine && t('fundraising.mine')],
+          [t('fundraising.fields.caseType'), type && t(`fundraising.type.${type}`)],
+        ]}
+      />
+      <Card className="flex flex-col gap-3 p-3 print:hidden shell:flex-row shell:items-center">
         <StatusFilter
           statuses={CASE_STATUSES}
           counts={data.counts}
@@ -96,8 +110,10 @@ export function CasesList() {
             </option>
           ))}
         </NativeSelect>
+        <PrintButton list={list} />
       </Card>
-      {charity ? (
+      {/* Paper has room for more of them in a table */}
+      {charity && !list.printing ? (
         <>
           <CaseCards items={data.items} empty={empty} />
           {pager}
@@ -148,22 +164,25 @@ function CaseCards({ items, empty }: { items: FundraisingCase[]; empty: string }
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
         <li key={item.id}>
-          <Card className="relative h-full justify-between gap-3 px-5">
-            <div className="flex flex-col gap-1">
-              <div className="flex items-start justify-between gap-3">
+          <Card className="relative h-full justify-between gap-5 px-5 transition-shadow hover:shadow-md">
+            <div className="flex items-start gap-3">
+              <CaseTypeIcon type={item.caseType} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {/* Stretched over the card */}
-                <CaseLink item={item} className="min-w-0 break-words after:absolute after:inset-0" />
-                <CaseStatusBadge status={item.status} />
+                <CaseLink item={item} className="text-base break-words after:absolute after:inset-0" />
+                <span className="text-xs text-muted-foreground">
+                  {item.indigent.fullName} · {localName(item.charity)}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t(`fundraising.type.${item.caseType}`)}
+                  {item.deadline &&
+                    ` · ${t('fundraising.until', { date: formatDay(item.deadline) })}`}
+                </span>
+                <span className="mt-1 flex flex-wrap gap-2">
+                  <CaseStatusBadge status={item.status} />
+                  <DeadlineBadge item={item} />
+                </span>
               </div>
-              <span className="text-xs text-muted-foreground">
-                {item.indigent.fullName} · {localName(item.charity)}
-              </span>
-              <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {t(`fundraising.type.${item.caseType}`)}
-                {item.deadline &&
-                  ` · ${t('fundraising.until', { date: formatDay(item.deadline) })}`}
-                <OverdueBadge item={item} />
-              </span>
             </div>
             <CaseProgress item={item} />
           </Card>
@@ -177,8 +196,9 @@ const COLUMNS = ['title', 'indigent', 'charity', 'progress', 'status', 'createdA
 
 function CasesTable({ items, empty }: { items: FundraisingCase[]; empty: string }) {
   const { t } = useTranslation()
+  const area = areaOf(useUser())
   return (
-    <Table>
+    <Table className="print:text-xs">
       <TableHeader>
         <TableRow>
           {COLUMNS.map((key) => (
@@ -197,7 +217,7 @@ function CasesTable({ items, empty }: { items: FundraisingCase[]; empty: string 
             </TableCell>
             <TableCell>
               <Link
-                to="/admin/indigents/$indigentId"
+                to={`/${area}/indigents/$indigentId`}
                 params={{ indigentId: item.indigent.id }}
                 className="text-primary hover:underline"
               >
@@ -205,13 +225,13 @@ function CasesTable({ items, empty }: { items: FundraisingCase[]; empty: string 
               </Link>
             </TableCell>
             <TableCell>{localName(item.charity)}</TableCell>
-            <TableCell className="min-w-64">
+            <TableCell className="min-w-64 print:min-w-40">
               <CaseProgress item={item} />
             </TableCell>
             <TableCell>
               <div className="flex flex-col items-start gap-1">
                 <CaseStatusBadge status={item.status} />
-                <OverdueBadge item={item} />
+                <DeadlineBadge item={item} />
               </div>
             </TableCell>
             <TableCell>{formatDate(item.createdAt)}</TableCell>

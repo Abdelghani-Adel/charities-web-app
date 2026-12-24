@@ -47,7 +47,7 @@ export function Pager({
     list.scrollIntoView({ block: 'start' })
   }
   return (
-    <div className="flex items-center justify-between gap-3 border-t px-6 py-3 text-muted-foreground">
+    <div className="flex items-center justify-between gap-3 border-t px-6 py-3 text-muted-foreground print:hidden">
       <span aria-live="polite">
         {t('common.page', { page: formatNumber(page), pages: formatNumber(pages) })}
       </span>

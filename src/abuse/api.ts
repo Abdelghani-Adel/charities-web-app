@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { api, type Page, toQuery } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export const REPORT_TYPES = [
@@ -44,13 +44,12 @@ export const sendReport = (body: {
 
 export const abuseKey = ['abuse']
 
-export interface ReportFilters {
+export interface ReportFilters extends Paging {
   /** Only what the user's own charity reported */
   from?: 'own'
   indigentId?: string
   status?: ReportStatus
   type?: ReportType
-  page: number
 }
 
 export const reportsQuery = (filters: ReportFilters) =>

@@ -2,7 +2,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { AbuseReport } from '@/abuse/api'
 import { type Aid, aidKey } from '@/aid/api'
 import type { FundraisingCase } from '@/fundraising/api'
-import { api, type Page, toQuery } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export const MARITAL_STATUSES = ['single', 'married', 'divorced', 'widowed'] as const
@@ -145,7 +145,7 @@ export const lookupQuery = (nationalId: string) =>
     queryFn: () => api.post<LookupResult>('/indigents/lookup', { nationalId }),
   })
 
-export interface IndigentFilters {
+export interface IndigentFilters extends Paging {
   q: string
   status?: IndigentStatus
   districtId?: string
@@ -154,7 +154,6 @@ export interface IndigentFilters {
   flagged?: true
   /** Only people the user's own charity gave aid to */
   served?: boolean
-  page: number
 }
 
 export const indigentsQuery = (filters: IndigentFilters & { distributionId?: string }) =>
@@ -173,8 +172,7 @@ export const indigentQuery = (id: string) =>
 export const requestsQuery = (filters: {
   status?: RequestStatus
   type?: RequestType
-  page: number
-}) =>
+} & Paging) =>
   queryOptions({
     queryKey: [...registryKey, 'requests', filters],
     queryFn: () =>

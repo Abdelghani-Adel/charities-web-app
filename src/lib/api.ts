@@ -67,6 +67,12 @@ export interface Page<T> {
   items: T[]
 }
 
+/** Which page of a list to send, and how long pages are when not as usual. */
+export interface Paging {
+  page: number
+  size?: number
+}
+
 /** Query string of the given values, leaving out the unset ones. */
 export const toQuery = (values: object) =>
   new URLSearchParams(

@@ -96,9 +96,11 @@ function ListsPage() {
                       <TableCell key={key}>{formatNumber(item.uses?.[key] ?? 0)}</TableCell>
                     ))}
                     <TableCell>
-                      <Badge variant={item.isActive ? 'success' : 'neutral'}>
-                        {t(item.isActive ? 'lists.on' : 'lists.off')}
-                      </Badge>
+                      {item.isActive ? (
+                        <span className="text-muted-foreground">{t('lists.on')}</span>
+                      ) : (
+                        <Badge variant="neutral">{t('lists.off')}</Badge>
+                      )}
                     </TableCell>
                     <TableCell>
                       <Button

@@ -194,6 +194,10 @@
     padding: 0.375rem 0.5rem;
     white-space: normal;
   }
+  [data-slot='table-cell'] [data-slot='badge'] {
+    height: auto;
+    white-space: normal;
+  }
   [data-slot='table-row'] {
     break-inside: avoid;
   }

@@ -1,10 +1,12 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { parseAsBoolean, parseAsStringLiteral } from 'nuqs'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClearFilters } from '@/components/clear-filters'
+import { Filters } from '@/components/filters'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { SearchBox } from '@/components/search-box'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Badge } from '@/components/ui/badge'
@@ -19,7 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatNumber } from '@/lib/format'
-import { localName } from '@/lib/local-name'
+import { localName, type Named } from '@/lib/local-name'
 import { cleanNationalId, readNationalId } from '@/lib/national-id'
 import { parseAsIdOf, useFilters } from '@/lib/use-filters'
 import { usePrivateSearch } from '@/lib/use-private-search'
@@ -62,7 +64,7 @@ export function IndigentsList({
 }) {
   const { t } = useTranslation()
   const { data: lists } = useSuspenseQuery(listsQuery)
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, setPage, count, filtered } = useFilters({
     status: parseAsStringLiteral(INDIGENT_STATUSES),
     type: parseAsIdOf(lists.indigentTypes),
     area: parseAsIdOf(lists.districts),
@@ -78,17 +80,39 @@ export function IndigentsList({
     flagged: filters.flagged || undefined,
     served: (selection && filters.served) ?? undefined,
   }
-  const { data, error, isPlaceholderData } = useQuery(
-    indigentsQuery({ ...wanted, distributionId: selection?.distributionId, page }),
+  const list = usePrintableList(page, (paging) =>
+    indigentsQuery({ ...wanted, distributionId: selection?.distributionId, ...paging }),
   )
+  const { data, error, isPlaceholderData } = list
   const free = data?.items.filter((person) => !person.listed) ?? []
 
   const searchedId = readNationalId(q) && cleanNationalId(q)
 
+  const nameIn = (items: (Named & { id: string })[], id: string | null) => {
+    const item = items.find((one) => one.id === id)
+    return item && localName(item)
+  }
+
   return (
     <>
-      <div className="flex flex-col gap-3 shell:flex-row shell:items-center shell:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap">
+      {!selection && (
+        <PrintHeading
+          list={list}
+          title={t('nav.admin.indigents')}
+          filters={[
+            [t('print.search'), q],
+            [
+              t('indigents.fields.status'),
+              filters.status && t(`indigents.status.${filters.status}`),
+            ],
+            [t('indigents.fields.types'), nameIn(lists.indigentTypes, filters.type)],
+            [t('indigents.fields.area'), nameIn(lists.districts, filters.area)],
+            [t('indigents.onlyFlagged'), filters.flagged && t('common.yes')],
+          ]}
+        />
+      )}
+      <div className="flex flex-col gap-3 print:hidden">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SearchBox
             label={t('indigents.search')}
             value={q}
@@ -97,62 +121,72 @@ export function IndigentsList({
               if (page > 1) setPage(1)
             }}
           />
-          <NativeSelect
-            className="sm:w-44"
-            aria-label={t('indigents.fields.status')}
-            value={filters.status ?? ''}
-            onChange={(e) =>
-              setFilters({ status: (e.target.value || null) as IndigentStatus | null })
-            }
-          >
-            <option value="">{t('indigents.anyStatus')}</option>
-            {INDIGENT_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {t(`indigents.status.${status}`)}
-              </option>
-            ))}
-          </NativeSelect>
-          {(
-            [
-              ['type', 'types', 'anyType', lists.indigentTypes],
-              ['area', 'area', 'anyArea', lists.districts],
-            ] as const
-          ).map(([key, label, any, items]) => (
+          {(actions || !selection) && (
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {!selection && <PrintButton list={list} />}
+              {actions}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+          <Filters count={count}>
             <NativeSelect
-              key={key}
-              className="sm:w-40"
-              aria-label={t(`indigents.fields.${label}`)}
-              value={filters[key] ?? ''}
-              onChange={(e) => setFilters({ [key]: e.target.value || null })}
+              className="sm:w-44"
+              aria-label={t('indigents.fields.status')}
+              value={filters.status ?? ''}
+              onChange={(e) =>
+                setFilters({ status: (e.target.value || null) as IndigentStatus | null })
+              }
             >
-              <option value="">{t(`indigents.${any}`)}</option>
-              {items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {localName(item)}
+              <option value="">{t('indigents.anyStatus')}</option>
+              {INDIGENT_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {t(`indigents.status.${status}`)}
                 </option>
               ))}
             </NativeSelect>
-          ))}
-          <label className="flex h-10 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
-              checked={!!filters.flagged}
-              onChange={(e) => setFilters({ flagged: e.target.checked || null })}
-            />
-            {t('indigents.onlyFlagged')}
-          </label>
-          {selection && (
+            {(
+              [
+                ['type', 'types', 'anyType', lists.indigentTypes],
+                ['area', 'area', 'anyArea', lists.districts],
+              ] as const
+            ).map(([key, label, any, items]) => (
+              <NativeSelect
+                key={key}
+                className="sm:w-40"
+                aria-label={t(`indigents.fields.${label}`)}
+                value={filters[key] ?? ''}
+                onChange={(e) => setFilters({ [key]: e.target.value || null })}
+              >
+                <option value="">{t(`indigents.${any}`)}</option>
+                {items.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {localName(item)}
+                  </option>
+                ))}
+              </NativeSelect>
+            ))}
             <label className="flex h-10 items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 className="size-4 accent-primary"
-                checked={!!filters.served}
-                onChange={(e) => setFilters({ served: e.target.checked || null })}
+                checked={!!filters.flagged}
+                onChange={(e) => setFilters({ flagged: e.target.checked || null })}
               />
-              {t('indigents.served')}
+              {t('indigents.onlyFlagged')}
             </label>
-          )}
+            {selection && (
+              <label className="flex h-10 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={!!filters.served}
+                  onChange={(e) => setFilters({ served: e.target.checked || null })}
+                />
+                {t('indigents.served')}
+              </label>
+            )}
+          </Filters>
           <ClearFilters
             shown={filtered || !!q}
             onClear={() => {
@@ -160,9 +194,6 @@ export function IndigentsList({
               setFilters(null)
             }}
           />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {actions}
         </div>
       </div>
       {error ? (
@@ -173,14 +204,14 @@ export function IndigentsList({
         unlisted(searchedId)
       ) : (
         <Card className="gap-0 py-0">
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-6 py-3 text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b px-6 py-3 text-muted-foreground print:hidden">
             <p aria-live="polite">
               {t('indigents.total', { count: data.total, shown: formatNumber(data.total) })}
             </p>
             {/* Never for a total that is still the previous filters' */}
             {!!data.total && !isPlaceholderData && forMatching?.(wanted)}
           </div>
-          <Table>
+          <Table className="print:text-xs">
             <TableHeader>
               <TableRow>
                 {selection && (
