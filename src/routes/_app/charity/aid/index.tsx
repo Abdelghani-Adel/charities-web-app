@@ -138,7 +138,7 @@ function AidPage() {
           </NativeSelect>
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="shrink-0 flex flex-wrap gap-2">
           <PrintButton list={list} />
           <RecordAidButton />
         </div>
