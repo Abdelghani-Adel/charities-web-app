@@ -96,7 +96,7 @@
       "flagged": "People with a confirmed abuse report"
     },
     "latestChanges": "Latest changes",
-    "openCases": "Open fundraising cases"
+    "openCases": "Open fundraising campaigns"
   },
   "login": {
     "title": "Sign in",
@@ -165,7 +165,7 @@
       "aidRequest": "Your charity already has a request under review for this aid.",
       "abuseReport": "Your charity already has a report of this type under review for this person.",
       "flag": "This person is not flagged. Reload the page.",
-      "fundraisingCase": "This case has ended. Reload the page to see it.",
+      "fundraisingCase": "This campaign has ended. Reload the page to see it.",
       "contribution": "This contribution was already cancelled. Reload the page.",
       "distributionStarted": "Someone has already received, so this change is no longer possible.",
       "distributionEnded": "This distribution has ended. Reload the page to see it.",
@@ -341,7 +341,7 @@
     }
   },
   "employees": {
-    "intro": "Employees can search, request adding or editing a beneficiary, record aid and report abuse. They cannot manage employees or create fundraising cases."
+    "intro": "Employees can search, request adding or editing a beneficiary, record aid and report abuse. They cannot manage employees or create fundraising campaigns."
   },
   "indigents": {
     "search": "Search by name, National ID or phone",
@@ -1035,10 +1035,10 @@
         "updated": "Edited an aid category"
       },
       "fundraising_case": {
-        "created": "Opened a fundraising case",
-        "updated": "Edited a fundraising case",
-        "closed": "Closed a fundraising case",
-        "cancelled": "Cancelled a fundraising case"
+        "created": "Opened a fundraising campaign",
+        "updated": "Edited a fundraising campaign",
+        "closed": "Closed a fundraising campaign",
+        "cancelled": "Cancelled a fundraising campaign"
       },
       "contribution": {
         "recorded": "Recorded a contribution",
@@ -1098,8 +1098,8 @@
       "isFlagged": "Flagged",
       "type": "Type of abuse",
       "incidentDate": "Happened on",
-      "title": "Case title",
-      "caseType": "Type of case",
+      "title": "Campaign title",
+      "caseType": "Type of campaign",
       "targetAmount": "Amount needed",
       "deadline": "Deadline",
       "outcomeNote": "Closing note",
@@ -1126,7 +1126,7 @@
   },
   "fundraising": {
     "outside": "The platform does not collect money. Amounts paid or handed over outside it are recorded here.",
-    "newHint": "To open a case, open the person's file.",
+    "newHint": "To open a campaign, open the person's file.",
     "findPerson": "Find a beneficiary",
     "status": {
       "open": "Open",
@@ -1143,10 +1143,10 @@
     },
     "anyType": "All types",
     "anyCharity": "All charities",
-    "mine": "My charity's cases",
+    "mine": "My charity's campaigns",
     "fields": {
-      "title": "Case title",
-      "caseType": "Type of case",
+      "title": "Campaign title",
+      "caseType": "Type of campaign",
       "targetAmount": "Amount needed (EGP)",
       "deadlineOptional": "Deadline (optional)",
       "description": "Description",
@@ -1170,26 +1170,26 @@
     "until": "Deadline {{date}}",
     "openedOn": "Opened {{date}}",
     "overdue": "Deadline passed",
-    "empty": "No fundraising cases are open.",
-    "noMatch": "No cases match.",
-    "emptyPerson": "There are no fundraising cases for this person.",
+    "empty": "No fundraising campaigns are open.",
+    "noMatch": "No campaigns match.",
+    "emptyPerson": "There are no fundraising campaigns for this person.",
     "contributions": "Contributions",
     "noContributions": "No contribution has been recorded yet.",
     "donor": "Donor",
     "donorNamed": "Donor: {{name}}",
     "administration": "Platform administration",
     "new": {
-      "action": "Fundraising case",
-      "title": "Open a fundraising case",
-      "submit": "Publish case",
-      "done": "Case published.",
-      "chooseType": "Choose the type of case",
+      "action": "Start a fundraising campaign",
+      "title": "Open a fundraising campaign",
+      "submit": "Publish campaign",
+      "done": "Campaign published.",
+      "chooseType": "Choose the type of campaign",
       "titleHint": "For example: heart catheterization",
       "descriptionHint": "What is needed, and how was the amount set?",
-      "visible": "Every registered charity and the platform administration will see the case, with the person's name."
+      "visible": "Every registered charity and the platform administration will see the campaign, with the person's name."
     },
     "edit": {
-      "action": "Edit case",
+      "action": "Edit campaign",
       "done": "Changes saved."
     },
     "contribute": {
@@ -1200,13 +1200,13 @@
       "nameHint": "Every charity sees it. Leave it empty if the donor does not want to be named."
     },
     "close": {
-      "action": "Close case",
-      "text": "A closed case cannot be changed, take contributions or be opened again.",
+      "action": "Close campaign",
+      "text": "A closed campaign cannot be changed, take contributions or be opened again.",
       "noteHint": "Every charity sees it. What was done, and where did any money left go?",
-      "done": "Case closed.",
+      "done": "Campaign closed.",
       "outcome": {
         "closed": "The need was met",
-        "cancelled": "The case was cancelled"
+        "cancelled": "The campaign was cancelled"
       }
     },
     "cancel": {
@@ -1246,12 +1246,12 @@
       "report_confirmed_other": "An abuse report was confirmed about someone your charity helped: “{{name}}”",
       "report_rejected": "Your charity's report about “{{name}}” was rejected",
       "report_withdrawn": "The administration undid the confirmation of your charity's report about “{{name}}”",
-      "case_opened": "New fundraising case: “{{name}}” by {{charity}}",
-      "case_funded": "Your case “{{name}}” reached its target",
+      "case_opened": "New fundraising campaign: “{{name}}” by {{charity}}",
+      "case_funded": "Your campaign “{{name}}” reached its target",
       "request_submitted": "New request from {{charity}}: {{what}}",
       "request_resubmitted": "{{charity}} completed and resent a request: {{what}}",
       "report_submitted": "New abuse report from {{charity}} about “{{name}}”",
-      "case_funded_other": "The case “{{name}}” by {{charity}} reached its target"
+      "case_funded_other": "The campaign “{{name}}” by {{charity}} reached its target"
     }
   },
   "distributions": {
