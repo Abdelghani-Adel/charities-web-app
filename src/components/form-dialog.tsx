@@ -62,6 +62,8 @@ export function FormDialog({
             <Button
               type="submit"
               variant={destructive ? 'destructive' : 'default'}
+              // Solid: the pale variant looks disabled as the main button of a dialog
+              className={destructive ? 'bg-destructive text-white hover:bg-destructive/90' : undefined}
               disabled={pending}
             >
               {pending && <Loader2 className="animate-spin" aria-hidden />}
