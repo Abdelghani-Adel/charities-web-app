@@ -6,6 +6,12 @@ import { Badge } from '@/components/ui/badge'
 import { formatNumber } from '@/lib/format'
 import type { CaseStatus, FundraisingCase } from './api'
 
+/** For the card of a campaign in a list and the one on its page: the first turns into the second. */
+export const caseMorph = (id: string) => ({
+  viewTransitionName: `case-${id}`,
+  viewTransitionClass: 'case',
+})
+
 const VARIANT = {
   open: 'info',
   funded: 'success',
