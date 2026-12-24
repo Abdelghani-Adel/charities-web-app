@@ -12,6 +12,7 @@ import { AuditTable } from '@/audit/audit-table'
 import { requireAny } from '@/auth/access'
 import { ClearFilters } from '@/components/clear-filters'
 import { DateFilter } from '@/components/date-filter'
+import { Filters } from '@/components/filters'
 import { Pager } from '@/components/pager'
 import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { ErrorPage, PendingPage } from '@/components/status-page'
@@ -31,7 +32,7 @@ export const Route = createFileRoute('/_app/admin/audit')({
 function AuditPage() {
   const { t } = useTranslation()
   const { data: users } = useSuspenseQuery(auditUsersQuery)
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, setPage, count, filtered } = useFilters({
     group: parseAsStringLiteral(ACTION_GROUPS),
     user: parseAsIdOf(users),
     from: parseAsDay,
@@ -75,46 +76,48 @@ function AuditPage() {
       <p className="print:hidden text-muted-foreground">{t('audit.intro')}</p>
       <Card className="gap-0 py-0">
         <div className="flex flex-col gap-3 border-b p-3 print:hidden sm:flex-row sm:flex-wrap sm:items-center">
-          <NativeSelect
-            className="sm:w-56"
-            aria-label={t('audit.columns.action')}
-            value={filters.group ?? ''}
-            onChange={(e) => setFilters({ group: (e.target.value || null) as ActionGroup | null })}
-          >
-            <option value="">{t('audit.anyChange')}</option>
-            {ACTION_GROUPS.map((group) => (
-              <option key={group} value={group}>
-                {t(`audit.group.${group}`)}
-              </option>
-            ))}
-          </NativeSelect>
-          <NativeSelect
-            className="sm:w-56"
-            aria-label={t('audit.columns.user')}
-            value={filters.user ?? ''}
-            onChange={(e) => setFilters({ user: e.target.value || null })}
-          >
-            <option value="">{t('audit.anyUser')}</option>
-            {places.map(({ id, label, people }) => (
-              <optgroup key={id} label={label}>
-                {people.map((user) => (
-                  <option key={user.id} value={user.id}>
-                    {user.fullName}
-                  </option>
-                ))}
-              </optgroup>
-            ))}
-          </NativeSelect>
-          <DateFilter
-            label={t('common.from')}
-            value={filters.from}
-            onValueChange={(from) => setFilters({ from })}
-          />
-          <DateFilter
-            label={t('common.to')}
-            value={filters.to}
-            onValueChange={(to) => setFilters({ to })}
-          />
+          <Filters count={count}>
+            <NativeSelect
+              className="sm:w-56"
+              aria-label={t('audit.columns.action')}
+              value={filters.group ?? ''}
+              onChange={(e) => setFilters({ group: (e.target.value || null) as ActionGroup | null })}
+            >
+              <option value="">{t('audit.anyChange')}</option>
+              {ACTION_GROUPS.map((group) => (
+                <option key={group} value={group}>
+                  {t(`audit.group.${group}`)}
+                </option>
+              ))}
+            </NativeSelect>
+            <NativeSelect
+              className="sm:w-56"
+              aria-label={t('audit.columns.user')}
+              value={filters.user ?? ''}
+              onChange={(e) => setFilters({ user: e.target.value || null })}
+            >
+              <option value="">{t('audit.anyUser')}</option>
+              {places.map(({ id, label, people }) => (
+                <optgroup key={id} label={label}>
+                  {people.map((user) => (
+                    <option key={user.id} value={user.id}>
+                      {user.fullName}
+                    </option>
+                  ))}
+                </optgroup>
+              ))}
+            </NativeSelect>
+            <DateFilter
+              label={t('common.from')}
+              value={filters.from}
+              onValueChange={(from) => setFilters({ from })}
+            />
+            <DateFilter
+              label={t('common.to')}
+              value={filters.to}
+              onValueChange={(to) => setFilters({ to })}
+            />
+          </Filters>
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
           <div className="sm:ms-auto">
             <PrintButton list={list} />

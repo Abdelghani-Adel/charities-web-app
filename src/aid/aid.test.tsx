@@ -345,7 +345,16 @@ it("filters the charity's own aid", async () => {
   type(/^Visibility/, 'private')
   await waitFor(() => screen.getByText('No aid matches your filters.'))
   await waitFor(() => expect(app.path()).toBe('/charity/aid?visibility=private'))
+  // On phones the filters are behind this button, which says how many are set
+  const filters = screen.getByRole('button', { name: 'Filters (1)' })
+  const box = document.getElementById(filters.getAttribute('aria-controls')!)!
+  expect(box).toContainElement(screen.getByLabelText(/^Visibility/))
+  expect(box).toHaveClass('max-sm:hidden')
+  fireEvent.click(filters)
+  expect(filters).toHaveAttribute('aria-expanded', 'true')
+  expect(box).not.toHaveClass('max-sm:hidden')
   await click('Clear filters')
   await screen.findByText('منى')
   await waitFor(() => expect(app.path()).toBe('/charity/aid'))
+  screen.getByRole('button', { name: 'Filters' })
 })

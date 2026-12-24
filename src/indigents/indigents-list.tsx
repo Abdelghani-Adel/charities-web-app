@@ -4,6 +4,7 @@ import { parseAsBoolean, parseAsStringLiteral } from 'nuqs'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ClearFilters } from '@/components/clear-filters'
+import { Filters } from '@/components/filters'
 import { Pager } from '@/components/pager'
 import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { SearchBox } from '@/components/search-box'
@@ -62,7 +63,7 @@ export function IndigentsList({
 }) {
   const { t } = useTranslation()
   const { data: lists } = useSuspenseQuery(listsQuery)
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, setPage, count, filtered } = useFilters({
     status: parseAsStringLiteral(INDIGENT_STATUSES),
     type: parseAsIdOf(lists.indigentTypes),
     area: parseAsIdOf(lists.districts),
@@ -127,62 +128,64 @@ export function IndigentsList({
           )}
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <NativeSelect
-            className="sm:w-44"
-            aria-label={t('indigents.fields.status')}
-            value={filters.status ?? ''}
-            onChange={(e) =>
-              setFilters({ status: (e.target.value || null) as IndigentStatus | null })
-            }
-          >
-            <option value="">{t('indigents.anyStatus')}</option>
-            {INDIGENT_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {t(`indigents.status.${status}`)}
-              </option>
-            ))}
-          </NativeSelect>
-          {(
-            [
-              ['type', 'types', 'anyType', lists.indigentTypes],
-              ['area', 'area', 'anyArea', lists.districts],
-            ] as const
-          ).map(([key, label, any, items]) => (
+          <Filters count={count}>
             <NativeSelect
-              key={key}
-              className="sm:w-40"
-              aria-label={t(`indigents.fields.${label}`)}
-              value={filters[key] ?? ''}
-              onChange={(e) => setFilters({ [key]: e.target.value || null })}
+              className="sm:w-44"
+              aria-label={t('indigents.fields.status')}
+              value={filters.status ?? ''}
+              onChange={(e) =>
+                setFilters({ status: (e.target.value || null) as IndigentStatus | null })
+              }
             >
-              <option value="">{t(`indigents.${any}`)}</option>
-              {items.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {localName(item)}
+              <option value="">{t('indigents.anyStatus')}</option>
+              {INDIGENT_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {t(`indigents.status.${status}`)}
                 </option>
               ))}
             </NativeSelect>
-          ))}
-          <label className="flex h-10 items-center gap-2 text-sm">
-            <input
-              type="checkbox"
-              className="size-4 accent-primary"
-              checked={!!filters.flagged}
-              onChange={(e) => setFilters({ flagged: e.target.checked || null })}
-            />
-            {t('indigents.onlyFlagged')}
-          </label>
-          {selection && (
+            {(
+              [
+                ['type', 'types', 'anyType', lists.indigentTypes],
+                ['area', 'area', 'anyArea', lists.districts],
+              ] as const
+            ).map(([key, label, any, items]) => (
+              <NativeSelect
+                key={key}
+                className="sm:w-40"
+                aria-label={t(`indigents.fields.${label}`)}
+                value={filters[key] ?? ''}
+                onChange={(e) => setFilters({ [key]: e.target.value || null })}
+              >
+                <option value="">{t(`indigents.${any}`)}</option>
+                {items.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {localName(item)}
+                  </option>
+                ))}
+              </NativeSelect>
+            ))}
             <label className="flex h-10 items-center gap-2 text-sm">
               <input
                 type="checkbox"
                 className="size-4 accent-primary"
-                checked={!!filters.served}
-                onChange={(e) => setFilters({ served: e.target.checked || null })}
+                checked={!!filters.flagged}
+                onChange={(e) => setFilters({ flagged: e.target.checked || null })}
               />
-              {t('indigents.served')}
+              {t('indigents.onlyFlagged')}
             </label>
-          )}
+            {selection && (
+              <label className="flex h-10 items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  className="size-4 accent-primary"
+                  checked={!!filters.served}
+                  onChange={(e) => setFilters({ served: e.target.checked || null })}
+                />
+                {t('indigents.served')}
+              </label>
+            )}
+          </Filters>
           <ClearFilters
             shown={filtered || !!q}
             onClear={() => {
