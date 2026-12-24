@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { charitiesKey } from '@/charities/api'
 import { FormDialog } from '@/components/form-dialog'
 import { FormField } from '@/components/form-field'
-import { api } from '@/lib/api'
+import { api, hasCode } from '@/lib/api'
+import { errorKey } from '@/lib/error-key'
 import { useAction } from '@/lib/use-action'
 import { sendOnce } from '@/lib/send-once'
 import { NEW_USER_FIELDS } from './new-user-fields'
@@ -51,9 +52,17 @@ export function AddEmployeeDialog({
               required
               name={name}
               value={field.state.value}
-              onValueChange={field.handleChange}
+              onValueChange={(text) => {
+                field.handleChange(text)
+                if (name === 'username' && add.isError) add.reset()
+              }}
               onBlur={field.handleBlur}
-              errors={field.state.meta.errors}
+              // Beside the field too: the toast is gone in seconds
+              errors={
+                name === 'username' && hasCode(add.error, 'CONFLICT')
+                  ? [{ message: errorKey(add.error) }]
+                  : field.state.meta.errors
+              }
             />
           )}
         </form.Field>
