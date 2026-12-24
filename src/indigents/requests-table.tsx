@@ -150,6 +150,17 @@ export function RequestsTable({
                 className="py-10 text-center whitespace-normal text-muted-foreground"
               >
                 {t(shown === 'pending' ? 'requests.nonePending' : 'requests.none')}
+                {side === 'charity' && (
+                  <>
+                    {' '}
+                    <Link
+                      to="/charity/indigents"
+                      className="font-medium text-primary hover:underline"
+                    >
+                      {t('fundraising.findPerson')}
+                    </Link>
+                  </>
+                )}
               </TableCell>
             </TableRow>
           )}
