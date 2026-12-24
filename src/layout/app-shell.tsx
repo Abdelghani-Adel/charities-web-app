@@ -1,4 +1,5 @@
 import { Outlet, useLocation } from '@tanstack/react-router'
+import { useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { areaOf } from '@/auth/access'
 import type { CurrentUser } from '@/auth/types'
@@ -34,7 +35,14 @@ function useHeading(user: CurrentUser) {
 
 /** The menu and header stay put; only the content below the header scrolls. */
 export function AppShell() {
+  const { t } = useTranslation()
   const { title, subtitle } = useHeading(useUser())
+  const app = t('app.name')
+  // The section only: a person's name must not end up in the browser's history.
+  // Before the effects of the page inside, so a report can still name itself
+  useLayoutEffect(() => {
+    document.title = title === app ? app : `${title} · ${app}`
+  }, [title, app])
   return (
     <div className="flex h-dvh overflow-hidden print:block print:h-auto print:overflow-visible">
       <aside className="hidden w-65 shrink-0 shell:block print:hidden">
