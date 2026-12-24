@@ -96,7 +96,8 @@ export function RecordAid({
     onError: () => setDuplicates(undefined),
   })
   const form = useAidForm(emptyAid(), (values) => {
-    if (chosen.size && chosen.size <= MAX_PEOPLE) saving.mutate({ values, decisions: new Map() })
+    if (chosen.size && chosen.size <= MAX_PEOPLE)
+      return saving.mutateAsync({ values, decisions: new Map() }).catch(() => undefined)
   })
   const choose = (people: Person[], on: boolean) => {
     const next = new Map(chosen)

@@ -18,6 +18,7 @@ import { UnsavedGuard } from '@/components/unsaved-guard'
 import { api } from '@/lib/api'
 import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { localName } from '@/lib/local-name'
+import { sendOnce } from '@/lib/send-once'
 import { toNumber } from '@/lib/text'
 import { listsQuery, offered } from '@/lists/api'
 import type { Distribution, DistributionBody } from './api'
@@ -67,7 +68,7 @@ export function DistributionForm({ item, back }: { item?: Distribution; back: Li
       visibility: item?.visibility ?? 'public',
     } as DistributionValues,
     validators: { onSubmit: distributionSchema },
-    onSubmit: ({ value }) => save.mutate(value),
+    onSubmit: sendOnce((value) => save.mutateAsync(value)),
   })
 
   return (

@@ -218,7 +218,7 @@ function CorrectDialog(props: DialogProps) {
     (values) => {
       setTried(true)
       if (aid.locked && !why.trim()) return
-      if (!applies(values) || reason.trim()) save.mutate(values)
+      if (!applies(values) || reason.trim()) return save.mutateAsync(values).catch(() => undefined)
     },
   )
 

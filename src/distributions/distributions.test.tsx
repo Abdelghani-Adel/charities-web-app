@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import type { Aid } from '@/aid/api'
 import i18n from '@/i18n'
@@ -123,6 +123,31 @@ it('shows that a colleague was faster', async () => {
   await click('Mark سعيد as received')
   await screen.findByText('This person was already marked as received.')
   await waitFor(() => expect(loads).toBe(2))
+})
+
+it('saves once when the button is pressed twice at once', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  let created = 0
+  server.handlers['POST /api/distributions'] = () => {
+    created++
+    return json(201, { id: ID })
+  }
+  server.handlers[path] = () => json(200, distribution({ listed: 0 }))
+  server.handlers['POST /api/indigents/search'] = () => listOf([])
+  open('/charity/distributions/new')
+  const type = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  const save = await screen.findByRole('button', { name: 'Save and choose people' })
+  type(/^Name of the distribution/, 'Ramadan boxes')
+  type(/^Category/, 'a1')
+  type(/^Amount for each person/, '100')
+  // In one go, before anything is drawn again
+  act(() => {
+    save.click()
+    save.click()
+  })
+  await screen.findByText('Add people to Ramadan boxes')
+  expect(created).toBe(1)
 })
 
 it('lets the owner decide about flagged people before the day', async () => {

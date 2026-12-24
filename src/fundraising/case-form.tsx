@@ -17,6 +17,7 @@ import { UnsavedGuard } from '@/components/unsaved-guard'
 import { api } from '@/lib/api'
 import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { toNumber } from '@/lib/text'
+import { sendOnce } from '@/lib/send-once'
 import { CASE_TYPES, type CaseDetails, fundraisingKey } from './api'
 import { caseSchema, type CaseValues } from './schemas'
 
@@ -63,7 +64,7 @@ export function CaseForm({
       description: item?.description ?? '',
     } as CaseValues,
     validators: { onSubmit: caseSchema(deadline) },
-    onSubmit: ({ value }) => save.mutate(value),
+    onSubmit: sendOnce((value) => save.mutateAsync(value)),
   })
 
   return (

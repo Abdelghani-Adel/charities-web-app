@@ -17,6 +17,7 @@ import { api } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
 import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { listsQuery } from '@/lists/api'
+import { sendOnce } from '@/lib/send-once'
 import { DistrictField } from '@/lists/district-field'
 
 export const Route = createFileRoute('/_app/admin/charities/$charityId/edit')({
@@ -59,7 +60,7 @@ function EditCharityPage() {
     defaultValues: toValues(charity),
     validators: { onSubmit: charitySchema },
     // The failure is shown from save.error
-    onSubmit: ({ value }) => save.mutateAsync(value).catch(() => undefined),
+    onSubmit: sendOnce((value) => save.mutateAsync(value)),
   })
 
   return (
