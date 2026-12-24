@@ -1,4 +1,4 @@
-import { Menu } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { Dialog } from 'radix-ui'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -33,6 +33,16 @@ export function MobileMenu() {
           className="fixed inset-y-0 start-0 z-50 w-65 max-w-[85vw] shadow-xl duration-200 outline-none data-open:animate-in data-closed:animate-out ltr:data-open:slide-in-from-left ltr:data-closed:slide-out-to-left rtl:data-open:slide-in-from-right rtl:data-closed:slide-out-to-right shell:hidden"
         >
           <Dialog.Title className="sr-only">{t('layout.mainMenu')}</Dialog.Title>
+          <Dialog.Close asChild>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute end-2 top-2 text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+              aria-label={t('layout.closeMenu')}
+            >
+              <X className="size-5" />
+            </Button>
+          </Dialog.Close>
           <SidebarContent onNavigate={() => setOpen(false)} />
         </Dialog.Content>
       </Dialog.Portal>

@@ -92,6 +92,14 @@ describe('login', () => {
   })
 })
 
+it('closes the phone menu with its button', async () => {
+  stubApi(makeUser('super_admin'))
+  open('/admin')
+  fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
+  fireEvent.click(await screen.findByRole('button', { name: 'Close menu' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+})
+
 describe('session', () => {
   it('changes a temporary password and enters the app', async () => {
     const server = stubApi(makeUser('super_admin', { mustChangePassword: true }))
