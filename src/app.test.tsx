@@ -49,6 +49,16 @@ describe('guards', () => {
   })
 })
 
+it('takes the keyboard past the menu', async () => {
+  stubApi(makeUser('super_admin'))
+  const app = open('/admin')
+  const skip = await screen.findByRole('link', { name: 'Skip to content' })
+  expect(document.querySelector('a, button')).toBe(skip)
+  fireEvent.click(skip)
+  expect(screen.getByRole('main')).toHaveFocus()
+  expect(app.path()).toBe('/admin')
+})
+
 describe('login', () => {
   const fill = (username: string, password: string) => {
     fireEvent.change(screen.getByLabelText('Username'), { target: { value: username } })

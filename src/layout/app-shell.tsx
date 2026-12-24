@@ -33,6 +33,8 @@ function useHeading(user: CurrentUser) {
   }
 }
 
+const MAIN_ID = 'main'
+
 /** The menu and header stay put; only the content below the header scrolls. */
 export function AppShell() {
   const { t } = useTranslation()
@@ -45,6 +47,17 @@ export function AppShell() {
   }, [title, app])
   return (
     <div className="flex h-dvh overflow-hidden print:block print:h-auto print:overflow-visible">
+      <a
+        href={`#${MAIN_ID}`}
+        className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:font-semibold focus:text-primary-foreground print:hidden"
+        onClick={(e) => {
+          // Not through the address: the router would take it for a new page
+          e.preventDefault()
+          document.getElementById(MAIN_ID)?.focus()
+        }}
+      >
+        {t('layout.skip')}
+      </a>
       <aside className="hidden w-65 shrink-0 shell:block print:hidden">
         <SidebarContent />
       </aside>
@@ -69,7 +82,11 @@ export function AppShell() {
           data-scroll-restoration-id={CONTENT_ID}
           className="relative flex min-h-0 flex-1 flex-col overflow-y-auto [scrollbar-gutter:stable] print:block print:overflow-visible"
         >
-          <main className="flex w-full max-w-350 flex-[1_0_auto] flex-col gap-4 p-4 shell:gap-6 shell:p-8 print:block print:max-w-none print:p-0">
+          <main
+            id={MAIN_ID}
+            tabIndex={-1}
+            className="flex w-full max-w-350 flex-[1_0_auto] flex-col gap-4 p-4 shell:gap-6 shell:p-8 print:block print:max-w-none print:p-0 outline-none"
+          >
             <Outlet />
           </main>
         </div>

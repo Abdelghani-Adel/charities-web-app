@@ -38,6 +38,7 @@
   },
   "layout": {
     "mainMenu": "Main menu",
+    "skip": "Skip to content",
     "openMenu": "Open menu",
     "userMenu": "User menu"
   },
