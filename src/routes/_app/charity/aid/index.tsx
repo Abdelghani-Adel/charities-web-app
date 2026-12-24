@@ -72,7 +72,7 @@ function AidPage() {
 
   return (
     <>
-      <div className="flex flex-col gap-3 shell:flex-row shell:items-center shell:justify-between">
+      <div className="flex flex-col gap-3 shell:flex-row shell:items-start shell:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <NativeSelect
             className="sm:w-44"
