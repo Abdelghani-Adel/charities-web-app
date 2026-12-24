@@ -60,6 +60,20 @@ it('compares the figures with the period before, and shows the months', async ()
   await waitFor(() => expect(app.path()).toContain('chart=money'))
 })
 
+it('says when the dates are the wrong way round', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  const none = { times: 0, money: 0, people: 0, overridden: 0 }
+  for (const asked of ['from=2026-12-20&to=2026-12-01', 'from=2026-12-20&to=2026-12-20&compareFrom=2026-12-19&compareTo=2026-12-19'])
+    server.handlers[`/api/reports/charity?${asked}`] = () =>
+      json(200, { figures: none, categories: [], months: [] })
+  const app = open('/charity/reports?period=custom&from=2026-12-20&to=2026-12-01')
+  await screen.findByText(/^The From date is after the To date/)
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-12-20' } })
+  await waitFor(() => expect(screen.queryByText(/^The From date is after/)).not.toBeInTheDocument())
+  // Written a moment later; it must not reach the next test's address
+  await waitFor(() => expect(app.path()).toContain('to=2026-12-20'))
+})
+
 it('lists the first ten people, then all, and prints every row', async () => {
   const server = stubApi(makeUser('charity_employee'))
   const asked: string[] = []
@@ -80,7 +94,7 @@ it('lists the first ten people, then all, and prints every row', async () => {
   expect(rowNames()).toHaveLength(10)
   fireEvent.click(screen.getByRole('button', { name: 'Money (EGP)' }))
   await waitFor(() => expect(asked).toContain('sort=-money&page=1'))
-  expect(app.path()).toContain('sort=-money')
+  await waitFor(() => expect(app.path()).toContain('sort=-money'))
 
   fireEvent.click(screen.getByRole('button', { name: 'Print / save as PDF' }))
   await waitFor(() => expect(printed).toHaveBeenCalledTimes(1))
