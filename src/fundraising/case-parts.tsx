@@ -42,7 +42,11 @@ export function CaseProgress({ item, large = false }: { item: FundraisingCase; l
     <div className="flex flex-col gap-2">
       <div aria-hidden className={cn('rounded-full bg-muted', large ? 'h-3.5' : 'h-2')}>
         <div
-          className="h-full rounded-full bg-primary"
+          className={cn(
+            'h-full rounded-full bg-primary',
+            // On the campaign's own page a new contribution is seen arriving. Lists stay still
+            large && 'transition-[width] duration-400 ease-[cubic-bezier(0.23,1,0.32,1)]',
+          )}
           style={{ width: `${Math.min(percent, 100)}%` }}
         />
       </div>
