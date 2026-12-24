@@ -243,6 +243,8 @@ it('shows possible matches and needs a note to reject', async () => {
   server.handlers['/api/indigent-requests?status=pending&page=1'] = () => requestPage()
   const app = open('/admin/inbox/r1')
   await screen.findByRole('link', { name: 'فتحي عبد الرحمن' })
+  // An Arabic name must not turn the date beside it around
+  screen.getByText(/Sent by \u2068منى سعيد\u2069, 20 Dec 2026/)
   await click('Reject')
   await screen.findByText('Write the reason so the charity knows what to do.')
   expect(sent).toHaveLength(0)
