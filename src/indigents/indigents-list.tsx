@@ -178,7 +178,9 @@ export function IndigentsList({
                   </TableHead>
                 )}
                 {COLUMNS.map((key) => (
-                  <TableHead key={key}>{t(`indigents.fields.${key}`)}</TableHead>
+                  <TableHead key={key} className={key === 'fullName' ? undefined : 'max-sm:hidden'}>
+                    {t(`indigents.fields.${key}`)}
+                  </TableHead>
                 ))}
               </TableRow>
             </TableHeader>
@@ -196,7 +198,7 @@ export function IndigentsList({
                       />
                     </TableCell>
                   )}
-                  <TableCell className="font-semibold">
+                  <TableCell className="font-semibold max-sm:whitespace-normal">
                     {linkTo ? (
                       <Link {...linkTo(person.id)} className="text-primary hover:underline">
                         {person.fullName}
@@ -204,13 +206,24 @@ export function IndigentsList({
                     ) : (
                       <label htmlFor={`select-${person.id}`}>{person.fullName}</label>
                     )}
+                    {/* The other columns do not fit a phone, and a warning must not be off screen */}
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-muted-foreground sm:hidden">
+                      <bdi>{person.nationalId}</bdi>
+                      {person.district && <span>{localName(person.district)}</span>}
+                      {person.status !== 'active' && <IndigentStatusBadge status={person.status} />}
+                      {person.isFlagged && <FlagBadge />}
+                    </div>
                   </TableCell>
-                  <TableCell>
+                  <TableCell className="max-sm:hidden">
                     <bdi>{person.nationalId}</bdi>
                   </TableCell>
-                  <TableCell>{person.types.map(localName).join(t('common.comma')) || '—'}</TableCell>
-                  <TableCell>{person.district ? localName(person.district) : '—'}</TableCell>
-                  <TableCell className="space-x-2">
+                  <TableCell className="max-sm:hidden">
+                    {person.types.map(localName).join(t('common.comma')) || '—'}
+                  </TableCell>
+                  <TableCell className="max-sm:hidden">
+                    {person.district ? localName(person.district) : '—'}
+                  </TableCell>
+                  <TableCell className="space-x-2 max-sm:hidden">
                     <IndigentStatusBadge status={person.status} />
                     {person.isFlagged && <FlagBadge />}
                   </TableCell>
