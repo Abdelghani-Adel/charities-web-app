@@ -153,6 +153,7 @@
         "pending": "A request for this National ID is already under review."
       },
       "request": "This request has already been decided or changed. Reload the page to see it.",
+      "unitType": "Aid or a distribution already uses this category, so how it is measured cannot change. Add a new category instead.",
       "listName": "This name is already on the list.",
       "listChoice": "An area or type you chose is no longer on offer. Reload the page and choose again.",
       "aidCategory": "This aid category is no longer on offer. Reload the page and choose again.",
@@ -616,6 +617,7 @@
       "aid": "Aid records",
       "status": "Status"
     },
+    "unitFixed": "Fixed, because aid was recorded with it. For another unit, add a new category.",
     "offeredInForms": "Offered in forms",
     "offHint": "When off, it is no longer offered, but it stays on the records that have it.",
     "daysHint": "For warning when someone received the same category within this many days.",

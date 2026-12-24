@@ -107,3 +107,24 @@ it('gives an admin the permission to manage lists', async () => {
     expect(sent).toEqual({ permissions: ['charities.manage', 'lists.manage'] }),
   )
 })
+
+it('fixes the unit of a category once aid was recorded with it', async () => {
+  const server = stubApi(makeUser('super_admin'))
+  const [money] = lists.aidCategories
+  const names = { nameAr: 'طعام', nameEn: 'Food' }
+  server.handlers['/api/lists'] = () =>
+    json(200, {
+      ...lists,
+      aidCategories: [
+        { ...money, uses: { aid: 3 } },
+        { ...money, ...names, id: 'a2', uses: { aid: 0 } },
+      ],
+    })
+  open('/admin/lists')
+  await openTab('Aid categories (2)')
+  await click(`Edit ${money.nameAr}`)
+  expect(screen.getByLabelText(/^Measured in/)).toBeDisabled()
+  await click('Cancel')
+  await click('Edit طعام')
+  expect(screen.getByLabelText(/^Measured in/)).toBeEnabled()
+})

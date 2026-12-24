@@ -48,6 +48,8 @@ export function ListItemDialog({
   const queryClient = useQueryClient()
   const isAid = list === 'aidCategories'
   const aid = item && 'unitType' in item ? item : undefined
+  // Correcting aid already recorded would read its value in the new unit
+  const unitFixed = !!aid?.uses?.aid
   const save = useAction({
     run: async ({ days, unitType, ...values }: z.infer<typeof schema>) => {
       const body = isAid
@@ -104,11 +106,16 @@ export function ListItemDialog({
         <>
           <form.Field name="unitType">
             {(field) => (
-              <FieldFrame label={t('lists.columns.unitType')} required>
+              <FieldFrame
+                label={t('lists.columns.unitType')}
+                hint={unitFixed ? t('lists.unitFixed') : undefined}
+                required
+              >
                 {(control) => (
                   <NativeSelect
                     {...control}
                     name="unitType"
+                    disabled={unitFixed}
                     value={field.state.value}
                     onChange={(e) => field.handleChange(e.target.value as UnitType)}
                   >
