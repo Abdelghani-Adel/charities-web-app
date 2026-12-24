@@ -8,7 +8,7 @@ import { aidKey } from '@/aid/api'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
-import type { IndigentFilters } from '@/indigents/api'
+import { type IndigentFilters, registryKey } from '@/indigents/api'
 import { IndigentsList } from '@/indigents/indigents-list'
 import { NationalIdResult } from '@/indigents/national-id-result'
 import { errorKey } from '@/lib/error-key'
@@ -34,7 +34,11 @@ export function PickPeople({ id }: { id: string }) {
           already: formatNumber(already),
         }),
       )
-      return queryClient.invalidateQueries({ queryKey: aidKey })
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: aidKey }),
+        // The list says who is on it now
+        queryClient.invalidateQueries({ queryKey: registryKey }),
+      ])
     },
     onError: (error) => toast.error(t(errorKey(error))),
     onSettled: () => setAsking(undefined),
@@ -56,6 +60,7 @@ export function PickPeople({ id }: { id: string }) {
       </p>
       <IndigentsList
         selection={{
+          distributionId: id,
           has: (one) => chosen.has(one),
           onChange: (people, on) => {
             const next = new Set(chosen)

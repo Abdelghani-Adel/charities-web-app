@@ -200,6 +200,39 @@ it('creates a distribution, then fills its list by filter', async () => {
   expect(added).toEqual({ q: '', districtId: 'd1' })
 })
 
+it('marks who is on the distribution already, and leaves them out of the choice', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution())
+  let asked: unknown
+  const onIt = new Set(['p1'])
+  server.handlers['POST /api/indigents/search'] = (body) => {
+    asked = body
+    return listOf(
+      ['p1', 'p2'].map((id) => ({
+        ...listed(id, id === 'p1' ? 'سعيد' : 'هدى').indigent,
+        birthDate: '1985-03-12',
+        gender: 'male',
+        types: [],
+        listed: onIt.has(id),
+      })),
+    )
+  }
+  let added: unknown
+  server.handlers[`POST ${path}/people`] = (body) => {
+    added = body
+    onIt.add('p2')
+    return json(200, { added: 1, already: 0 })
+  }
+  open(`/charity/distributions/${ID}/people`)
+  expect(await screen.findByRole('checkbox', { name: 'سعيد' })).toBeDisabled()
+  expect(asked).toMatchObject({ distributionId: ID })
+  expect(screen.getAllByText('On the list')).toHaveLength(1)
+  await click('Select everyone on this page', 'checkbox')
+  await click('Add those chosen (1)')
+  await waitFor(() => expect(added).toEqual({ indigentIds: ['p2'] }))
+  await waitFor(() => expect(screen.getAllByText('On the list')).toHaveLength(2))
+})
+
 it('enters a paper list with the day people came', async () => {
   const server = stubApi(makeUser('charity_employee'))
   const days = [
