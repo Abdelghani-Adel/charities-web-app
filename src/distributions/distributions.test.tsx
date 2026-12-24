@@ -93,7 +93,7 @@ it('marks people with one tap, asking for a reason only after a warning', async 
   await screen.findByText(/marked by منى/)
   expect(screen.queryByRole('button', { name: 'Mark سعيد as received' })).not.toBeInTheDocument()
   // A mistake is undone by cancelling the aid
-  screen.getByRole('button', { name: 'Cancel' })
+  screen.getByRole('button', { name: 'Undo receipt' })
   // Preparing is for the owner
   expect(screen.queryByRole('tab')).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Edit' })).not.toBeInTheDocument()
@@ -107,6 +107,27 @@ it('marks people with one tap, asking for a reason only after a warning', async 
   fireEvent.click(dialog.getByRole('button', { name: 'Mark as received' }))
   await waitFor(() => expect(screen.getAllByText(/marked by منى/)).toHaveLength(2))
   expect(reasons).toEqual([undefined, 'Large family'])
+})
+
+it('says that undoing a receipt puts the person back on the list', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  const own = { ...given, id: 'n1', charity: { id: 'c1', nameAr: 'جمعية الخير', nameEn: null } }
+  let received: Listed['received'] = { at: '2026-12-20T10:00:00Z', by: 'منى', aid: own }
+  server.handlers[path] = () => json(200, distribution())
+  server.handlers[`POST ${path}/people/search`] = () => listOf([listed('p1', 'سعيد', { received })])
+  let sent: unknown
+  server.handlers['POST /api/aid/n1/cancel'] = (body) => {
+    sent = body
+    received = null
+    return noContent()
+  }
+  open(`/charity/distributions/${ID}`)
+  await click('Undo receipt')
+  const dialog = within(await screen.findByRole('dialog'))
+  dialog.getByText(/the person goes back to those who have not received/)
+  fireEvent.click(dialog.getByRole('button', { name: 'Undo receipt' }))
+  await screen.findByRole('button', { name: 'Mark سعيد as received' })
+  expect(sent).toEqual({ reason: 'Marked as received by mistake' })
 })
 
 it('shows that a colleague was faster', async () => {
