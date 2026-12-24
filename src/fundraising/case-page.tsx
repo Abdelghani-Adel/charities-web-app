@@ -11,7 +11,7 @@ import { formatDate, formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { caseQuery, isRunning } from './api'
 import { CaseActions } from './case-actions'
-import { CaseProgress, CaseStatusBadge, OverdueBadge } from './case-parts'
+import { caseMorph, CaseProgress, CaseStatusBadge, DeadlineBadge } from './case-parts'
 import { ContributionsTable } from './contributions-table'
 
 /** One case with its contributions. The same for both sides of the app. */
@@ -22,13 +22,13 @@ export function CasePage({ id }: { id: string }) {
   const running = isRunning(item)
   return (
     <>
-      <PageHeader title={item.title} back={{ to: `/${area}/fundraising` }}>
-        <OverdueBadge item={item} />
+      <PageHeader title={item.title} back={{ to: `/${area}/fundraising`, viewTransition: { types: ['back'] } }}>
+        <DeadlineBadge item={item} />
         <CaseStatusBadge status={item.status} />
       </PageHeader>
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_18rem] shell:gap-6">
         <div className="flex min-w-0 flex-col gap-4 shell:gap-6">
-          <Card>
+          <Card style={caseMorph(id)}>
             <CardContent className="flex flex-col gap-4">
               <p className="text-muted-foreground">
                 {[

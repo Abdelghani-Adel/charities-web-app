@@ -72,6 +72,23 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Not reached by the selectors above */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Moving between a list and one of its records (links with `viewTransition`). What scrolled under the
+   header stays under it */
+::view-transition-group(header) {
+  z-index: 1;
+}
+/* The old page is gone before the new one has settled, so their texts are not read through each other */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 120ms;
 }
 
 /* Colours come from the prototype (assets/styles.css), which match the Figma variables. Light theme only. */
@@ -129,6 +146,26 @@
     position: absolute;
     inset: -0.875rem;
   }
+}
+
+/* A campaign's card grows into its page and shrinks back. The text keeps its size, so it is never stretched */
+::view-transition-group(.case) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+:active-view-transition-type(back)::view-transition-group(.case) {
+  animation-duration: 180ms;
+}
+::view-transition-old(.case),
+::view-transition-new(.case) {
+  height: 100%;
+  overflow: clip;
+  object-fit: none;
+  object-position: top left;
+}
+[dir='rtl']::view-transition-old(.case),
+[dir='rtl']::view-transition-new(.case) {
+  object-position: top right;
 }
 
 @layer base {
