@@ -42,6 +42,17 @@ it('lets an owner manage employees and their passwords, but not their own accoun
   expect((await rowOf('Ahmed')).queryByRole('button')).not.toBeInTheDocument()
 })
 
+it('gives the keyboard back to the button that opened a dialog', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({})])
+  open('/charity/employees')
+  const opener = await screen.findByRole('button', { name: 'Add employee' })
+  opener.focus()
+  fireEvent.click(opener)
+  fireEvent.keyDown(await screen.findByRole('dialog'), { key: 'Escape' })
+  await waitFor(() => expect(opener).toHaveFocus())
+})
+
 it('adds an employee and shows them in the list', async () => {
   const server = stubApi(makeUser('charity_owner'))
   let users = [account({})]
