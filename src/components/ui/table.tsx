@@ -7,7 +7,7 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className="@container relative w-full overflow-x-auto"
     >
       <table
         data-slot="table"
@@ -77,7 +77,7 @@ function TableHead({ className, ...props }: React.ComponentProps<"th">) {
   )
 }
 
-function TableCell({ className, ...props }: React.ComponentProps<"td">) {
+function TableCell({ className, children, ...props }: React.ComponentProps<"td">) {
   return (
     <td
       data-slot="table-cell"
@@ -86,7 +86,14 @@ function TableCell({ className, ...props }: React.ComponentProps<"td">) {
         className
       )}
       {...props}
-    />
+    >
+      {/* What an empty table says: in the middle of what is seen of it, not of its whole width */}
+      {props.colSpan ? (
+        <div className="sticky start-6 w-[calc(100cqw-3rem)]">{children}</div>
+      ) : (
+        children
+      )}
+    </td>
   )
 }
 
