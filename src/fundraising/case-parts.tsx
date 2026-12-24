@@ -82,7 +82,11 @@ export function CaseProgress({ item, large = false }: { item: FundraisingCase; l
       )}
       <div aria-hidden className={cn('rounded-full bg-muted', large ? 'h-3.5' : 'h-2.5')}>
         <div
-          className={cn('h-full rounded-full', percent >= 100 ? 'bg-success' : 'bg-primary')}
+          className={cn(
+            'h-full rounded-full',
+            percent >= 100 ? 'bg-success' : 'bg-primary',
+            large && 'transition-[width] duration-400 ease-[cubic-bezier(0.23,1,0.32,1)]',
+          )}
           style={{ width: `${Math.min(percent, 100)}%` }}
         />
       </div>
