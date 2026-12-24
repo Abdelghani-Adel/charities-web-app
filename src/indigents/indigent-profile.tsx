@@ -18,6 +18,7 @@ import { indigentQuery } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
 import { EditNotices } from './edit-notice'
 import { IndigentFacts } from './indigent-facts'
+import { PersonName } from './person-name'
 import { ProfileActions } from './profile-actions'
 
 const FACTS = {
@@ -41,7 +42,10 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   const { data: person } = useSuspenseQuery(indigentQuery(id))
   return (
     <>
-      <PageHeader title={person.fullName} back={back}>
+      <PageHeader
+        title={<PersonName person={person} />}
+        back={{ ...back, viewTransition: true }}
+      >
         <ProfileActions person={person} onReported={() => setTab('reports')} />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
