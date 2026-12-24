@@ -182,7 +182,6 @@
     "tooMuch": "This is more than the most allowed.",
     "decimals": "Use at most two decimals.",
     "year": "Check the year.",
-    "consent": "The person must agree before you can add them.",
     "reviewNote": "Write the reason so the charity knows what to do.",
     "file": {
       "missing": "Choose a file.",
@@ -392,7 +391,6 @@
       "dependentsCount": "Dependents",
       "occupation": "Occupation",
       "needsDescription": "Needs",
-      "consentGiven": "Agreed to share data",
       "status": "Status",
       "types": "Type"
     },
@@ -406,8 +404,7 @@
       "otherPhone": "Another phone",
       "address": "Address details",
       "dependentsCount": "Number of dependents",
-      "occupation": "Occupation",
-      "consent": "I confirm that this person agreed to share their data with the charities registered on the platform, in line with the personal data protection law."
+      "occupation": "Occupation"
     },
     "anyType": "Any type",
     "anyArea": "Any area",
@@ -548,7 +545,6 @@
     "charityHint": "Shown on each person's file.",
     "noCharity": "None",
     "checking": "Checking the file",
-    "consent": "I confirm that everyone in this file agreed to share their data with the charities registered on the platform, in line with the personal data protection law.",
     "submit_one": "Add {{shown}} person",
     "submit_other": "Add {{shown}} people",
     "done_one": "{{shown}} person was added to the shared list.",
@@ -1082,7 +1078,6 @@
       "dependentsCount": "Dependents",
       "occupation": "Occupation",
       "needsDescription": "Needs",
-      "consentGiven": "Consent to share data",
       "status": "Status",
       "source": "Source",
       "nameAr": "Name (Arabic)",

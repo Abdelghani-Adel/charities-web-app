@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient, useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { CircleCheck, Download, Loader2, TriangleAlert, Upload } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { requireAny } from '@/auth/access'
 import { charityOptionsQuery } from '@/charities/api'
@@ -31,8 +31,6 @@ function ImportPage() {
   const { data: charities } = useSuspenseQuery(charityOptionsQuery)
   const [file, setFile] = useState<File>()
   const [charityId, setCharityId] = useState('')
-  const [consent, setConsent] = useState(false)
-  const consentId = useId()
   const check = useMutation({ mutationFn: checkImport })
   const run = useMutation({
     mutationFn: (chosen: File) => runImport(chosen, charityId),
@@ -60,7 +58,6 @@ function ImportPage() {
               run.reset()
               check.reset()
               setFile(undefined)
-              setConsent(false)
             }}
           >
             {t('import.another')}
@@ -148,28 +145,14 @@ function ImportPage() {
       )}
       {check.data && <ImportReport result={check.data} />}
       {file && accepted > 0 && (
-        <Card>
-          <CardContent className="flex flex-col gap-4">
-            <label htmlFor={consentId} className="flex items-start gap-3">
-              <input
-                id={consentId}
-                type="checkbox"
-                className="mt-1 size-4 shrink-0 accent-primary"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              <span>{t('import.consent')}</span>
-            </label>
-            <Button
-              className="self-start"
-              disabled={!consent || run.isPending}
-              onClick={() => run.mutate(file)}
-            >
-              {run.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Upload />}
-              {t('import.submit', { count: accepted, shown: formatNumber(accepted) })}
-            </Button>
-          </CardContent>
-        </Card>
+        <Button
+          className="self-start"
+          disabled={run.isPending}
+          onClick={() => run.mutate(file)}
+        >
+          {run.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Upload />}
+          {t('import.submit', { count: accepted, shown: formatNumber(accepted) })}
+        </Button>
       )}
     </>
   )

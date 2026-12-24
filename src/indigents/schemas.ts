@@ -39,7 +39,6 @@ export const indigentSchema = z.object({
   dependentsCount,
   occupation: optionalText(100),
   needsDescription: optionalText(2000),
-  consentGiven: z.boolean().refine((v) => v, 'validation.consent'),
   /** These two belong to edits only */
   status: z.string(),
   reason: z.string(),
@@ -58,7 +57,6 @@ export const emptyIndigent: IndigentValues = {
   dependentsCount: '',
   occupation: '',
   needsDescription: '',
-  consentGiven: false,
   status: '',
   reason: '',
 }
@@ -72,7 +70,6 @@ export const editSchema = (before: IndigentValues, reasonRequired: boolean) =>
     phone: before.phone ? phone : z.union([z.literal(''), phone], 'validation.phone'),
     districtId: before.districtId ? requiredText(36) : z.string(),
     typeIds: before.typeIds.length ? indigentSchema.shape.typeIds : z.array(z.string()),
-    consentGiven: z.boolean(),
     reason: reasonRequired ? requiredText(1000) : z.string(),
   })
 
@@ -100,7 +97,6 @@ export const toValues = (body: IndigentBody): IndigentValues => ({
   dependentsCount: body.dependentsCount?.toString() ?? '',
   occupation: body.occupation ?? '',
   needsDescription: body.needsDescription ?? '',
-  consentGiven: body.consentGiven,
   status: '',
   reason: '',
 })
@@ -119,7 +115,7 @@ export const toEditValues = (
   return { ...toValues(body), status, reason: request?.reason ?? '' }
 }
 
-export const sameValue = (a: string | boolean | string[], b: string | boolean | string[]) =>
+export const sameValue = (a: string | string[], b: string | string[]) =>
   Array.isArray(a) && Array.isArray(b)
     ? a.length === b.length && a.every((one) => b.includes(one))
     : a === b
@@ -127,7 +123,7 @@ export const sameValue = (a: string | boolean | string[], b: string | boolean | 
 /** Only what differs from the person's present values, so nothing else is overwritten. */
 export function toChanges(values: IndigentValues, person: Indigent): IndigentChanges {
   const before = toEditValues(person)
-  const { consentGiven: _, ...body } = toBody(values)
+  const body = toBody(values)
   const all: IndigentChanges = {
     ...body,
     // The form shows two phones; any others stay

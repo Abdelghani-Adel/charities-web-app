@@ -40,13 +40,12 @@ export interface IndigentBody {
   dependentsCount: number | null
   occupation?: string | null
   needsDescription?: string | null
-  consentGiven: boolean
 }
 
 export type IndigentData = IndigentBody & Pick<IndigentRow, 'birthDate' | 'gender' | 'district' | 'types'>
 
 /** What an edit may change. Only the fields that change are sent; an empty one is null. */
-export type IndigentChanges = Partial<Omit<IndigentBody, 'consentGiven'> & { status: IndigentStatus }>
+export type IndigentChanges = Partial<IndigentBody & { status: IndigentStatus }>
 
 /** An edit request that is not decided yet */
 export interface OpenEdit {
@@ -215,7 +214,7 @@ export const checkImport = (file: File) =>
   api.post<ImportResult>('/indigents/import/check', fileForm(file))
 
 export const runImport = (file: File, charityId: string) =>
-  api.post<ImportResult>('/indigents/import', fileForm(file, { charityId, consentGiven: 'true' }))
+  api.post<ImportResult>('/indigents/import', fileForm(file, { charityId }))
 
 /** Everything for a person's printed report, not paged. */
 export const indigentReportQuery = (
