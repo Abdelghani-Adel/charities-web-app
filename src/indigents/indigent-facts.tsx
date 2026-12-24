@@ -1,7 +1,7 @@
 import { cn } from 'cn'
 import type { TFunction } from 'i18next'
 import { useTranslation } from 'react-i18next'
-import { formatDay, formatNumber } from '@/lib/format'
+import { formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { ageOn } from '@/lib/national-id'
 import type { EditSide, IndigentData } from './api'
@@ -20,8 +20,6 @@ const FACTS = [
   'address',
   'dependentsCount',
   'occupation',
-  'monthlyIncome',
-  'healthConditions',
   'needsDescription',
   'consentGiven',
 ] as const
@@ -51,10 +49,6 @@ function factText(t: TFunction, fact: Fact, data: Facts): string | null | undefi
       return data.district && localName(data.district)
     case 'dependentsCount':
       return data.dependentsCount?.toString()
-    case 'monthlyIncome':
-      return data.monthlyIncome == null
-        ? null
-        : t('common.egp', { amount: formatNumber(data.monthlyIncome) })
     case 'consentGiven':
       return t(data.consentGiven ? 'common.yes' : 'common.no')
     case 'status':

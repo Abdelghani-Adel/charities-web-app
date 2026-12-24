@@ -42,7 +42,6 @@ const request: AddRequest = {
     types: [{ id: 't1', nameAr: 'أرامل', nameEn: 'Widows' }],
     maritalStatus: 'widowed',
     dependentsCount: 3,
-    monthlyIncome: 1200,
     consentGiven: true,
   },
   similar: [{ id: 'p1', fullName: 'فتحي عبد الرحمن', nationalId: ID, reason: 'phone' }],
@@ -69,7 +68,6 @@ const saeed: Indigent = {
   types: [{ id: 't1', nameAr: 'أرامل', nameEn: 'Widows' }],
   maritalStatus: 'married',
   dependentsCount: 4,
-  monthlyIncome: 2500,
   consentGiven: true,
   createdAt: '2026-12-20T10:00:00Z',
   updatedAt: '2026-12-20T10:00:00Z',
@@ -82,11 +80,11 @@ const editRequest: EditRequest = {
   type: 'edit',
   indigentId: 'p1',
   fullName: person.fullName,
-  fields: ['monthlyIncome', 'typeIds', 'address'],
+  fields: ['dependentsCount', 'typeIds', 'address'],
   reason: 'Lost his job',
-  before: { monthlyIncome: 2500, typeIds: ['t1'], types: saeed.types, address: null },
+  before: { dependentsCount: 4, typeIds: ['t1'], types: saeed.types, address: null },
   after: {
-    monthlyIncome: 1800,
+    dependentsCount: 2,
     typeIds: ['t2'],
     types: [{ id: 't2', nameAr: 'غارمين', nameEn: 'Debtors' }],
     address: 'شارع النصر',
@@ -161,7 +159,7 @@ it('goes from an unknown National ID to a request for review', async () => {
   type(/^Area/, 'd1')
   fireEvent.click(screen.getByRole('checkbox', { name: 'Widows' }))
   fireEvent.click(screen.getByRole('checkbox', { name: 'Debtors' }))
-  type(/Monthly income/, '١٬٢٠٠')
+  type(/^Number of dependents/, '٣')
   fireEvent.click(screen.getByRole('checkbox', { name: /agree/i }))
   await click('Send for review')
   await screen.findByText('A request for this National ID is already under review.')
@@ -173,8 +171,7 @@ it('goes from an unknown National ID to a request for review', async () => {
     districtId: 'd1',
     typeIds: ['t1', 't2'],
     maritalStatus: null,
-    dependentsCount: null,
-    monthlyIncome: 1200,
+    dependentsCount: 3,
     consentGiven: true,
   })
 })
@@ -308,7 +305,7 @@ it('shows a reviewer the old and new values side by side', async () => {
     return json(200, { indigentId: 'p1' })
   }
   const app = open('/admin/inbox')
-  await screen.findByText('Monthly income, Type, Address')
+  await screen.findByText('Dependents, Type, Address')
   type(/^Request type/, 'edit')
   await waitFor(() => expect(app.path()).toBe('/admin/inbox?type=edit'))
   await click('سعيد إبراهيم', 'link')
@@ -316,7 +313,7 @@ it('shows a reviewer the old and new values side by side', async () => {
   const rows = screen.getAllByRole('row').map((row) => row.textContent)
   expect(rows).toEqual([
     'FieldCurrent valueProposed value',
-    'Monthly incomeEGP 2,500EGP 1,800',
+    'Dependents42',
     'TypeWidowsDebtors',
     'Address—شارع النصر',
   ])
@@ -344,7 +341,7 @@ it('lets a charity complete a returned edit', async () => {
   await waitFor(() => expect(app.path()).toBe('/charity/requests'))
   expect(sent).toEqual({
     reason: 'Lost his job',
-    changes: { monthlyIncome: 1800, typeIds: ['t2'], address: 'شارع البحر' },
+    changes: { dependentsCount: 2, typeIds: ['t2'], address: 'شارع البحر' },
   })
 })
 

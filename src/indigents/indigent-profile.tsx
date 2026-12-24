@@ -32,8 +32,6 @@ const FACTS = {
     'address',
     'dependentsCount',
     'occupation',
-    'monthlyIncome',
-    'healthConditions',
     'needsDescription',
   ],
 } as const

@@ -39,8 +39,6 @@ export interface IndigentBody {
   maritalStatus: MaritalStatus | null
   dependentsCount: number | null
   occupation?: string | null
-  monthlyIncome: number | null
-  healthConditions?: string | null
   needsDescription?: string | null
   consentGiven: boolean
 }

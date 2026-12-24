@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { amount, optionalText, phone as anyPhone, requiredText } from '@/lib/fields'
+import { optionalText, phone as anyPhone, requiredText } from '@/lib/fields'
 import { cleanNationalId, readNationalId } from '@/lib/national-id'
 import { toLatinDigits, toNumber } from '@/lib/text'
 import type { Indigent, IndigentBody, IndigentChanges, IndigentStatus, MaritalStatus } from './api'
@@ -16,16 +16,15 @@ const phone = anyPhone.refine((v) => {
   return !v || /^\+?\d{5,15}$/.test(digits)
 }, 'validation.phone')
 
-/** A number typed as text; empty is allowed. */
-const optionalNumber = (max: number, message: string, whole = false) =>
-  z
-    .string()
-    .trim()
-    .refine((v) => {
-      if (!v) return true
-      const n = toNumber(v)
-      return n >= 0 && n <= max && (!whole || Number.isInteger(n))
-    }, message)
+/** A whole number typed as text; empty is allowed. */
+const dependentsCount = z
+  .string()
+  .trim()
+  .refine((v) => {
+    if (!v) return true
+    const n = toNumber(v)
+    return n >= 0 && n <= 50 && Number.isInteger(n)
+  }, 'validation.dependents')
 
 /** Same rules as the API (backend-core: indigents/indigents.schemas.ts), with messages. */
 export const indigentSchema = z.object({
@@ -37,10 +36,8 @@ export const indigentSchema = z.object({
   districtId: requiredText(36),
   typeIds: z.array(z.string()).min(1, 'validation.types'),
   address: optionalText(300),
-  dependentsCount: optionalNumber(50, 'validation.dependents', true),
+  dependentsCount,
   occupation: optionalText(100),
-  monthlyIncome: amount(0, 9_999_999),
-  healthConditions: optionalText(1000),
   needsDescription: optionalText(2000),
   consentGiven: z.boolean().refine((v) => v, 'validation.consent'),
   /** These two belong to edits only */
@@ -60,8 +57,6 @@ export const emptyIndigent: IndigentValues = {
   address: '',
   dependentsCount: '',
   occupation: '',
-  monthlyIncome: '',
-  healthConditions: '',
   needsDescription: '',
   consentGiven: false,
   status: '',
@@ -90,7 +85,6 @@ export function toBody(all: IndigentValues): IndigentBody {
     phones: [phone, otherPhone].filter(Boolean),
     maritalStatus: (values.maritalStatus || null) as MaritalStatus | null,
     dependentsCount: number(values.dependentsCount),
-    monthlyIncome: number(values.monthlyIncome),
   }
 }
 
@@ -105,8 +99,6 @@ export const toValues = (body: IndigentBody): IndigentValues => ({
   address: body.address ?? '',
   dependentsCount: body.dependentsCount?.toString() ?? '',
   occupation: body.occupation ?? '',
-  monthlyIncome: body.monthlyIncome?.toString() ?? '',
-  healthConditions: body.healthConditions ?? '',
   needsDescription: body.needsDescription ?? '',
   consentGiven: body.consentGiven,
   status: '',

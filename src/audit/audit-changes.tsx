@@ -4,7 +4,7 @@ import { formatDay, formatNumber } from '@/lib/format'
 import { localName, type Named } from '@/lib/local-name'
 import type { AuditChange, AuditEntry } from './api'
 
-const MONEY = ['amount', 'monthlyIncome', 'targetAmount']
+const MONEY = ['amount', 'targetAmount']
 const DAYS = ['date', 'aidDate', 'incidentDate', 'deadline', 'contributionDate']
 
 /** More than this many lines start folded */

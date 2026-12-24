@@ -52,9 +52,8 @@ interface TextInput {
   name: TextName
   required?: boolean
   type?: 'tel'
-  inputMode?: 'numeric' | 'decimal'
+  inputMode?: 'numeric'
   hint?: string
-  suggestions?: readonly string[]
 }
 
 const PERSON: readonly TextInput[] = [
@@ -68,8 +67,6 @@ const SITUATION: readonly TextInput[] = [
   { name: 'address' },
   { name: 'dependentsCount', inputMode: 'numeric' },
   { name: 'occupation' },
-  { name: 'monthlyIncome', inputMode: 'decimal' },
-  { name: 'healthConditions', suggestions: ['سليم', 'مرض مزمن', 'إعاقة', 'يحتاج جراحة'] },
 ]
 
 const CHANGED = 'border-warning bg-warning-soft'
