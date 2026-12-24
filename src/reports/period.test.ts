@@ -26,6 +26,19 @@ it('compares each period with the same part of the one before', () => {
   })
 })
 
+it('takes the whole of last month, against the whole month before it', () => {
+  expect(resolvePeriod('lastMonth', open, '2026-03-31')).toEqual({
+    from: '2026-02-01',
+    to: '2026-02-28',
+    before: { from: '2026-01-01', to: '2026-01-31' },
+  })
+  expect(resolvePeriod('lastMonth', open, '2026-01-05')).toEqual({
+    from: '2025-12-01',
+    to: '2025-12-31',
+    before: { from: '2025-11-01', to: '2025-11-30' },
+  })
+})
+
 it('compares chosen dates with as many days before them', () => {
   expect(
     resolvePeriod('custom', { from: '2026-03-01', to: '2026-03-10' }, '2026-12-23').before,

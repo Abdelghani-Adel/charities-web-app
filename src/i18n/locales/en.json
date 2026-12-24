@@ -1414,6 +1414,7 @@
     "period": {
       "label": "Period",
       "month": "This month",
+      "lastMonth": "Last month",
       "3months": "Last 3 months",
       "year": "This year",
       "all": "All time",

@@ -1,5 +1,5 @@
 /** The first is the default */
-export const PERIODS = ['3months', 'month', 'year', 'all', 'custom'] as const
+export const PERIODS = ['3months', 'month', 'lastMonth', 'year', 'all', 'custom'] as const
 export type Period = (typeof PERIODS)[number]
 
 /** Two calendar days (YYYY-MM-DD), both included; either may be open. */
@@ -34,6 +34,13 @@ export function resolvePeriod(
     if (!from || !to || from > to) return { from, to }
     const [start, end] = [Date.parse(from), Date.parse(to)]
     return { from, to, before: { from: toDay(start - (end - start) - DAY), to: toDay(start - DAY) } }
+  }
+  if (period === 'lastMonth') {
+    const whole = (back: number) => ({
+      from: `${monthsBefore(today, back).slice(0, 7)}-01`,
+      to: toDay(Date.parse(`${monthsBefore(today, back - 1).slice(0, 7)}-01`) - DAY),
+    })
+    return { ...whole(1), before: whole(2) }
   }
   const months = { month: 1, '3months': 3, year: 12 }[period]
   const from =
