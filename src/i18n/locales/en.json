@@ -1322,6 +1322,8 @@
       "select": "Choose {{name}}",
       "chosen": "Chosen: {{shown}}",
       "remove": "Remove from the list",
+      "removeTitle": "Remove those chosen from the list?",
+      "removeText": "People to remove: {{shown}}. Their files stay as they are, and you can add them again.",
       "removed": "Removed from the list."
     },
     "recent": "Recently received the same",

@@ -10,6 +10,7 @@ import { aidKey } from '@/aid/api'
 import { today } from '@/aid/schemas'
 import { useUser } from '@/auth/use-user'
 import { ClearFilters } from '@/components/clear-filters'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { FormField } from '@/components/form-field'
 import { Pager } from '@/components/pager'
 import { ReasonDialog } from '@/components/reason-dialog'
@@ -263,11 +264,15 @@ function ChosenActions({
 }) {
   const { t } = useTranslation()
   const [asking, setAsking] = useState(false)
+  const [removing, setRemoving] = useState(false)
   const remove = useAction({
     run: () => removePeople(distributionId, chosen),
     refresh: aidKey,
     done: 'distributions.people.removed',
-    onDone,
+    onDone: () => {
+      setRemoving(false)
+      onDone()
+    },
   })
   const explain = useAction({
     run: (reason: string) => giveReason(distributionId, chosen, reason),
@@ -288,11 +293,20 @@ function ChosenActions({
         size="sm"
         variant="outline"
         disabled={!chosen.length || remove.isPending}
-        onClick={() => remove.mutate()}
+        onClick={() => setRemoving(true)}
       >
         <UserMinus />
         {t('distributions.people.remove')}
       </Button>
+      <ConfirmDialog
+        open={removing}
+        onOpenChange={setRemoving}
+        title={t('distributions.people.removeTitle')}
+        text={t('distributions.people.removeText', { shown: formatNumber(chosen.length) })}
+        action={t('distributions.people.remove')}
+        pending={remove.isPending}
+        onConfirm={() => remove.mutate()}
+      />
       {asking && (
         <ReasonDialog
           title={t('distributions.reason.title')}
