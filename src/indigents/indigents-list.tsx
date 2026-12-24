@@ -110,8 +110,8 @@ export function IndigentsList({
           ]}
         />
       )}
-      <div className="flex flex-col gap-3 print:hidden shell:flex-row shell:items-center shell:justify-between">
-        <div className="flex flex-1 flex-col gap-3 sm:flex-row sm:flex-wrap">
+      <div className="flex flex-col gap-3 print:hidden">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <SearchBox
             label={t('indigents.search')}
             value={q}
@@ -120,6 +120,14 @@ export function IndigentsList({
               if (page > 1) setPage(1)
             }}
           />
+          {(actions || !selection) && (
+            <div className="flex shrink-0 flex-wrap gap-2">
+              {!selection && <PrintButton list={list} />}
+              {actions}
+            </div>
+          )}
+        </div>
+        <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Filters count={count}>
             <NativeSelect
               className="sm:w-44"
@@ -185,10 +193,6 @@ export function IndigentsList({
               setFilters(null)
             }}
           />
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {!selection && <PrintButton list={list} />}
-          {actions}
         </div>
       </div>
       {error ? (

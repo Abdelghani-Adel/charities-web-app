@@ -89,7 +89,7 @@ function AidPage() {
           [t('aid.status.label'), filters.status && t(`aid.status.${filters.status}`)],
         ]}
       />
-      <div className="flex flex-col gap-3 print:hidden shell:flex-row shell:items-center shell:justify-between">
+      <div className="flex flex-col gap-3 print:hidden shell:flex-row shell:items-start shell:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Filters count={count}>
             <NativeSelect
@@ -141,7 +141,7 @@ function AidPage() {
           </Filters>
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="shrink-0 flex flex-wrap gap-2">
           <PrintButton list={list} />
           <RecordAidButton />
         </div>
