@@ -83,7 +83,9 @@ export function DistributionTotals({ item }: { item: Distribution }) {
   const last =
     item.stock === null
       ? (['given', item.given] as const)
-      : (['left', item.stock - item.given] as const)
+      : item.given > item.stock
+        ? (['over', item.given - item.stock] as const)
+        : (['left', item.stock - item.given] as const)
   return (
     <ReportTotals
       totals={[

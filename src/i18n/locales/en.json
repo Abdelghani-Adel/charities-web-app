@@ -1366,7 +1366,8 @@
       "waiting": "Not received yet",
       "absent": "Did not come",
       "given": "Handed out",
-      "left": "Left"
+      "left": "Left",
+      "over": "More than there was"
     },
     "progress": "{{received}} of {{listed}} received",
     "each": "{{value}} for each person",
