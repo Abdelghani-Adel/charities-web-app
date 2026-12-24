@@ -117,7 +117,8 @@ it('goes from an unknown National ID to a request for review', async () => {
   const searches: unknown[] = []
   server.handlers['POST /api/indigents/search'] = (body) => {
     searches.push(body)
-    return json(200, { items: body.q ? [] : [person], total: body.q ? 0 : 1, pageSize: 25 })
+    const moved = { ...person, id: 'p2', fullName: 'نادية', status: 'moved' }
+    return json(200, { items: body.q ? [] : [person, moved], total: body.q ? 0 : 2, pageSize: 25 })
   }
   const app = open('/charity/indigents')
 
@@ -125,6 +126,10 @@ it('goes from an unknown National ID to a request for review', async () => {
     'href',
     '/charity/indigents/p1',
   )
+  // Only what is out of the ordinary gets a label
+  const labels = document.querySelectorAll('td [data-slot=badge]')
+  expect(new Set([...labels].map((label) => label.textContent))).toEqual(new Set(['Moved away']))
+  screen.getByRole('cell', { name: 'Active' })
   fireEvent.change(screen.getByLabelText('Type'), { target: { value: 't2' } })
   await waitFor(() => expect(searches.at(-1)).toMatchObject({ q: '', typeId: 't2' }))
   await waitFor(() => expect(app.path()).toBe('/charity/indigents?type=t2'))
