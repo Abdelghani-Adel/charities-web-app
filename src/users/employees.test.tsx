@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import type { CharityUser } from '@/charities/api'
 import i18n from '@/i18n'
@@ -64,4 +64,21 @@ it('adds an employee and shows them in the list', async () => {
   submit()
   await rowOf('Hossam')
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+it('keeps what was typed when the click misses the dialog', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({})])
+  open('/charity/employees')
+  fireEvent.click(await screen.findByRole('button', { name: 'Add employee' }))
+  type(/Full name/, 'Hossam')
+  // Radix starts listening for outside clicks a moment after opening
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  const overlay = document.querySelector('[data-slot=dialog-overlay]')!
+  fireEvent.pointerDown(overlay)
+  fireEvent.click(overlay)
+  await new Promise((resolve) => setTimeout(resolve, 10))
+  expect(screen.getByLabelText(/Full name/)).toHaveValue('Hossam')
+  fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })
