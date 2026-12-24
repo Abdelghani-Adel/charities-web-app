@@ -122,6 +122,10 @@ it("lists the charity's reports and the confirmed ones, with filters in the addr
   server.handlers['/api/abuse-reports?status=confirmed&page=1'] = () => page(confirmed)
   const app = open('/charity/abuse')
   await screen.findByText('Not enough proof')
+  expect(screen.getByRole('link', { name: 'Find a beneficiary' })).toHaveAttribute(
+    'href',
+    '/charity/indigents',
+  )
   await click('Rejected (1)')
   await waitFor(() => expect(app.path()).toBe('/charity/abuse?status=rejected'))
   await click('Clear filters')
