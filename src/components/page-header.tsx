@@ -10,7 +10,7 @@ export function PageHeader({
   back,
   children,
 }: {
-  title: string
+  title: ReactNode
   back: LinkProps
   children?: ReactNode
 }) {

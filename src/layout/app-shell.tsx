@@ -69,7 +69,7 @@ export function AppShell() {
         <SidebarContent />
       </aside>
       <div className="flex min-w-0 flex-1 flex-col print:block">
-        <header className="flex shrink-0 items-center justify-between gap-4 border-b bg-card px-4 py-3 shell:px-8 print:hidden">
+        <header className="[view-transition-name:header] flex shrink-0 items-center justify-between gap-4 border-b bg-card px-4 py-3 shell:px-8 print:hidden">
           <div className="flex min-w-0 items-center gap-2">
             <MobileMenu />
             <div className="min-w-0">

@@ -23,6 +23,7 @@ import { indigentQuery } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
 import { EditIndigentButton, EditNotices } from './edit-notice'
 import { IndigentFacts } from './indigent-facts'
+import { PersonName } from './person-name'
 
 const FACTS = {
   person: ['nationalId', 'birthDate', 'gender', 'phones', 'maritalStatus'],
@@ -46,7 +47,10 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   const { data: person } = useSuspenseQuery(indigentQuery(id))
   return (
     <>
-      <PageHeader title={person.fullName} back={back}>
+      <PageHeader
+        title={<PersonName person={person} />}
+        back={{ ...back, viewTransition: true }}
+      >
         {/* What the file is mostly opened for */}
         <RecordAidButton indigentId={id} />
         <Button variant="outline" asChild>

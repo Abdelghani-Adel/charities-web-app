@@ -72,6 +72,23 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+  /* Not reached by the selectors above */
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* Moving between a list and one of its records (links with `viewTransition`). What scrolled under the
+   header stays under it */
+::view-transition-group(header) {
+  z-index: 1;
+}
+/* The old page is gone before the new one has settled, so their texts are not read through each other */
+::view-transition-old(*),
+::view-transition-new(*) {
+  animation-duration: 120ms;
 }
 
 /* Colours come from the prototype (assets/styles.css), which match the Figma variables. Light theme only. */
@@ -141,6 +158,12 @@
   html {
     @apply font-sans;
     }
+}
+
+/* The name pressed in the list becomes the title of the person's file */
+::view-transition-group(.person) {
+  animation-duration: 200ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* The browser's own arrow ignores padding and sticks to the edge, so selects draw this one */

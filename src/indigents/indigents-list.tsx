@@ -32,6 +32,7 @@ import {
   type IndigentStatus,
 } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
+import { PersonName } from './person-name'
 
 const COLUMNS = ['fullName', 'nationalId', 'types', 'area', 'status'] as const
 
@@ -218,8 +219,12 @@ export function IndigentsList({
                   )}
                   <TableCell className="font-semibold max-sm:whitespace-normal">
                     {linkTo ? (
-                      <Link {...linkTo(person.id)} className="text-primary hover:underline">
-                        {person.fullName}
+                      <Link
+                        {...linkTo(person.id)}
+                        viewTransition
+                        className="text-primary hover:underline"
+                      >
+                        <PersonName person={person} />
                       </Link>
                     ) : (
                       <label htmlFor={`select-${person.id}`}>{person.fullName}</label>
