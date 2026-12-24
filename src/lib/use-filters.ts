@@ -55,12 +55,15 @@ export function useFilters<T extends UseQueryStatesKeysMap>(parsers: T) {
     void setValues(changes as Parameters<typeof setValues>[0], options)
     void setPage(null, options)
   }
+  const count = Object.values(filters).filter((value) => value !== null && value !== '').length
   return {
     filters,
     setFilters,
     page,
     setPage: (next: number, options?: { history: 'replace' }) => void setPage(next, options),
-    filtered: Object.values(filters).some((value) => value !== null && value !== ''),
+    /** How many filters are set */
+    count,
+    filtered: count > 0,
   }
 }
 

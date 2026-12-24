@@ -14,6 +14,7 @@ import {
 import { RecordAidButton } from '@/aid/record-aid-button'
 import { today } from '@/aid/schemas'
 import { ClearFilters } from '@/components/clear-filters'
+import { Filters } from '@/components/filters'
 import { Pager } from '@/components/pager'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Badge } from '@/components/ui/badge'
@@ -52,7 +53,7 @@ function AidPage() {
   const { t } = useTranslation()
   const { data: lists } = useSuspenseQuery(listsQuery)
   const months = recentMonths()
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, setPage, count, filtered } = useFilters({
     month: parseAsStringLiteral(months),
     category: parseAsIdOf(lists.aidCategories),
     visibility: parseAsStringLiteral(VISIBILITIES),
@@ -74,52 +75,54 @@ function AidPage() {
     <>
       <div className="flex flex-col gap-3 shell:flex-row shell:items-center shell:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <NativeSelect
-            className="sm:w-44"
-            aria-label={t('aid.month')}
-            value={filters.month ?? ''}
-            onChange={(e) => setFilters({ month: e.target.value || null })}
-          >
-            <option value="">{t('aid.anyMonth')}</option>
-            {months.map((month) => (
-              <option key={month} value={month}>
-                {formatMonth(month)}
-              </option>
-            ))}
-          </NativeSelect>
-          <CategoryFilter
-            categories={lists.aidCategories}
-            value={filters.category}
-            onValueChange={(category) => setFilters({ category })}
-          />
-          <NativeSelect
-            className="sm:w-44"
-            aria-label={t('aid.fields.visibility')}
-            value={filters.visibility ?? ''}
-            onChange={(e) =>
-              setFilters({ visibility: (e.target.value || null) as Visibility | null })
-            }
-          >
-            <option value="">{t('aid.anyVisibility')}</option>
-            {VISIBILITIES.map((visibility) => (
-              <option key={visibility} value={visibility}>
-                {t(`aid.visibility.${visibility}`)}
-              </option>
-            ))}
-          </NativeSelect>
-          <NativeSelect
-            className="sm:w-44"
-            aria-label={t('aid.status.label')}
-            value={filters.status ?? ''}
-            onChange={(e) => setFilters({ status: (e.target.value || null) as AidStatus | null })}
-          >
-            <option value="">{t('aid.status.any')}</option>
-            {AID_STATUSES.map((status) => (
-              <option key={status} value={status}>
-                {t(`aid.status.${status}`)}
-              </option>
-            ))}
-          </NativeSelect>
+          <Filters count={count}>
+            <NativeSelect
+              className="sm:w-44"
+              aria-label={t('aid.month')}
+              value={filters.month ?? ''}
+              onChange={(e) => setFilters({ month: e.target.value || null })}
+            >
+              <option value="">{t('aid.anyMonth')}</option>
+              {months.map((month) => (
+                <option key={month} value={month}>
+                  {formatMonth(month)}
+                </option>
+              ))}
+            </NativeSelect>
+            <CategoryFilter
+              categories={lists.aidCategories}
+              value={filters.category}
+              onValueChange={(category) => setFilters({ category })}
+            />
+            <NativeSelect
+              className="sm:w-44"
+              aria-label={t('aid.fields.visibility')}
+              value={filters.visibility ?? ''}
+              onChange={(e) =>
+                setFilters({ visibility: (e.target.value || null) as Visibility | null })
+              }
+            >
+              <option value="">{t('aid.anyVisibility')}</option>
+              {VISIBILITIES.map((visibility) => (
+                <option key={visibility} value={visibility}>
+                  {t(`aid.visibility.${visibility}`)}
+                </option>
+              ))}
+            </NativeSelect>
+            <NativeSelect
+              className="sm:w-44"
+              aria-label={t('aid.status.label')}
+              value={filters.status ?? ''}
+              onChange={(e) => setFilters({ status: (e.target.value || null) as AidStatus | null })}
+            >
+              <option value="">{t('aid.status.any')}</option>
+              {AID_STATUSES.map((status) => (
+                <option key={status} value={status}>
+                  {t(`aid.status.${status}`)}
+                </option>
+              ))}
+            </NativeSelect>
+          </Filters>
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
         </div>
         <RecordAidButton />

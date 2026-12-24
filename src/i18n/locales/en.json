@@ -25,6 +25,7 @@
     "notSet": "Not set",
     "required": "required",
     "comma": ", ",
+    "filters": "Filters",
     "clearFilters": "Clear filters",
     "from": "From",
     "to": "To",
