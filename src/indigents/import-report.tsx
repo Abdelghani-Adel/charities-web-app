@@ -1,7 +1,8 @@
 import { TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PAGE_SIZE, pageOf, Pager } from '@/components/pager'
+import { pageOf, Pager } from '@/components/pager'
+import { PAGE_SIZE } from '@/lib/use-filters'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Card, CardContent } from '@/components/ui/card'
 import {
@@ -92,7 +93,7 @@ export function ImportReport({ result, finished }: { result: ImportResult; finis
               ))}
             </TableBody>
           </Table>
-          <Pager page={page} pageSize={PAGE_SIZE} total={listed.length} onPage={setPage} />
+          <Pager page={page} pageSize={PAGE_SIZE} total={listed.length} onPage={setPage} sized={false} />
         </Card>
       )}
     </>

@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { api, type Page, toQuery } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export const CASE_TYPES = ['medical', 'housing', 'education', 'debts', 'other'] as const
@@ -54,13 +54,12 @@ export const isRunning = ({ status }: { status: CaseStatus }) =>
 
 export const fundraisingKey = ['fundraising']
 
-export interface CaseFilters {
+export interface CaseFilters extends Paging {
   /** Only the cases of the user's own charity */
   from?: 'own'
   indigentId?: string
   status?: CaseStatus
   type?: CaseType
-  page: number
 }
 
 export const casesQuery = (filters: CaseFilters) =>
@@ -79,9 +78,9 @@ export const caseQuery = (id: string) =>
     queryFn: () => api.get<CaseDetails>(`/fundraising/${id}`),
   })
 
-export const contributionsQuery = (id: string, page: number) =>
+export const contributionsQuery = (id: string, paging: Paging) =>
   queryOptions({
-    queryKey: [...fundraisingKey, 'contributions', id, page],
-    queryFn: () => api.get<Page<Contribution>>(`/fundraising/${id}/contributions?page=${page}`),
+    queryKey: [...fundraisingKey, 'contributions', id, paging],
+    queryFn: () => api.get<Page<Contribution>>(`/fundraising/${id}/contributions?${toQuery(paging)}`),
     placeholderData: keepPreviousData,
   })

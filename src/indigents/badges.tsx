@@ -3,13 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Badge } from '@/components/ui/badge'
 import type { IndigentStatus, RequestStatus, RequestType } from './api'
 
+/** The usual state is plain text, so that the exceptions stand out. */
 export function IndigentStatusBadge({ status }: { status: IndigentStatus }) {
   const { t } = useTranslation()
-  return (
-    <Badge variant={status === 'active' ? 'success' : 'neutral'}>
-      {t(`indigents.status.${status}`)}
-    </Badge>
-  )
+  const text = t(`indigents.status.${status}`)
+  if (status === 'active') return <span className="text-muted-foreground">{text}</span>
+  return <Badge variant="neutral">{text}</Badge>
 }
 
 export function FlagBadge() {

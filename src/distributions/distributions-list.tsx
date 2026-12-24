@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { parseAsStringLiteral } from 'nuqs'
@@ -6,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { Can } from '@/auth/can'
 import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { StatusFilter } from '@/components/status-filter'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Button } from '@/components/ui/button'
@@ -29,16 +29,29 @@ const COLUMNS = ['name', 'date', 'category', 'value', 'received', 'status'] as c
 /** The distribution days of the user's own charity, latest first. */
 export function DistributionsList() {
   const { t } = useTranslation()
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, filtered } = useFilters({
     status: parseAsStringLiteral(DISTRIBUTION_STATUSES),
   })
-  const { data, error } = useQuery(distributionsQuery({ status: filters.status ?? undefined, page }))
+  const list = usePrintableList(paging, (asked) =>
+    distributionsQuery({ status: filters.status ?? undefined, ...asked }),
+  )
+  const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
   return (
     <>
-      <p className="text-muted-foreground">{t('distributions.intro')}</p>
-      <Card className="flex flex-col gap-3 p-3 shell:flex-row shell:items-center">
+      <PrintHeading
+        list={list}
+        title={t('nav.charity.distributions')}
+        filters={[
+          [
+            t('distributions.fields.status'),
+            filters.status && t(`distributions.status.${filters.status}`),
+          ],
+        ]}
+      />
+      <p className="print:hidden text-muted-foreground">{t('distributions.intro')}</p>
+      <Card className="flex flex-col gap-3 p-3 print:hidden shell:flex-row shell:items-center">
         <StatusFilter
           statuses={DISTRIBUTION_STATUSES}
           counts={data.counts}
@@ -47,6 +60,7 @@ export function DistributionsList() {
           onValueChange={(one) => setFilters({ status: one === 'all' ? null : one })}
         />
         <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
+        <PrintButton list={list} />
         <Can permission="distributions.manage">
           <Button asChild>
             <Link to="/charity/distributions/new">
@@ -57,7 +71,7 @@ export function DistributionsList() {
         </Can>
       </Card>
       <Card className="gap-0 py-0">
-        <Table>
+        <Table className="print:text-xs">
           <TableHeader>
             <TableRow>
               {COLUMNS.map((key) => (

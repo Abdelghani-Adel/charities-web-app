@@ -15,10 +15,19 @@ import { AuditChanges } from './audit-changes'
 
 const COLUMNS = ['time', 'user', 'action', 'details'] as const
 
-export function AuditTable({ entries, empty }: { entries: AuditEntry[]; empty: string }) {
+export function AuditTable({
+  entries,
+  empty,
+  unfolded,
+}: {
+  entries: AuditEntry[]
+  empty: string
+  /** Shows every change in full, for paper */
+  unfolded?: boolean
+}) {
   const { t } = useTranslation()
   return (
-    <Table>
+    <Table className="print:text-xs">
       <TableHeader>
         <TableRow>
           {COLUMNS.map((key) => (
@@ -40,8 +49,8 @@ export function AuditTable({ entries, empty }: { entries: AuditEntry[]; empty: s
               </div>
             </TableCell>
             <TableCell>
-              <div className="max-w-110 min-w-60 whitespace-normal">
-                <AuditChanges entry={entry} />
+              <div className="max-w-110 min-w-60 print:min-w-0 whitespace-normal">
+                <AuditChanges entry={entry} unfolded={unfolded} />
               </div>
             </TableCell>
           </TableRow>

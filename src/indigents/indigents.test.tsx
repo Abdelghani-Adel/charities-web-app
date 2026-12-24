@@ -94,6 +94,11 @@ const type = (label: RegExp, value: string) =>
 const click = async (name: string | RegExp, role = 'button') =>
   fireEvent.click(await screen.findByRole(role, { name }))
 
+const more = async (name: string) => {
+  fireEvent.keyDown(await screen.findByRole('button', { name: 'More' }), { key: 'Enter' })
+  fireEvent.click(await screen.findByRole('menuitem', { name }))
+}
+
 beforeEach(async () => {
   await i18n.changeLanguage('en')
 })
@@ -113,9 +118,10 @@ it('goes from an unknown National ID to a request for review', async () => {
   }
   server.handlers['/api/indigent-requests?page=1'] = () => requestPage([request])
   const searches: unknown[] = []
-  server.handlers['POST /api/indigents/search'] = (body) => {
+  server.handlers['GET /api/indigents'] = (body) => {
     searches.push(body)
-    return json(200, { items: body.q ? [] : [person], total: body.q ? 0 : 1, pageSize: 25 })
+    const moved = { ...person, id: 'p2', fullName: 'نادية', status: 'moved' }
+    return json(200, { items: body.q ? [] : [person, moved], total: body.q ? 0 : 2, pageSize: 25 })
   }
   const app = open('/charity/indigents')
 
@@ -123,6 +129,10 @@ it('goes from an unknown National ID to a request for review', async () => {
     'href',
     '/charity/indigents/p1',
   )
+  // Only what is out of the ordinary gets a label
+  const labels = document.querySelectorAll('td [data-slot=badge]')
+  expect(new Set([...labels].map((label) => label.textContent))).toEqual(new Set(['Moved away']))
+  screen.getByRole('cell', { name: 'Active' })
   fireEvent.change(screen.getByLabelText('Type'), { target: { value: 't2' } })
   await waitFor(() => expect(searches.at(-1)).toMatchObject({ q: '', typeId: 't2' }))
   await waitFor(() => expect(app.path()).toBe('/charity/indigents?type=t2'))
@@ -261,7 +271,7 @@ it('asks for an edit with only the changed fields', async () => {
     return json(201, { id: 'r2' })
   }
   const app = open('/charity/indigents/p1')
-  await click('Request edit', 'link')
+  await more('Request edit')
   expect(await screen.findByLabelText(/^National ID/)).toHaveAttribute('readonly')
   type(/^Reason for the edit/, 'New number')
   await click('Send edit request')
@@ -277,7 +287,11 @@ it('asks for an edit with only the changed fields', async () => {
   await click('Send edit request')
   await screen.findByText("Your charity's edit of this data is under review.")
   expect(app.path()).toBe('/charity/indigents/p1')
-  expect(screen.queryByRole('link', { name: 'Request edit' })).not.toBeInTheDocument()
+  fireEvent.keyDown(screen.getByRole('button', { name: 'More' }), { key: 'Enter' })
+  await screen.findByRole('menuitem', { name: 'Report' })
+  expect(screen.queryByRole('menuitem', { name: 'Request edit' })).not.toBeInTheDocument()
+  // Only owners open campaigns
+  expect(screen.queryByRole('menuitem', { name: /fundraising/ })).not.toBeInTheDocument()
   expect(sent).toEqual([
     {
       indigentId: 'p1',
@@ -395,7 +409,7 @@ it('checks a file before importing it', async () => {
 
 it('keeps the import to the super admin', async () => {
   const admin = makeUser('admin', { permissions: ['indigents.search', 'indigents.review'] })
-  stubApi(admin).handlers['/api/indigents/search'] = () =>
+  stubApi(admin).handlers['GET /api/indigents'] = () =>
     json(200, { items: [], total: 0, pageSize: 25 })
   open('/admin/indigents')
   await screen.findByRole('link', { name: 'Add directly' })
@@ -414,7 +428,7 @@ it('has every text in both languages', () => {
 })
 
 it('asks before leaving a form that was filled in, and only then', async () => {
-  stubApi(makeUser('charity_employee')).handlers['POST /api/indigents/search'] = () =>
+  stubApi(makeUser('charity_employee')).handlers['GET /api/indigents'] = () =>
     json(200, { items: [], total: 0, pageSize: 25 })
   const app = open('/charity/indigents/new')
   await screen.findByLabelText(/Full name/)

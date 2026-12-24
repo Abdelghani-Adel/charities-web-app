@@ -2,7 +2,7 @@ import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { TFunction } from 'i18next'
 import { type Aid, aidKey, type Visibility } from '@/aid/api'
 import type { IndigentFilters, IndigentRow } from '@/indigents/api'
-import { api, type Page, toQuery } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import { formatNumber } from '@/lib/format'
 import type { Named } from '@/lib/local-name'
 import type { AidCategory } from '@/lists/api'
@@ -64,7 +64,7 @@ export type PeopleState = (typeof PEOPLE_STATES)[number]
 /** Under the aid, so that cancelling someone's aid refreshes the list too. */
 const distributionsKey = [...aidKey, 'distributions']
 
-export const distributionsQuery = (filters: { status?: DistributionStatus; page: number }) =>
+export const distributionsQuery = (filters: { status?: DistributionStatus } & Paging) =>
   queryOptions({
     queryKey: [...distributionsKey, 'list', filters],
     queryFn: () =>
@@ -84,11 +84,11 @@ export const distributionQuery = (id: string) =>
 
 export const peopleQuery = (
   id: string,
-  filters: { q: string; state?: PeopleState; page: number },
+  filters: { q: string; state?: PeopleState } & Paging,
 ) =>
   queryOptions({
     queryKey: [...distributionsKey, 'people', id, filters],
-    queryFn: () => api.post<Page<Listed>>(`/distributions/${id}/people/search`, filters),
+    queryFn: () => api.getPeople<Page<Listed>>(`/distributions/${id}/people`, filters),
     placeholderData: keepPreviousData,
     staleTime: 0,
   })

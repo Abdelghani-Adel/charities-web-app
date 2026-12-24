@@ -17,14 +17,14 @@ function AbusePage() {
   const [tab, setTab] = useTab(TABS)
   return (
     <>
-      <p className="text-muted-foreground">
+      <p className="print:hidden text-muted-foreground">
         {t('abuse.newHint')}{' '}
         <Link to="/charity/indigents" className="font-medium text-primary hover:underline">
           {t('fundraising.findPerson')}
         </Link>
       </p>
       <Tabs value={tab} onValueChange={setTab}>
-        <TabsList aria-label={t('abuse.tabs.label')}>
+        <TabsList className="print:hidden" aria-label={t('abuse.tabs.label')}>
           {TABS.map((key) => (
             <TabsTrigger key={key} value={key}>
               {t(`abuse.tabs.${key}`)}

@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
@@ -8,6 +7,7 @@ import { type Admin, adminsKey, adminsQuery, permissionKey } from '@/admins/api'
 import { PermissionsDialog } from '@/admins/permissions-dialog'
 import { requireAny } from '@/auth/access'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -21,7 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDateTime } from '@/lib/format'
-import { usePage } from '@/lib/use-filters'
+import { usePage, usePageSize } from '@/lib/use-filters'
 import { UserActions } from '@/users/user-actions'
 import { UserStatusBadge } from '@/users/user-status-badge'
 
@@ -35,7 +35,9 @@ const COLUMNS = ['name', 'permissions', 'lastLogin', 'status', 'actions'] as con
 function AdminsPage() {
   const { t } = useTranslation()
   const [page, setPage] = usePage()
-  const { data, error } = useQuery(adminsQuery(page))
+  const [size] = usePageSize()
+  const list = usePrintableList({ page, size }, adminsQuery)
+  const { data, error } = list
   const [adding, setAdding] = useState(false)
   const [granting, setGranting] = useState<Admin | null>(null)
   if (error) return <ErrorPage error={error} reset={() => undefined} />
@@ -43,22 +45,24 @@ function AdminsPage() {
 
   return (
     <>
-      <p className="text-muted-foreground">{t('admins.intro')}</p>
-      <Card className="gap-0 pb-0">
-        <CardHeader className="pb-4">
+      <PrintHeading list={list} title={t('admins.title')} />
+      <p className="print:hidden text-muted-foreground">{t('admins.intro')}</p>
+      <Card className="gap-0 pb-0 print:pt-0">
+        <CardHeader className="pb-4 print:hidden">
           <CardTitle className="self-center">{t('admins.title')}</CardTitle>
-          <CardAction>
-            <Button size="sm" onClick={() => setAdding(true)}>
+          <CardAction className="flex flex-wrap gap-2">
+            <PrintButton list={list} />
+            <Button onClick={() => setAdding(true)}>
               <Plus />
               {t('admins.add')}
             </Button>
           </CardAction>
         </CardHeader>
-        <Table>
+        <Table className="print:text-xs">
           <TableHeader>
             <TableRow>
               {COLUMNS.map((key) => (
-                <TableHead key={key}>
+                <TableHead key={key} className={key === 'actions' ? 'print:hidden' : undefined}>
                   {t(key === 'permissions' ? 'admins.permissions' : `users.columns.${key}`)}
                 </TableHead>
               ))}
@@ -89,7 +93,7 @@ function AdminsPage() {
                 <TableCell>
                   <UserStatusBadge user={admin} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="print:hidden">
                   <UserActions user={admin} refresh={adminsKey} mayReset>
                     <Button variant="ghost" size="sm" onClick={() => setGranting(admin)}>
                       {t('admins.permissions')}
