@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
 import { parseAsStringLiteral } from 'nuqs'
 import type { ReactNode } from 'react'
@@ -7,6 +6,7 @@ import { areaOf, can } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { StatusFilter } from '@/components/status-filter'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
@@ -56,15 +56,16 @@ export function ReportsTable({ view, indigentId }: { view: ReportsView; indigent
   })
   // The city's list has confirmed reports only, so it takes no other status from the address
   const status = view === 'city' ? 'confirmed' : filters.status
-  const { data, error } = useQuery(
+  const list = usePrintableList(page, (paging) =>
     reportsQuery({
       from: view === 'mine' ? 'own' : undefined,
       indigentId,
       status: status === 'all' ? undefined : status,
       type: filters.type ?? undefined,
-      page,
+      ...paging,
     }),
   )
+  const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
 
@@ -99,7 +100,7 @@ export function ReportsTable({ view, indigentId }: { view: ReportsView; indigent
         )}
         <span
           // The queue shows one line of it; the report opens in full
-          className={`text-xs break-words text-muted-foreground ${view === 'inbox' ? 'line-clamp-1' : 'block whitespace-pre-line'}`}
+          className={`text-xs break-words text-muted-foreground ${view === 'inbox' ? 'line-clamp-1 print:line-clamp-none' : 'block whitespace-pre-line'}`}
         >
           {description}
         </span>
@@ -121,71 +122,89 @@ export function ReportsTable({ view, indigentId }: { view: ReportsView; indigent
     ),
   }
 
+  // A person's file has a report of its own to print
+  const printable = view !== 'person'
   return (
-    <Card className="gap-0 py-0">
-      <div className="flex flex-col gap-3 border-b p-3 shell:flex-row shell:items-center">
-        {view === 'city' ? (
-          <span className="me-auto" />
-        ) : (
-          <StatusFilter
-            statuses={REPORT_STATUSES}
-            counts={data.counts}
-            label={(one) => t(`abuse.status.${one}`)}
-            value={filters.status}
-            onValueChange={(one) => setFilters({ status: one })}
-          />
-        )}
-        <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
-        <NativeSelect
-          className="sm:w-60"
-          aria-label={t('abuse.columns.type')}
-          value={filters.type ?? ''}
-          onChange={(e) => setFilters({ type: (e.target.value || null) as ReportType | null })}
-        >
-          <option value="">{t('abuse.anyType')}</option>
-          {REPORT_TYPES.map((type) => (
-            <option key={type} value={type}>
-              {t(`abuse.type.${type}`)}
-            </option>
-          ))}
-        </NativeSelect>
-      </div>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            {columns.map((key) => (
-              <TableHead key={key}>{t(`abuse.columns.${key}`)}</TableHead>
+    <>
+      {printable && (
+        <PrintHeading
+          list={list}
+          title={t(view === 'inbox' ? 'review.tabs.reports' : `abuse.tabs.${view}`)}
+          filters={[
+            [
+              t('abuse.columns.status'),
+              view !== 'city' && status !== 'all' && t(`abuse.status.${status}`),
+            ],
+            [t('abuse.columns.type'), filters.type && t(`abuse.type.${filters.type}`)],
+          ]}
+        />
+      )}
+      <Card className="gap-0 py-0">
+        <div className="flex flex-col gap-3 border-b p-3 print:hidden shell:flex-row shell:items-center">
+          {view === 'city' ? (
+            <span className="me-auto" />
+          ) : (
+            <StatusFilter
+              statuses={REPORT_STATUSES}
+              counts={data.counts}
+              label={(one) => t(`abuse.status.${one}`)}
+              value={filters.status}
+              onValueChange={(one) => setFilters({ status: one })}
+            />
+          )}
+          <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
+          <NativeSelect
+            className="sm:w-60"
+            aria-label={t('abuse.columns.type')}
+            value={filters.type ?? ''}
+            onChange={(e) => setFilters({ type: (e.target.value || null) as ReportType | null })}
+          >
+            <option value="">{t('abuse.anyType')}</option>
+            {REPORT_TYPES.map((type) => (
+              <option key={type} value={type}>
+                {t(`abuse.type.${type}`)}
+              </option>
             ))}
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {data.items.map((report) => (
-            <TableRow key={report.id}>
+          </NativeSelect>
+          {printable && <PrintButton list={list} />}
+        </div>
+        <Table className="print:text-xs">
+          <TableHeader>
+            <TableRow>
               {columns.map((key) => (
-                <TableCell key={key} className="align-top">
-                  {cells[key](report)}
-                </TableCell>
+                <TableHead key={key}>{t(`abuse.columns.${key}`)}</TableHead>
               ))}
             </TableRow>
-          ))}
-          {!data.items.length && (
-            <TableRow>
-              <TableCell
-                colSpan={columns.length}
-                className="py-10 text-center whitespace-normal text-muted-foreground"
-              >
-                {t(filtered ? 'abuse.noMatch' : `abuse.empty.${view}`)}
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-      {(view === 'mine' || (view === 'person' && user.charity)) && (
-        <p className="border-t px-6 py-3 text-xs text-muted-foreground">
-          {t(`abuse.scope.${view}`)}
-        </p>
-      )}
-      <Pager page={page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
-    </Card>
+          </TableHeader>
+          <TableBody>
+            {data.items.map((report) => (
+              <TableRow key={report.id}>
+                {columns.map((key) => (
+                  <TableCell key={key} className="align-top">
+                    {cells[key](report)}
+                  </TableCell>
+                ))}
+              </TableRow>
+            ))}
+            {!data.items.length && (
+              <TableRow>
+                <TableCell
+                  colSpan={columns.length}
+                  className="py-10 text-center whitespace-normal text-muted-foreground"
+                >
+                  {t(filtered ? 'abuse.noMatch' : `abuse.empty.${view}`)}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+        {(view === 'mine' || (view === 'person' && user.charity)) && (
+          <p className="border-t px-6 py-3 text-xs text-muted-foreground">
+            {t(`abuse.scope.${view}`)}
+          </p>
+        )}
+        <Pager page={page} pageSize={data.pageSize} total={data.total} onPage={setPage} />
+      </Card>
+    </>
   )
 }

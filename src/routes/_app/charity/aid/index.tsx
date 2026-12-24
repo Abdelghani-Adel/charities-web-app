@@ -1,4 +1,4 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { parseAsStringLiteral } from 'nuqs'
 import { useTranslation } from 'react-i18next'
@@ -16,6 +16,7 @@ import { today } from '@/aid/schemas'
 import { ClearFilters } from '@/components/clear-filters'
 import { Filters } from '@/components/filters'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
@@ -59,21 +60,36 @@ function AidPage() {
     visibility: parseAsStringLiteral(VISIBILITIES),
     status: parseAsStringLiteral(AID_STATUSES),
   })
-  const { data, error } = useQuery(
+  const list = usePrintableList(page, (paging) =>
     givenAidQuery({
       month: filters.month ?? undefined,
       categoryId: filters.category ?? undefined,
       visibility: filters.visibility ?? undefined,
       status: filters.status ?? undefined,
-      page,
+      ...paging,
     }),
   )
+  const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
+  const category = lists.aidCategories.find((one) => one.id === filters.category)
 
   return (
     <>
-      <div className="flex flex-col gap-3 shell:flex-row shell:items-center shell:justify-between">
+      <PrintHeading
+        list={list}
+        title={t('nav.charity.aid')}
+        filters={[
+          [t('aid.month'), filters.month && formatMonth(filters.month)],
+          [t('aid.fields.category'), category && localName(category)],
+          [
+            t('aid.fields.visibility'),
+            filters.visibility && t(`aid.visibility.${filters.visibility}`),
+          ],
+          [t('aid.status.label'), filters.status && t(`aid.status.${filters.status}`)],
+        ]}
+      />
+      <div className="flex flex-col gap-3 print:hidden shell:flex-row shell:items-center shell:justify-between">
         <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
           <Filters count={count}>
             <NativeSelect
@@ -125,7 +141,10 @@ function AidPage() {
           </Filters>
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
         </div>
-        <RecordAidButton />
+        <div className="flex flex-wrap gap-2">
+          <PrintButton list={list} />
+          <RecordAidButton />
+        </div>
       </div>
       <Card className="gap-0 py-0">
         <p className="border-b px-6 py-3 text-muted-foreground" aria-live="polite">
@@ -135,11 +154,11 @@ function AidPage() {
           {!!data.cancelled &&
             ` · ${t('aid.status.count', { count: data.cancelled, shown: formatNumber(data.cancelled) })}`}
         </p>
-        <Table>
+        <Table className="print:text-xs">
           <TableHeader>
             <TableRow>
               {COLUMNS.map((key) => (
-                <TableHead key={key}>{t(`aid.fields.${key}`)}</TableHead>
+                <TableHead key={key} className={key === 'actions' ? 'print:hidden' : undefined}>{t(`aid.fields.${key}`)}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -169,7 +188,7 @@ function AidPage() {
                 <TableCell>
                   <AidNotes aid={aid} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="print:hidden">
                   <AidActions aid={aid} name={aid.indigent.fullName} />
                 </TableCell>
               </TableRow>

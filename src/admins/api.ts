@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { Permission } from '@/auth/types'
-import { api, type Page } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 
 /** What the super admin can hand to an admin (backend-core: auth/permissions.ts). */
 export const GRANTABLE = [
@@ -27,10 +27,10 @@ export interface Admin {
 
 export const adminsKey = ['admins']
 
-export const adminsQuery = (page: number) =>
+export const adminsQuery = (paging: Paging) =>
   queryOptions({
-    queryKey: [...adminsKey, page],
-    queryFn: () => api.get<Page<Admin>>(`/admins?page=${page}`),
+    queryKey: [...adminsKey, paging],
+    queryFn: () => api.get<Page<Admin>>(`/admins?${toQuery(paging)}`),
     placeholderData: keepPreviousData,
   })
 

@@ -2,7 +2,7 @@ import { useForm } from '@tanstack/react-form'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { Check, Loader2, TriangleAlert } from 'lucide-react'
-import { type ReactNode, useId, useState } from 'react'
+import { type ReactNode, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { areaOf } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
@@ -45,7 +45,7 @@ import {
 
 type TextName = Exclude<
   keyof IndigentValues,
-  'consentGiven' | 'maritalStatus' | 'districtId' | 'typeIds' | 'status' | 'reason'
+  'maritalStatus' | 'districtId' | 'typeIds' | 'status' | 'reason'
 >
 
 interface TextInput {
@@ -388,8 +388,6 @@ export function IndigentForm<T>({
   onSaved: (result: T) => void | Promise<void>
   cancel: LinkProps
 }) {
-  const { t } = useTranslation()
-  const consentId = useId()
   const saving = useSaving(save, onSaved)
   const form = usePersonForm({
     defaultValues,
@@ -411,40 +409,6 @@ export function IndigentForm<T>({
       cancel={cancel}
     >
       <PersonFields form={form} />
-      <Card>
-        <CardContent>
-          <form.Field name="consentGiven">
-            {(field) => {
-              const error = field.state.meta.errors.find((e) => e?.message)?.message
-              return (
-                <div className="flex flex-col gap-2">
-                  <label htmlFor={consentId} className="flex items-start gap-3">
-                    <input
-                      id={consentId}
-                      type="checkbox"
-                      className="mt-1 size-4 shrink-0 accent-primary"
-                      checked={field.state.value}
-                      onChange={(e) => field.handleChange(e.target.checked)}
-                      aria-invalid={error ? true : undefined}
-                      aria-describedby={error ? `${consentId}-note` : undefined}
-                    />
-                    <span>{t('indigents.form.consent')}</span>
-                  </label>
-                  {error && (
-                    <p
-                      id={`${consentId}-note`}
-                      role="alert"
-                      className="text-xs font-medium text-destructive"
-                    >
-                      {t(error)}
-                    </p>
-                  )}
-                </div>
-              )
-            }}
-          </form.Field>
-        </CardContent>
-      </Card>
     </PersonFormFrame>
   )
 }
