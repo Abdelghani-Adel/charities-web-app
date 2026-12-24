@@ -99,6 +99,25 @@ it('records aid for several people from the home page, deciding on each warning'
   expect(screen.getByText('Left out').nextSibling).toHaveTextContent('هدى')
 })
 
+it('has a save button beside the list, with how many are chosen', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  server.handlers['POST /api/indigents/search'] = () => page(PEOPLE)
+  let sent: Record<string, unknown> = {}
+  server.handlers['POST /api/aid'] = (body) => {
+    sent = body
+    return json(201, { records: [{ id: 'n1', indigentId: 'p1', warned: false }] })
+  }
+  open('/charity/aid/new')
+  const box = await screen.findByRole('checkbox', { name: 'سعيد' })
+  expect(screen.getAllByRole('button', { name: /^Save aid/ })).toHaveLength(1)
+  fireEvent.click(box)
+  type(/^Category/, 'a1')
+  type(/^Amount for each person/, '50')
+  await click('Save aid (1)')
+  await screen.findByText(/aid record was saved|aid records were saved|was saved/)
+  expect(sent.people).toEqual([{ indigentId: 'p1' }])
+})
+
 it("starts from a person's file, which shows what they received", async () => {
   const id = 'b3c1f0de-5a51-4c7e-9d0a-3f1f0a2b4c5d'
   const server = stubApi(makeUser('charity_owner'))

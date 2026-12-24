@@ -153,6 +153,18 @@ export function RecordAid({
             {t('aid.form.addPeople')}
           </Button>
         )}
+        {/* Where the summary is below the list instead of beside it */}
+        {!!chosen.size && (
+          <Button
+            type="submit"
+            form="record-aid"
+            className="sticky bottom-4 z-10 h-11 self-center shadow-lg xl:hidden"
+            disabled={saving.isPending}
+          >
+            {saving.isPending ? <Loader2 className="animate-spin" aria-hidden /> : <Check />}
+            {t('aid.form.submit')} ({formatNumber(chosen.size)})
+          </Button>
+        )}
       </div>
       <Card className="xl:sticky xl:top-4">
         <CardHeader>
