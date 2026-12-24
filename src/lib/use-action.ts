@@ -9,6 +9,8 @@ export function useAction<T = void>(options: {
   refresh: QueryKey
   /** i18n key */
   done: string
+  /** For the text of `done` */
+  values?: Record<string, string>
   onDone?: () => void
 }) {
   const queryClient = useQueryClient()
@@ -17,7 +19,7 @@ export function useAction<T = void>(options: {
     mutationFn: options.run,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: options.refresh })
-      toast.success(t(options.done))
+      toast.success(t(options.done, options.values ?? {}))
       options.onDone?.()
     },
     onError: (error) => toast.error(t(errorKey(error))),

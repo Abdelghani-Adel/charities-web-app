@@ -212,8 +212,13 @@ it('shows possible matches and needs a note to reject', async () => {
   expect(sent).toHaveLength(0)
   type(/Note to the charity/, 'Already registered')
   await click('Reject')
+  const dialog = within(await screen.findByRole('dialog'))
+  dialog.getByText('Reject the request about نادية فتحي?')
+  expect(sent).toHaveLength(0)
+  fireEvent.click(dialog.getByRole('button', { name: 'Reject' }))
   await waitFor(() => expect(app.path()).toBe('/admin/inbox'))
   expect(sent).toEqual([{ note: 'Already registered' }])
+  screen.getByText('نادية فتحي: the request was rejected.')
 })
 
 it('asks for an edit with only the changed fields', async () => {
@@ -278,7 +283,7 @@ it('shows a reviewer the old and new values side by side', async () => {
     'Address—شارع النصر',
   ])
   await click('Approve')
-  await screen.findByText('Approved. The shared list is updated.')
+  await screen.findByText('سعيد إبراهيم: approved, and the data on the shared list changed.')
   expect(approved).toBe(true)
 })
 
