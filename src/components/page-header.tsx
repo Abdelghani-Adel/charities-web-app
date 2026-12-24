@@ -22,7 +22,7 @@ export function PageHeader({
           <ArrowRight className="ltr:rotate-180" />
         </Link>
       </Button>
-      <h1 className="me-auto text-lg font-bold">{title}</h1>
+      <h1 className="me-auto text-xl font-bold text-balance shell:text-2xl">{title}</h1>
       {children}
     </div>
   )

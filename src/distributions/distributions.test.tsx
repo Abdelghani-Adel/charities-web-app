@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import type { Aid } from '@/aid/api'
 import i18n from '@/i18n'
@@ -125,6 +125,31 @@ it('shows that a colleague was faster', async () => {
   await waitFor(() => expect(loads).toBe(2))
 })
 
+it('saves once when the button is pressed twice at once', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  let created = 0
+  server.handlers['POST /api/distributions'] = () => {
+    created++
+    return json(201, { id: ID })
+  }
+  server.handlers[path] = () => json(200, distribution({ listed: 0 }))
+  server.handlers['POST /api/indigents/search'] = () => listOf([])
+  open('/charity/distributions/new')
+  const type = (label: RegExp, value: string) =>
+    fireEvent.change(screen.getByLabelText(label), { target: { value } })
+  const save = await screen.findByRole('button', { name: 'Save and choose people' })
+  type(/^Name of the distribution/, 'Ramadan boxes')
+  type(/^Category/, 'a1')
+  type(/^Amount for each person/, '100')
+  // In one go, before anything is drawn again
+  act(() => {
+    save.click()
+    save.click()
+  })
+  await screen.findByText('Add people to Ramadan boxes')
+  expect(created).toBe(1)
+})
+
 it('lets the owner decide about flagged people before the day', async () => {
   const server = stubApi(makeUser('charity_owner'))
   server.handlers[path] = () => json(200, distribution({ started: false, date: '2027-02-01' }))
@@ -151,6 +176,37 @@ it('lets the owner decide about flagged people before the day', async () => {
   fireEvent.change(await screen.findByRole('textbox'), { target: { value: 'Large family' } })
   await click('Save the reason')
   await waitFor(() => expect(sent).toEqual({ indigentIds: ['p2'], reason: 'Large family' }))
+})
+
+it('asks before leaving people who are ticked but not added', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution())
+  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  server.handlers['POST /api/indigents/search'] = () =>
+    listOf([{ ...listed('p1', 'سعيد').indigent, birthDate: '1985-03-12', gender: 'male', types: [] }])
+  const app = open(`/charity/distributions/${ID}/people`)
+  await click('سعيد', 'checkbox')
+  await click('Back to the distribution', 'link')
+  await screen.findByText(/^You chose 1 but did not add them/)
+  await click('Stay')
+  expect(await screen.findByRole('checkbox', { name: 'سعيد' })).toBeChecked()
+  expect(app.path()).toBe(`/charity/distributions/${ID}/people`)
+  await click('Back to the distribution', 'link')
+  await click('Leave without adding')
+  await waitFor(() => expect(app.path()).toBe(`/charity/distributions/${ID}`))
+})
+
+it('leaves at once when nobody is ticked', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution())
+  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  server.handlers['POST /api/indigents/search'] = () =>
+    listOf([{ ...listed('p1', 'سعيد').indigent, birthDate: '1985-03-12', gender: 'male', types: [] }])
+  const app = open(`/charity/distributions/${ID}/people`)
+  await click('سعيد', 'checkbox')
+  await click('سعيد', 'checkbox')
+  await click('Back to the distribution', 'link')
+  await waitFor(() => expect(app.path()).toBe(`/charity/distributions/${ID}`))
 })
 
 it('creates a distribution, then fills its list by filter', async () => {
@@ -293,4 +349,13 @@ it('prints everyone with a place to sign', async () => {
   expect(table.getAllByRole('row')).toHaveLength(3)
   table.getByText('Signature')
   table.getByText('Recently received the same, needs a reason')
+})
+
+it('opens on preparing while nobody is on the list', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution({ listed: 0, recent: 0, undecided: 0 }))
+  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  open(`/charity/distributions/${ID}`)
+  expect(await screen.findByRole('tab', { selected: true })).toHaveTextContent('Prepare the list')
+  await screen.findByRole('link', { name: 'Add people' })
 })

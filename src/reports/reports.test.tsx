@@ -60,6 +60,20 @@ it('compares the figures with the period before, and shows the months', async ()
   await waitFor(() => expect(app.path()).toContain('chart=money'))
 })
 
+it('says when the dates are the wrong way round', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  const none = { times: 0, money: 0, people: 0, overridden: 0 }
+  for (const asked of ['from=2026-12-20&to=2026-12-01', 'from=2026-12-20&to=2026-12-20&compareFrom=2026-12-19&compareTo=2026-12-19'])
+    server.handlers[`/api/reports/charity?${asked}`] = () =>
+      json(200, { figures: none, categories: [], months: [] })
+  const app = open('/charity/reports?period=custom&from=2026-12-20&to=2026-12-01')
+  await screen.findByText(/^The From date is after the To date/)
+  fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-12-20' } })
+  await waitFor(() => expect(screen.queryByText(/^The From date is after/)).not.toBeInTheDocument())
+  // Written a moment later; it must not reach the next test's address
+  await waitFor(() => expect(app.path()).toContain('to=2026-12-20'))
+})
+
 it('lists the first ten people, then all, and prints every row', async () => {
   const server = stubApi(makeUser('charity_employee'))
   const asked: string[] = []
@@ -80,7 +94,7 @@ it('lists the first ten people, then all, and prints every row', async () => {
   expect(rowNames()).toHaveLength(10)
   fireEvent.click(screen.getByRole('button', { name: 'Money (EGP)' }))
   await waitFor(() => expect(asked).toContain('sort=-money&page=1'))
-  expect(app.path()).toContain('sort=-money')
+  await waitFor(() => expect(app.path()).toContain('sort=-money'))
 
   fireEvent.click(screen.getByRole('button', { name: 'Print / save as PDF' }))
   await waitFor(() => expect(printed).toHaveBeenCalledTimes(1))
@@ -100,6 +114,7 @@ it('keeps the filters when the tab changes, but not the order', async () => {
   server.handlers[`/api/reports/charity/records?${ASKED}&sort=-aidDate&page=1`] = () => listOf([])
   const app = open(`/charity/reports?tab=people&sort=times&${DATES}`)
   await screen.findByText('No aid in this period.')
+  expect(document.title).toContain('Beneficiaries')
   const tab = screen.getByRole('tab', { name: 'Aid records' })
   fireEvent.mouseDown(tab)
   await waitFor(() => expect(app.path()).toContain('tab=records'))
@@ -193,4 +208,16 @@ it('keeps the report from admins who may not see all aid', async () => {
   open('/admin/reports')
   await waitFor(() => expect(screen.queryByText('Aid by month')).not.toBeInTheDocument())
   expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument()
+})
+
+it('names the browser tab after the open section, in the chosen language', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([])
+  open('/charity/employees')
+  await screen.findByRole('button', { name: 'Add employee' })
+  expect(document.title).toBe("Employees · Ta'awon")
+  fireEvent.click(screen.getByRole('link', { name: 'Dashboard' }))
+  await waitFor(() => expect(document.title).toBe("Dashboard · Ta'awon"))
+  await act(() => i18n.changeLanguage('ar'))
+  expect(document.title).toBe('لوحة التحكم · تعاون')
 })

@@ -7,11 +7,13 @@ import { useUser } from '@/auth/use-user'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { registryKey } from '@/indigents/api'
 import { IndigentsList } from '@/indigents/indigents-list'
 import { NationalIdResult } from '@/indigents/national-id-result'
 import { ApiError } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
+import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { formatNumber } from '@/lib/format'
 import { toNumber } from '@/lib/text'
 import { AidFields } from './aid-fields'
@@ -94,7 +96,8 @@ export function RecordAid({
     onError: () => setDuplicates(undefined),
   })
   const form = useAidForm(emptyAid(), (values) => {
-    if (chosen.size && chosen.size <= MAX_PEOPLE) saving.mutate({ values, decisions: new Map() })
+    if (chosen.size && chosen.size <= MAX_PEOPLE)
+      return saving.mutateAsync({ values, decisions: new Map() }).catch(() => undefined)
   })
   const choose = (people: Person[], on: boolean) => {
     const next = new Map(chosen)
@@ -112,6 +115,10 @@ export function RecordAid({
 
   return (
     <div className="grid items-start gap-4 shell:grid-cols-[minmax(0,1fr)_18rem] shell:gap-6">
+      <UnsavedGuard
+        // The person whose file it was started from was not chosen here
+        changed={() => !form.state.isDefaultValue || chosen.size > (person ? 1 : 0)}
+      />
       <div className="flex min-w-0 flex-col gap-4 shell:gap-6">
         <Card>
           <CardHeader>
@@ -125,7 +132,7 @@ export function RecordAid({
               onSubmit={(e) => {
                 e.preventDefault()
                 setTried(true)
-                void form.handleSubmit()
+                void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
               }}
             >
               <AidFields form={form} />

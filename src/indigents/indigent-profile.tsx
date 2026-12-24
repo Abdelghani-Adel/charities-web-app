@@ -11,7 +11,7 @@ import { areaOf } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PersonCases } from '@/fundraising/cases-list'
 import { NewCaseButton } from '@/fundraising/new-case-button'
@@ -22,6 +22,20 @@ import { indigentQuery } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
 import { EditIndigentButton, EditNotices } from './edit-notice'
 import { IndigentFacts } from './indigent-facts'
+
+const FACTS = {
+  person: ['nationalId', 'birthDate', 'gender', 'phones', 'maritalStatus', 'consentGiven'],
+  situation: [
+    'types',
+    'area',
+    'address',
+    'dependentsCount',
+    'occupation',
+    'monthlyIncome',
+    'healthConditions',
+    'needsDescription',
+  ],
+} as const
 
 const TABS = ['details', 'aids', 'cases', 'reports'] as const
 
@@ -34,6 +48,8 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   return (
     <>
       <PageHeader title={person.fullName} back={back}>
+        {/* What the file is mostly opened for */}
+        <RecordAidButton indigentId={id} />
         <Button variant="outline" asChild>
           <Link to={`/${area}/indigents/$indigentId/report`} params={{ indigentId: id }}>
             <FileText />
@@ -44,7 +60,6 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
         <ReportAbuseButton person={person} onSent={() => setTab('reports')} />
         <EditIndigentButton person={person} />
         <NewCaseButton indigentId={id} />
-        <RecordAidButton indigentId={id} />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
         <IndigentStatusBadge status={person.status} />
@@ -63,12 +78,17 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
             </TabsTrigger>
           ))}
         </TabsList>
-        <TabsContent value="details">
-          <Card>
-            <CardContent>
-              <IndigentFacts data={person} />
-            </CardContent>
-          </Card>
+        <TabsContent value="details" className="grid items-start gap-4 xl:grid-cols-2">
+          {(['person', 'situation'] as const).map((group) => (
+            <Card key={group}>
+              <CardHeader>
+                <CardTitle>{t(`indigents.form.${group}`)}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <IndigentFacts data={person} only={FACTS[group]} />
+              </CardContent>
+            </Card>
+          ))}
         </TabsContent>
         <TabsContent value="aids">
           <AidHistory indigentId={id} name={person.fullName} />

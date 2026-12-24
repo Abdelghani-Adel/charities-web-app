@@ -29,6 +29,12 @@
     "to": "To",
     "reason": "Reason"
   },
+  "unsaved": {
+    "title": "You have not saved",
+    "text": "Leave this page and lose what you filled in?",
+    "leave": "Leave without saving",
+    "stay": "Stay"
+  },
   "layout": {
     "mainMenu": "Main menu",
     "openMenu": "Open menu",
@@ -147,6 +153,7 @@
         "pending": "A request for this National ID is already under review."
       },
       "request": "This request has already been decided or changed. Reload the page to see it.",
+      "unitType": "Aid or a distribution already uses this category, so how it is measured cannot change. Add a new category instead.",
       "listName": "This name is already on the list.",
       "listChoice": "An area or type you chose is no longer on offer. Reload the page and choose again.",
       "aidCategory": "This aid category is no longer on offer. Reload the page and choose again.",
@@ -169,6 +176,9 @@
     "nationalId": "Enter a valid 14-digit National ID.",
     "dependents": "Enter a whole number from 0 to 50.",
     "number": "Enter a number.",
+    "tooMuch": "This is more than the most allowed.",
+    "decimals": "Use at most two decimals.",
+    "year": "Check the year.",
     "consent": "The person must agree before you can add them.",
     "reviewNote": "Write the reason so the charity knows what to do.",
     "file": {
@@ -191,6 +201,7 @@
     "CHARITY_SUSPENDED": "Your charity's account is suspended. Contact the platform administration.",
     "TOO_MANY_REQUESTS": "Too many attempts. Wait a minute and try again.",
     "NETWORK": "Could not reach the server. Check your connection and try again.",
+    "VALIDATION_FAILED": "Some of what you entered was not accepted. Check it and try again.",
     "INTERNAL": "Something went wrong. Try again.",
     "FORBIDDEN": "You are not allowed to do this.",
     "NOT_FOUND": "This item no longer exists.",
@@ -610,6 +621,7 @@
       "aid": "Aid records",
       "status": "Status"
     },
+    "unitFixed": "Fixed, because aid was recorded with it. For another unit, add a new category.",
     "offeredInForms": "Offered in forms",
     "offHint": "When off, it is no longer offered, but it stays on the records that have it.",
     "daysHint": "For warning when someone received the same category within this many days.",
@@ -878,6 +890,7 @@
       "effect": "Once confirmed, every charity sees the report and the person's file is flagged.",
       "noteHint": "The reporting charity sees it. Required to reject.",
       "confirm": "Confirm report",
+      "confirmTitle": "Confirm the report about {{name}}?",
       "reject": "Reject report",
       "done": {
         "confirm": "Report confirmed. Every charity can see it now.",
@@ -1362,6 +1375,10 @@
       "matchingTitle": "Add everyone who matches?",
       "matchingText": "Adds everyone who matches the current search and filters, on every page. If you have not chosen a status, only active people are added.",
       "added": "Added to the list: {{added}}. Already on it: {{already}}.",
+      "leaveTitle": "Those chosen are not added yet",
+      "leaveText": "You chose {{shown}} but did not add them to the distribution. If you leave now, they are not added.",
+      "leave": "Leave without adding",
+      "stay": "Stay",
       "done": "Back to the distribution"
     },
     "sheet": {
@@ -1399,6 +1416,7 @@
       "year": "This year",
       "all": "All time",
       "custom": "Chosen dates",
+      "reversed": "The From date is after the To date, so nothing can match. Change one of them.",
       "range": "{{from}} to {{to}}",
       "from": "From {{from}}",
       "to": "Until {{to}}",

@@ -12,7 +12,8 @@ export function useReportTitle(title: string) {
     const before = document.title
     document.title = title
     return () => {
-      document.title = before
+      // Unless the next page has named itself already
+      if (document.title === title) document.title = before
     }
   }, [title, i18n.language])
 }
@@ -43,7 +44,7 @@ export function ReportTotals({ totals }: { totals: (readonly [label: string, val
   return (
     <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
       {totals.map(([label, value]) => (
-        <div key={label} className="rounded-lg border px-4 py-3">
+        <div key={label} className="rounded-lg border bg-card px-4 py-3">
           <dt className="text-xs text-muted-foreground">{label}</dt>
           <dd className="text-lg font-bold">{value}</dd>
         </div>

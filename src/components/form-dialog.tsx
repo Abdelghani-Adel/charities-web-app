@@ -40,6 +40,8 @@ export function FormDialog({
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent
         showCloseButton={false}
+        // A stray click must not throw away what was typed
+        onInteractOutside={(e) => e.preventDefault()}
         className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-lg"
       >
         <form
@@ -62,6 +64,8 @@ export function FormDialog({
             <Button
               type="submit"
               variant={destructive ? 'destructive' : 'default'}
+              // Solid: the pale variant looks disabled as the main button of a dialog
+              className={destructive ? 'bg-destructive text-white hover:bg-destructive/90' : undefined}
               disabled={pending}
             >
               {pending && <Loader2 className="animate-spin" aria-hidden />}

@@ -4,6 +4,7 @@ import type { QueryKey } from '@tanstack/react-query'
 import { FormDialog } from '@/components/form-dialog'
 import { FormField } from '@/components/form-field'
 import { api } from '@/lib/api'
+import { sendOnce } from '@/lib/send-once'
 import { useAction } from '@/lib/use-action'
 import { editUserSchema, type EditUserValues } from './schemas'
 
@@ -30,7 +31,7 @@ export function EditUserDialog({
   const form = useForm({
     defaultValues: { fullName: user.fullName, phone: user.phone ?? '' },
     validators: { onSubmit: editUserSchema },
-    onSubmit: ({ value }) => save.mutate(value),
+    onSubmit: sendOnce((value) => save.mutateAsync(value)),
   })
 
   return (

@@ -1,9 +1,11 @@
+import { TriangleAlert } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CategoryFilter } from '@/aid/aid-parts'
 import { today } from '@/aid/schemas'
 import { ClearFilters } from '@/components/clear-filters'
 import { DateFilter } from '@/components/date-filter'
+import { Alert, AlertDescription } from '@/components/ui/alert'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatDay } from '@/lib/format'
@@ -127,6 +129,12 @@ export function ReportPage<T extends Tab>({
               <ClearFilters shown={state.filtered} onClear={() => setFilters(null)} />
               {printButton}
             </div>
+            {from && to && from > to && (
+              <Alert variant="warning">
+                <TriangleAlert />
+                <AlertDescription>{t('reports.period.reversed')}</AlertDescription>
+              </Alert>
+            )}
             <p className="text-muted-foreground" aria-live="polite">
               {inWords}
               {compared}

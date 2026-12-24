@@ -9,6 +9,7 @@ import { WithdrawReportButton } from '@/abuse/undo-actions'
 import { AidHistory } from '@/aid/aid-history'
 import { can, requireAny } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { FieldFrame } from '@/components/field-frame'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -97,7 +98,7 @@ function ReviewReportPage() {
         </CardContent>
       </Card>
       {report.status === 'pending' ? (
-        <Decision id={reportId} back={back} />
+        <Decision id={reportId} name={indigent.fullName} back={back} />
       ) : (
         report.reviewNote && (
           <ReasonCard title={t('abuse.columns.note')} reason={report.reviewNote} />
@@ -112,12 +113,21 @@ function ReviewReportPage() {
   )
 }
 
-function Decision({ id, back }: { id: string; back: ReturnType<typeof inbox> }) {
+function Decision({
+  id,
+  name,
+  back,
+}: {
+  id: string
+  name: string
+  back: ReturnType<typeof inbox>
+}) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [note, setNote] = useState('')
   const [noteMissing, setNoteMissing] = useState(false)
+  const [asking, setAsking] = useState(false)
   const [outcome, setOutcome] = useState<'confirm' | 'reject'>('confirm')
   const decide = useAction({
     run: (chosen: 'confirm' | 'reject') => api.post(`/abuse-reports/${id}/${chosen}`, { note }),
@@ -161,7 +171,7 @@ function Decision({ id, back }: { id: string; back: ReturnType<typeof inbox> }) 
           )}
         </FieldFrame>
         <div className="flex flex-wrap gap-3">
-          <Button variant="destructive" disabled={decide.isPending} onClick={() => choose('confirm')}>
+          <Button variant="destructive" disabled={decide.isPending} onClick={() => setAsking(true)}>
             <Flag />
             {t('abuse.review.confirm')}
           </Button>
@@ -170,6 +180,15 @@ function Decision({ id, back }: { id: string; back: ReturnType<typeof inbox> }) 
             {t('abuse.review.reject')}
           </Button>
         </div>
+        <ConfirmDialog
+          open={asking}
+          onOpenChange={setAsking}
+          title={t('abuse.review.confirmTitle', { name })}
+          text={t('abuse.review.effect')}
+          action={t('abuse.review.confirm')}
+          pending={decide.isPending}
+          onConfirm={() => choose('confirm')}
+        />
       </CardContent>
     </Card>
   )

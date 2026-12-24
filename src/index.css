@@ -77,7 +77,7 @@
     --secondary: #f1f5f9;
     --secondary-foreground: #0f172a;
     --muted: #f1f5f9;
-    --muted-foreground: #64748b;
+    --muted-foreground: #475569;
     --accent: #f1f5f9;
     --accent-foreground: #0f172a;
     --destructive: #b91c1c;
@@ -89,7 +89,7 @@
     --info: #1d4ed8;
     --info-soft: #dbeafe;
     --border: #e2e8f0;
-    --input: #e2e8f0;
+    --input: #7c8aa0;
     --ring: #0f766e;
     --chart-1: #0f766e;
     --chart-2: #1d4ed8;
@@ -117,6 +117,16 @@
   html {
     @apply font-sans;
     }
+}
+
+/* The browser's own arrow ignores padding and sticks to the edge, so selects draw this one */
+[data-slot='native-select'] {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+}
+[dir='rtl'] [data-slot='native-select'] {
+  background-position-x: 0.75rem;
 }
 
 /* On paper: wide tables wrap instead of scrolling, and rows are not cut between pages */

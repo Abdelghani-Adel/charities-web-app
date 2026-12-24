@@ -1,14 +1,10 @@
 import { z } from 'zod'
 import { today } from '@/aid/schemas'
-import { optionalText, requiredText } from '@/lib/fields'
-import { toNumber } from '@/lib/text'
+import { amount, optionalText, requiredText } from '@/lib/fields'
 
 /** Same rules as the API (backend-core: fundraising/fundraising.schemas.ts), with messages. */
 const money = (min: number) =>
-  requiredText(20).refine((text) => {
-    const amount = toNumber(text)
-    return !text || (amount >= min && amount <= 99_999_999)
-  }, 'validation.aidValue')
+  amount(min, 99_999_999).min(1, 'validation.required')
 
 /** A deadline that has passed may stay as it is, but not be chosen. */
 export const caseSchema = (current: string) =>

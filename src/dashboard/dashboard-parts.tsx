@@ -11,6 +11,7 @@ const TONE = {
   primary: 'bg-primary-soft text-primary',
   info: 'bg-info-soft text-info',
   warning: 'bg-warning-soft text-warning',
+  neutral: 'bg-muted text-muted-foreground',
 } as const
 
 export interface Stat {
@@ -26,14 +27,21 @@ export function Stats({ stats }: { stats: Stat[] }) {
   return (
     <div
       className={cn(
-        'grid gap-4 sm:grid-cols-2',
+        'grid grid-cols-2 gap-3 sm:gap-4',
         stats.length > 4 ? 'shell:grid-cols-3 xl:grid-cols-5' : 'shell:grid-cols-4',
       )}
     >
       {stats.map(({ label, value, icon: Icon, tone = 'primary', link }) => (
-        <Card key={label} className="relative flex-row items-center justify-between px-5 py-5">
-          <div>
-            <p className="text-muted-foreground">
+        <Card
+          key={label}
+          className={cn(
+            // An odd last one fills the row on a phone
+            'relative justify-between gap-3 px-4 py-4 max-sm:last:odd:col-span-2 sm:px-5 sm:py-5',
+            link && 'transition-[border-color,box-shadow] hover:border-primary/40 hover:shadow-md',
+          )}
+        >
+          <div className="flex items-start justify-between gap-2">
+            <p className="font-medium text-muted-foreground">
               {link ? (
                 // Stretched over the card
                 <Link {...link} className="after:absolute after:inset-0 hover:underline">
@@ -43,11 +51,12 @@ export function Stats({ stats }: { stats: Stat[] }) {
                 label
               )}
             </p>
-            <p className="text-2xl font-bold">{formatNumber(value)}</p>
+            {/* Nothing to act on, so nothing to draw the eye */}
+            <span className={cn('shrink-0 rounded-lg p-2', TONE[value ? tone : 'neutral'])}>
+              <Icon className="size-4 sm:size-5" aria-hidden />
+            </span>
           </div>
-          <span className={cn('shrink-0 rounded-lg p-2.5', TONE[tone])}>
-            <Icon className="size-5" aria-hidden />
-          </span>
+          <p className="text-3xl leading-none font-bold tabular-nums">{formatNumber(value)}</p>
         </Card>
       ))}
     </div>

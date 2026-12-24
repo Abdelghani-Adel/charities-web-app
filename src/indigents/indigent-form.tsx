@@ -11,12 +11,15 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { errorKey } from '@/lib/error-key'
+import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { readNationalId } from '@/lib/national-id'
 import { DistrictField } from '@/lists/district-field'
 import { TypesField } from '@/lists/types-field'
+import { sendOnce } from '@/lib/send-once'
 import {
   type EditRequest,
   type Indigent,
@@ -79,7 +82,7 @@ function usePersonForm({
   return useForm({
     defaultValues,
     validators: { onSubmit: schema },
-    onSubmit: ({ value }) => onSubmit(value),
+    onSubmit: sendOnce(onSubmit),
   })
 }
 type PersonForm = ReturnType<typeof usePersonForm>
@@ -298,9 +301,10 @@ function PersonFormFrame({
       className="flex flex-col gap-4 shell:gap-6"
       onSubmit={(e) => {
         e.preventDefault()
-        void form.handleSubmit()
+        void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
       }}
     >
+      <UnsavedGuard changed={() => !form.state.isDefaultValue} />
       {children}
       {error && (
         <Alert variant="danger">
