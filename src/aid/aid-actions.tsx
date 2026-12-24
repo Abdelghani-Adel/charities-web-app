@@ -69,9 +69,11 @@ export function AidActions({
       )}
       <Button size="sm" variant="ghost" onClick={() => setOpen('cancel')}>
         <Ban />
-        {t(`aid.cancel.${label}`)}
+        {t(cancelOnly && !aid.locked ? 'aid.undoReceipt.action' : `aid.cancel.${label}`)}
       </Button>
-      {open && <Dialog aid={aid} name={name} onClose={() => setOpen(undefined)} />}
+      {open && (
+        <Dialog aid={aid} name={name} receipt={cancelOnly} onClose={() => setOpen(undefined)} />
+      )}
     </div>
   )
 }
@@ -106,6 +108,8 @@ interface DialogProps {
   name: string
   /** The returned request to send again */
   returned?: AidRequest
+  /** From a distribution, where cancelling puts the person back on its list */
+  receipt?: boolean
   onSaved?: () => void
   onClose: () => void
 }
@@ -284,21 +288,24 @@ function CorrectDialog(props: DialogProps) {
 function CancelDialog(props: DialogProps) {
   const { aid, name, returned, onClose } = props
   const { t } = useTranslation()
-  const [reason, setReason] = useState(returned?.reason ?? '')
+  const text = props.receipt && !aid.locked ? 'aid.undoReceipt' : 'aid.cancel'
+  const [reason, setReason] = useState(
+    returned?.reason ?? (text === 'aid.undoReceipt' ? t('aid.undoReceipt.ready') : ''),
+  )
   const [tried, setTried] = useState(false)
   const save = useSaveAid(
     () =>
       aid.locked
         ? requestAidChange(aid.id, { type: 'aid_cancel', reason }, returned?.id)
         : cancelAid(aid.id, reason),
-    aid.locked ? 'aid.request.sent' : 'aid.cancel.done',
+    aid.locked ? 'aid.request.sent' : `${text}.done`,
     props,
   )
   return (
     <FormDialog
-      title={t(aid.locked ? 'aid.request.title.aid_cancel' : 'aid.cancel.title', { name })}
-      description={aid.locked ? `${t('aid.request.text')} ${t('aid.request.cancelText')}` : t('aid.cancel.text')}
-      submit={t(aid.locked ? 'aid.request.submit' : 'aid.cancel.submit')}
+      title={t(aid.locked ? 'aid.request.title.aid_cancel' : `${text}.title`, { name })}
+      description={aid.locked ? `${t('aid.request.text')} ${t('aid.request.cancelText')}` : t(`${text}.text`)}
+      submit={t(aid.locked ? 'aid.request.submit' : `${text}.submit`)}
       dismiss={t('common.back')}
       destructive={!aid.locked}
       pending={save.isPending}

@@ -774,6 +774,14 @@
       "similarText_other": "This person received the same category within {{count}} days of this date. Write a reason to continue, then save again.",
       "request": "Request correction"
     },
+    "undoReceipt": {
+      "action": "Undo receipt",
+      "title": "Undo the receipt of {{name}}?",
+      "text": "The aid is cancelled and the person goes back to those who have not received. You can mark them as received again.",
+      "submit": "Undo receipt",
+      "done": "The person is back among those who have not received.",
+      "ready": "Marked as received by mistake"
+    },
     "cancel": {
       "action": "Cancel",
       "title": "Cancel aid for {{name}}?",
