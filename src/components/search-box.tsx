@@ -1,6 +1,7 @@
 import { Search } from 'lucide-react'
 import { useEffect, useEffectEvent, useState } from 'react'
 import { Input } from '@/components/ui/input'
+import { SEARCH_KEY } from '@/layout/search-key'
 
 /** Searches once typing pauses. */
 export function SearchBox({
@@ -43,12 +44,19 @@ export function SearchBox({
       />
       <Input
         type="search"
-        className="ps-9"
+        className="peer ps-9"
         aria-label={label}
+        aria-keyshortcuts="Control+K Meta+K"
         placeholder={label}
         value={text}
         onChange={(e) => setText(e.target.value)}
       />
+      <kbd
+        aria-hidden
+        className="pointer-events-none absolute end-3 top-1/2 hidden -translate-y-1/2 rounded border bg-muted px-1.5 font-sans text-xs text-muted-foreground peer-focus:hidden peer-not-placeholder-shown:hidden shell:block"
+      >
+        <bdi dir="ltr">{SEARCH_KEY}</bdi>
+      </kbd>
     </div>
   )
 }

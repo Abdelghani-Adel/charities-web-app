@@ -9,6 +9,7 @@ import { NotificationBell } from '@/notifications/bell'
 import { CONTENT_ID } from './content-id'
 import { MobileMenu } from './mobile-menu'
 import { DASHBOARD, findSection } from './nav'
+import { useSearchKey } from './search-key'
 import { SidebarContent } from './sidebar'
 import { Updating } from './updating'
 import { UserMenu } from './user-menu'
@@ -46,7 +47,9 @@ const MAIN_ID = 'main'
 /** The menu and header stay put; only the content below the header scrolls. */
 export function AppShell() {
   const { t } = useTranslation()
-  const { title, subtitle } = useHeading(useUser())
+  const user = useUser()
+  const { title, subtitle } = useHeading(user)
+  useSearchKey(user)
   const app = t('app.name')
   // The section only: a person's name must not end up in the browser's history.
   // Before the effects of the page inside, so a report can still name itself
