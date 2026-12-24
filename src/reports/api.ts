@@ -99,7 +99,7 @@ export interface PlatformDashboard {
   aidThisMonth: number
   /** Given despite a warning in the last 30 days, and where most of it was */
   overridden: number
-  overriddenArea: Named | null
+  overriddenArea: (Named & { id: string }) | null
   /** Null without the permission to decide them */
   requests: (Waiting & { type: RequestType })[] | null
   reports: Waiting | null

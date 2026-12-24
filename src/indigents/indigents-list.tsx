@@ -65,6 +65,7 @@ export function IndigentsList({
     status: parseAsStringLiteral(INDIGENT_STATUSES),
     type: parseAsIdOf(lists.indigentTypes),
     area: parseAsIdOf(lists.districts),
+    flagged: parseAsBoolean,
     served: parseAsBoolean,
   })
   const [q, setQ] = usePrivateSearch()
@@ -73,6 +74,7 @@ export function IndigentsList({
     status: filters.status ?? undefined,
     typeId: filters.type ?? undefined,
     districtId: filters.area ?? undefined,
+    flagged: filters.flagged || undefined,
     served: (selection && filters.served) ?? undefined,
   }
   const { data, error, isPlaceholderData } = useQuery(
@@ -130,6 +132,15 @@ export function IndigentsList({
               ))}
             </NativeSelect>
           ))}
+          <label className="flex h-10 items-center gap-2 text-sm">
+            <input
+              type="checkbox"
+              className="size-4 accent-primary"
+              checked={!!filters.flagged}
+              onChange={(e) => setFilters({ flagged: e.target.checked || null })}
+            />
+            {t('indigents.onlyFlagged')}
+          </label>
           {selection && (
             <label className="flex h-10 items-center gap-2 text-sm">
               <input

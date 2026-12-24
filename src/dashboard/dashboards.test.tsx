@@ -71,7 +71,7 @@ it('shows an admin the waiting work their permissions cover', async () => {
     flagged: 12,
     aidThisMonth: 1240,
     overridden: 21,
-    overriddenArea: { nameAr: 'الدهار', nameEn: 'Dahar' },
+    overriddenArea: { id: 'd1', nameAr: 'الدهار', nameEn: 'Dahar' },
     requests: [
       { type: 'add', count: 4, oldest: '2026-12-20T10:00:00Z' },
       { type: 'edit', count: 2, oldest: '2026-12-21T10:00:00Z' },
@@ -88,7 +88,45 @@ it('shows an admin the waiting work their permissions cover', async () => {
   expect(screen.getByRole('link', { name: /^Add\s*4$/ })).toHaveAttribute('href', '/admin/inbox?type=add')
   screen.getByText('Oldest from 20 Dec 2026')
   screen.getByText('Dahar')
+  expect(screen.getByRole('link', { name: /^People with a confirmed/ })).toHaveAttribute(
+    'href',
+    '/admin/indigents?flagged=true',
+  )
+  // The reports count private aid, which this admin may not see
+  expect(screen.queryByRole('link', { name: /^Aid given despite/ })).not.toBeInTheDocument()
   expect(screen.queryByText('Latest changes')).not.toBeInTheDocument()
+})
+
+it('leads from the repeated aid to its report, and from the flags to the people', async () => {
+  const server = stubApi(makeUser('super_admin'))
+  server.handlers['/api/dashboard/platform'] = () =>
+    json(200, {
+      charities: 1,
+      people: 1,
+      flagged: 1,
+      aidThisMonth: 1,
+      overridden: 21,
+      overriddenArea: { id: 'd1', nameAr: 'الدهار', nameEn: 'Dahar' },
+      requests: null,
+      reports: null,
+    })
+  let asked: unknown
+  server.handlers['POST /api/indigents/search'] = (body) => {
+    asked = body
+    return listOf([])
+  }
+  const app = open('/admin')
+  const href = async (name: RegExp) =>
+    (await screen.findByRole('link', { name })).getAttribute('href')
+  expect(await href(/^Aid given despite/)).toMatch(
+    /^\/admin\/reports\?tab=duplicates&from=\d{4}-\d\d-\d\d&to=\d{4}-\d\d-\d\d$/,
+  )
+  expect(await href(/^Area with most/)).toMatch(/&area=d1$/)
+  fireEvent.click(screen.getByRole('link', { name: /^People with a confirmed/ }))
+  await waitFor(() => expect(asked).toMatchObject({ flagged: true }))
+  expect(app.path()).toBe('/admin/indigents?flagged=true')
+  fireEvent.click(screen.getByRole('checkbox', { name: 'With a confirmed report' }))
+  await waitFor(() => expect(asked).not.toHaveProperty('flagged'))
 })
 
 it('hides the waiting work from an admin who decides nothing', async () => {
