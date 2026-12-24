@@ -716,6 +716,11 @@
       "notes": "Notes",
       "actions": "Actions"
     },
+    "last": {
+      "text": "Last aid: {{category}}, {{date}}, from {{charity}}.",
+      "none": "No recorded aid that you can see.",
+      "all": "See all aid"
+    },
     "history": {
       "title": "Aid history",
       "scope": "Public aid from all charities, and your charity's private aid.",
