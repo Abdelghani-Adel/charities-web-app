@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/api'
+import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { toNumber } from '@/lib/text'
 import { CASE_TYPES, type CaseDetails, fundraisingKey } from './api'
 import { caseSchema, type CaseValues } from './schemas'
@@ -76,7 +77,7 @@ export function CaseForm({
           className="grid items-start gap-4 shell:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault()
-            void form.handleSubmit()
+            void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
           }}
         >
           <form.Field name="title">

@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { api } from '@/lib/api'
+import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { localName } from '@/lib/local-name'
 import { toNumber } from '@/lib/text'
 import { listsQuery, offered } from '@/lists/api'
@@ -76,7 +77,7 @@ export function DistributionForm({ item, back }: { item?: Distribution; back: Li
           className="grid items-start gap-4 shell:grid-cols-2"
           onSubmit={(e) => {
             e.preventDefault()
-            void form.handleSubmit()
+            void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
           }}
         >
           {fixed && (

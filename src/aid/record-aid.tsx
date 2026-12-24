@@ -12,6 +12,7 @@ import { IndigentsList } from '@/indigents/indigents-list'
 import { NationalIdResult } from '@/indigents/national-id-result'
 import { ApiError } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
+import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { formatNumber } from '@/lib/format'
 import { toNumber } from '@/lib/text'
 import { AidFields } from './aid-fields'
@@ -125,7 +126,7 @@ export function RecordAid({
               onSubmit={(e) => {
                 e.preventDefault()
                 setTried(true)
-                void form.handleSubmit()
+                void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
               }}
             >
               <AidFields form={form} />

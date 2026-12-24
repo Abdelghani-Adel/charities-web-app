@@ -15,6 +15,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { api } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
+import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { listsQuery } from '@/lists/api'
 import { DistrictField } from '@/lists/district-field'
 
@@ -70,7 +71,7 @@ function NewCharityPage() {
         className="flex flex-col gap-4 shell:gap-6"
         onSubmit={(e) => {
           e.preventDefault()
-          void form.handleSubmit()
+          void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
         }}
       >
         <Card>
