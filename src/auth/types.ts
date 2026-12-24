@@ -7,6 +7,7 @@ export type Permission =
   | 'users.reset_password'
   | 'charity.profile.manage'
   | 'charity.employees.manage'
+  | 'charity.employees.grant'
   | 'audit.view'
   | 'indigents.search'
   | 'indigents.review'

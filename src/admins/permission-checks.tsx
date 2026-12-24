@@ -1,11 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { CheckGroup } from '@/components/check-group'
-import { GRANTABLE, type Grantable, permissionKey } from './api'
+import { type Grantable, permissionKey } from './api'
 
 export function PermissionChecks({
+  options,
   value,
   onValueChange,
 }: {
+  options: readonly Grantable[]
   value: Grantable[]
   onValueChange: (value: Grantable[]) => void
 }) {
@@ -14,7 +16,7 @@ export function PermissionChecks({
     <CheckGroup
       label={t('admins.permissions')}
       className="flex-col"
-      options={GRANTABLE.map((permission) => ({
+      options={options.map((permission) => ({
         value: permission,
         label: t(`${permissionKey(permission)}.name`),
         hint: t(`${permissionKey(permission)}.text`),

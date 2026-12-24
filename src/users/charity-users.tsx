@@ -1,6 +1,8 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EMPLOYEE_GRANTABLE, permissionKey } from '@/admins/api'
+import { PermissionsDialog } from '@/admins/permissions-dialog'
 import { can } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { charitiesKey, type CharityUser, charityUsersQuery } from '@/charities/api'
@@ -40,7 +42,10 @@ export function CharityUsers({
   // As in the API (auth/policies.ts): owners manage employees, admins the owner too
   const mayManage = (user: CharityUser) =>
     user.role === 'charity_employee' || can(me, 'charities.manage')
+  const mayGrant = (user: CharityUser) =>
+    user.role === 'charity_employee' && can(me, 'charity.employees.grant')
   const [adding, setAdding] = useState(false)
+  const [granting, setGranting] = useState<CharityUser | null>(null)
   const [page, setPage] = usePage()
   const [size] = usePageSize()
   const list = usePrintableList({ page, size }, (paging) =>
@@ -86,6 +91,13 @@ export function CharityUsers({
                   <Badge variant={user.role === 'charity_owner' ? 'primary' : 'neutral'}>
                     {t(`users.role.${user.role}`)}
                   </Badge>
+                  {user.permissions.length > 0 && (
+                    <ul className="mt-1 text-xs text-muted-foreground">
+                      {user.permissions.map((permission) => (
+                        <li key={permission}>{t(`${permissionKey(permission)}.name`)}</li>
+                      ))}
+                    </ul>
+                  )}
                 </TableCell>
                 <TableCell>
                   {user.lastLoginAt ? formatDateTime(user.lastLoginAt) : t('users.never')}
@@ -99,7 +111,13 @@ export function CharityUsers({
                       user={user}
                       refresh={charitiesKey}
                       mayReset={can(me, 'users.reset_password')}
-                    />
+                    >
+                      {mayGrant(user) && (
+                        <Button variant="ghost" size="sm" onClick={() => setGranting(user)}>
+                          {t('admins.permissions')}
+                        </Button>
+                      )}
+                    </UserActions>
                   )}
                 </TableCell>
               </TableRow>
@@ -113,6 +131,15 @@ export function CharityUsers({
           onPage={(next, options) => void setPage(next, options)}
         />
         {adding && <AddEmployeeDialog charityId={charityId} onClose={() => setAdding(false)} />}
+        {granting && (
+          <PermissionsDialog
+            user={granting}
+            path={`/users/${granting.id}/permissions`}
+            options={EMPLOYEE_GRANTABLE}
+            refresh={charitiesKey}
+            onClose={() => setGranting(null)}
+          />
+        )}
       </Card>
     </>
   )

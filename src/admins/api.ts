@@ -3,7 +3,7 @@ import type { Permission } from '@/auth/types'
 import { api, type Page, type Paging, toQuery } from '@/lib/api'
 
 /** What the super admin can hand to an admin (backend-core: auth/permissions.ts). */
-export const GRANTABLE = [
+export const ADMIN_GRANTABLE = [
   'lists.manage',
   'indigents.review',
   'charities.manage',
@@ -12,7 +12,14 @@ export const GRANTABLE = [
   'reports.view_all',
   'audit.view',
 ] as const satisfies readonly Permission[]
-export type Grantable = (typeof GRANTABLE)[number]
+
+/** What an owner, or the super admin, can hand to one employee of the charity. */
+export const EMPLOYEE_GRANTABLE = [
+  'fundraising.manage',
+  'distributions.manage',
+] as const satisfies readonly Permission[]
+
+export type Grantable = (typeof ADMIN_GRANTABLE | typeof EMPLOYEE_GRANTABLE)[number]
 
 export interface Admin {
   id: string

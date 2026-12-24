@@ -355,7 +355,7 @@
     }
   },
   "employees": {
-    "intro": "Employees can search, request adding or editing a beneficiary, record aid and report abuse. They cannot manage employees or create fundraising campaigns."
+    "intro": "Every employee can search, request adding or editing a beneficiary, record aid and report abuse. Use Permissions beside a name to let that employee manage fundraising campaigns or distributions too. Only you manage employees."
   },
   "indigents": {
     "search": "Search by name, National ID or phone",
@@ -450,7 +450,7 @@
     "filter": "Filter by status",
     "none": "There are no requests here.",
     "nonePending": "No requests are waiting for review.",
-    "sent": "Sent by \u2068{{name}}\u2069, {{date}}",
+    "sent": "Sent by ⁨{{name}}⁩, {{date}}",
     "note": "Note from the administration",
     "status": {
       "pending": "Under review",
@@ -690,6 +690,14 @@
       "audit_view": {
         "name": "See the audit log",
         "text": "Who changed what, and when"
+      },
+      "fundraising_manage": {
+        "name": "Manage fundraising campaigns",
+        "text": "Create, edit and close campaigns of the charity"
+      },
+      "distributions_manage": {
+        "name": "Manage distributions",
+        "text": "Prepare, edit, end and reopen distributions, and choose who is on the list"
       }
     }
   },

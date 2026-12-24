@@ -14,6 +14,7 @@ const account = (overrides: Partial<CharityUser>): CharityUser => ({
   isActive: true,
   mustChangePassword: false,
   lastLoginAt: null,
+  permissions: [],
   ...overrides,
 })
 const mona = account({
@@ -101,4 +102,32 @@ it('keeps what was typed when the click misses the dialog', async () => {
   expect(screen.getByLabelText(/Full name/)).toHaveValue('Hossam')
   fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+})
+
+it('lets an owner choose what one employee may do', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  let permissions: CharityUser['permissions'] = ['distributions.manage']
+  let sent: unknown
+  server.handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({}), { ...mona, permissions }])
+  server.handlers['PUT /api/users/u2/permissions'] = (body) => {
+    sent = body
+    permissions = (body as unknown as Pick<CharityUser, 'permissions'>).permissions
+    return new Response(null, { status: 204 })
+  }
+  open('/charity/employees')
+  const row = await rowOf('Mona')
+  expect(row.getByText('Manage distributions')).toBeInTheDocument()
+  fireEvent.click(row.getByRole('button', { name: 'Permissions' }))
+  const dialog = within(await screen.findByRole('dialog', { name: 'Permissions of Mona' }))
+  // Nothing about accounts can be handed over
+  expect(dialog.getAllByRole('checkbox')).toHaveLength(2)
+  expect(dialog.getByRole('checkbox', { name: /Manage distributions/ })).toBeChecked()
+  fireEvent.click(dialog.getByRole('checkbox', { name: /Manage distributions/ }))
+  fireEvent.click(dialog.getByRole('checkbox', { name: /Manage fundraising campaigns/ }))
+  fireEvent.click(dialog.getByRole('button', { name: 'Save changes' }))
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  expect(sent).toEqual({ permissions: ['fundraising.manage'] })
+  expect(await screen.findByText('Manage fundraising campaigns')).toBeInTheDocument()
+  expect(screen.queryByText('Manage distributions')).not.toBeInTheDocument()
 })

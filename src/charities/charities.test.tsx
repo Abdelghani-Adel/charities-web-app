@@ -38,6 +38,7 @@ const owner: CharityUser = {
   isActive: true,
   mustChangePassword: false,
   lastLoginAt: null,
+  permissions: [],
 }
 const USERS = '/api/charities/c1/users?page=1'
 

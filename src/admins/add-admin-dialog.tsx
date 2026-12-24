@@ -9,7 +9,7 @@ import { useAction } from '@/lib/use-action'
 import { sendOnce } from '@/lib/send-once'
 import { NEW_USER_FIELDS } from '@/users/new-user-fields'
 import { emptyUser, newUserSchema, type NewUserValues } from '@/users/schemas'
-import { adminsKey, type Grantable } from './api'
+import { ADMIN_GRANTABLE, adminsKey, type Grantable } from './api'
 import { PermissionChecks } from './permission-checks'
 
 /** Creates an admin with their permissions (FR-A2). */
@@ -63,7 +63,11 @@ export function AddAdminDialog({ onClose }: { onClose: () => void }) {
           )}
         </form.Field>
       ))}
-      <PermissionChecks value={permissions} onValueChange={setPermissions} />
+      <PermissionChecks
+        options={ADMIN_GRANTABLE}
+        value={permissions}
+        onValueChange={setPermissions}
+      />
     </FormDialog>
   )
 }

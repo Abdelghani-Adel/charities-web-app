@@ -1,4 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
+import type { Grantable } from '@/admins/api'
 import type { Role } from '@/auth/types'
 import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
@@ -25,6 +26,8 @@ export interface CharityUser {
   isActive: boolean
   mustChangePassword: boolean
   lastLoginAt: string | null
+  /** What an employee was given beyond every employee */
+  permissions: Grantable[]
 }
 
 export interface Charity {

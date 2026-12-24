@@ -3,7 +3,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AddAdminDialog } from '@/admins/add-admin-dialog'
-import { type Admin, adminsKey, adminsQuery, permissionKey } from '@/admins/api'
+import { ADMIN_GRANTABLE, type Admin, adminsKey, adminsQuery, permissionKey } from '@/admins/api'
 import { PermissionsDialog } from '@/admins/permissions-dialog'
 import { requireAny } from '@/auth/access'
 import { Pager } from '@/components/pager'
@@ -122,7 +122,15 @@ function AdminsPage() {
         />
       </Card>
       {adding && <AddAdminDialog onClose={() => setAdding(false)} />}
-      {granting && <PermissionsDialog admin={granting} onClose={() => setGranting(null)} />}
+      {granting && (
+        <PermissionsDialog
+          user={granting}
+          path={`/admins/${granting.id}/permissions`}
+          options={ADMIN_GRANTABLE}
+          refresh={adminsKey}
+          onClose={() => setGranting(null)}
+        />
+      )}
     </>
   )
 }
