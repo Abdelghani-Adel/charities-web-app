@@ -62,6 +62,18 @@
     --radius-4xl: calc(var(--radius) * 2.6);
 }
 
+/* For people whom movement makes unwell. Loading signs keep turning: still, they would look stuck */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin),
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
 /* Colours come from the prototype (assets/styles.css), which match the Figma variables. Light theme only. */
 :root {
     --background: #f1f5f9;
