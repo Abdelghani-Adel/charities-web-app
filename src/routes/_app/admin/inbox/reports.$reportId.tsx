@@ -97,6 +97,11 @@ function ReviewReportPage() {
           <p className="break-words whitespace-pre-line">{report.description}</p>
         </CardContent>
       </Card>
+      {/* Before the decision: for aid taken twice, this is the evidence */}
+      <AidHistory indigentId={indigent.id} name={indigent.fullName} />
+      {!can(user, 'reports.view_all') && (
+        <p className="text-xs text-muted-foreground">{t('abuse.review.publicOnly')}</p>
+      )}
       {report.status === 'pending' ? (
         <Decision id={reportId} name={indigent.fullName} back={back} />
       ) : (
@@ -105,10 +110,6 @@ function ReviewReportPage() {
         )
       )}
       {report.status === 'confirmed' && <WithdrawReportButton id={reportId} />}
-      {!can(user, 'reports.view_all') && (
-        <p className="text-xs text-muted-foreground">{t('abuse.review.publicOnly')}</p>
-      )}
-      <AidHistory indigentId={indigent.id} name={indigent.fullName} />
     </>
   )
 }

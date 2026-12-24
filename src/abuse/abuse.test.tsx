@@ -138,6 +138,12 @@ it('lets a moderator confirm or reject a report from the inbox', async () => {
   fireEvent.mouseDown(await screen.findByRole('tab', { name: 'Abuse reports (1)' }))
   await click('سعيد', 'link')
   await screen.findByText(/^Other reports about this person: 1 confirmed/)
+  // What they received is read before deciding
+  const history = await screen.findByRole('heading', { name: 'Aid history' })
+  expect(
+    history.compareDocumentPosition(screen.getByRole('button', { name: 'Confirm report' })) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy()
   await click('Reject report')
   await screen.findByText('Write the reason so the charity knows what to do.')
   expect(rejected).toBe(false)
