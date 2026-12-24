@@ -42,7 +42,6 @@ const request: AddRequest = {
     types: [{ id: 't1', nameAr: 'أرامل', nameEn: 'Widows' }],
     maritalStatus: 'widowed',
     dependentsCount: 3,
-    consentGiven: true,
   },
   similar: [{ id: 'p1', fullName: 'فتحي عبد الرحمن', nationalId: ID, reason: 'phone' }],
 }
@@ -68,7 +67,6 @@ const saeed: Indigent = {
   types: [{ id: 't1', nameAr: 'أرامل', nameEn: 'Widows' }],
   maritalStatus: 'married',
   dependentsCount: 4,
-  consentGiven: true,
   createdAt: '2026-12-20T10:00:00Z',
   updatedAt: '2026-12-20T10:00:00Z',
   createdByCharity: null,
@@ -145,10 +143,9 @@ it('goes from an unknown National ID to a request for review', async () => {
   expect(app.path()).not.toContain(ID)
   expect(screen.getByLabelText('Gender')).toHaveValue('Female')
   await click('Send for review')
-  // Name, phone and area; the type; and the consent
+  // Name, phone and area; and the type
   expect(await screen.findAllByText('This field is required.')).toHaveLength(3)
   screen.getByText('Choose at least one type.')
-  screen.getByText('The person must agree before you can add them.')
   expect(sent).toHaveLength(0)
   // The first one, which may be far above the button
   await waitFor(() => expect(screen.getByLabelText(/Full name/)).toHaveFocus())
@@ -160,7 +157,6 @@ it('goes from an unknown National ID to a request for review', async () => {
   fireEvent.click(screen.getByRole('checkbox', { name: 'Widows' }))
   fireEvent.click(screen.getByRole('checkbox', { name: 'Debtors' }))
   type(/^Number of dependents/, '٣')
-  fireEvent.click(screen.getByRole('checkbox', { name: /agree/i }))
   await click('Send for review')
   await screen.findByText('A request for this National ID is already under review.')
   await click('Send for review')
@@ -172,7 +168,6 @@ it('goes from an unknown National ID to a request for review', async () => {
     typeIds: ['t1', 't2'],
     maritalStatus: null,
     dependentsCount: 3,
-    consentGiven: true,
   })
 })
 
@@ -189,7 +184,6 @@ it('leads to the person whose National ID is taken, until the form is changed', 
   type(/^Phone/, '01077773333')
   type(/^Area/, 'd1')
   fireEvent.click(screen.getByRole('checkbox', { name: 'Widows' }))
-  fireEvent.click(screen.getByRole('checkbox', { name: /agree/i }))
   await click('Send for review')
   await screen.findByText(/already on the shared list/)
   expect(await screen.findByRole('link', { name: 'Open file' })).toHaveAttribute(
@@ -389,16 +383,14 @@ it('checks a file before importing it', async () => {
     target: { files: [new File(['x'], 'list.xlsx')] },
   })
   const add = await screen.findByRole('button', { name: 'Add 184 people' })
-  expect(add).toBeDisabled()
   screen.getByText('Areas: المريخ')
   const [, firstRow] = within(screen.getByRole('table')).getAllByRole('row')
   expect(firstRow).toHaveTextContent('The National ID is not valid. The phone number is not valid.')
   expect(imported).toHaveLength(0)
 
-  fireEvent.click(screen.getByRole('checkbox'))
   fireEvent.click(add)
   await screen.findByText('184 people were added to the shared list.')
-  expect(imported[0]).toMatchObject({ consentGiven: 'true', charityId: '' })
+  expect(imported[0]).toMatchObject({ charityId: '' })
 })
 
 it('keeps the import to the super admin', async () => {

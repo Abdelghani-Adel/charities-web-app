@@ -11,6 +11,7 @@ Every list, existing or new, follows these rules:
 - **A "clear filters" button** beside the filters: `<ClearFilters>`.
 - **More than two filters go inside `<Filters>`**, which keeps them behind a button on phones.
 - **Search uses `<SearchBox>`.** Text that can be a person's name, National ID or phone never goes in the URL. Use `usePrivateSearch()` for it, which keeps it in the history entry, and send it to the API in a POST body.
+- **Can be printed**, this page or all of them, with the filters: load it with `usePrintableList` instead of `useQuery` (`src/components/printable-list.tsx`), put `<PrintButton>` beside the filters and `<PrintHeading>` above, with every filter in words, and give what paper does not need (filters, buttons, the actions column) `print:hidden`. The API endpoint must take `size` (`sizeParam` in backend-core).
 - Read filters with a parser that ignores unknown values (`parseAsStringLiteral`, `parseAsIdOf`), so an edited URL never breaks the page.
 
 ## Tabs

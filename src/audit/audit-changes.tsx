@@ -11,7 +11,7 @@ const DAYS = ['date', 'aidDate', 'incidentDate', 'deadline', 'contributionDate']
 const FOLD_AFTER = 3
 
 /** What an action changed: one line for each field, old then new. */
-export function AuditChanges({ entry }: { entry: AuditEntry }) {
+export function AuditChanges({ entry, unfolded }: { entry: AuditEntry; unfolded?: boolean }) {
   const { t } = useTranslation()
   const { hidden, changes } = entry
   if (hidden) return <span className="text-muted-foreground">{t('audit.hidden')}</span>
@@ -23,7 +23,7 @@ export function AuditChanges({ entry }: { entry: AuditEntry }) {
       ))}
     </ul>
   )
-  if (changes.length <= FOLD_AFTER) return list
+  if (unfolded || changes.length <= FOLD_AFTER) return list
   return (
     <details>
       <summary className="cursor-pointer font-medium text-primary">

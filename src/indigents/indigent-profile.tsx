@@ -25,7 +25,7 @@ import { EditIndigentButton, EditNotices } from './edit-notice'
 import { IndigentFacts } from './indigent-facts'
 
 const FACTS = {
-  person: ['nationalId', 'birthDate', 'gender', 'phones', 'maritalStatus', 'consentGiven'],
+  person: ['nationalId', 'birthDate', 'gender', 'phones', 'maritalStatus'],
   situation: [
     'types',
     'area',
