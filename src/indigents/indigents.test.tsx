@@ -222,6 +222,15 @@ it('lets a charity complete a returned request', async () => {
   expect(sent).toMatchObject({ fullName: 'نادية فتحي عبد الرحمن', dependentsCount: 3 })
 })
 
+it('names the marital status after the gender in Arabic', async () => {
+  await i18n.changeLanguage('ar')
+  const server = stubApi(makeUser('super_admin'))
+  server.handlers['/api/indigent-requests/r1'] = () => json(200, request)
+  open('/admin/inbox/r1')
+  await screen.findByText('أرملة')
+  expect(screen.queryByText('أرمل / أرملة')).not.toBeInTheDocument()
+})
+
 it('shows possible matches and needs a note to reject', async () => {
   const server = stubApi(makeUser('super_admin'))
   const sent: unknown[] = []
@@ -402,7 +411,7 @@ it('has every text in both languages', () => {
     Object.entries(node).flatMap(([key, value]) =>
       typeof value === 'object' && !Array.isArray(value)
         ? keys(value, `${path}${key}.`)
-        : [(path + key).replace(/_(zero|one|two|few|many|other)$/, '')],
+        : [(path + key).replace(/_(zero|one|two|few|many|other|male|female)$/, '')],
     )
   expect(new Set(keys(ar))).toEqual(new Set(keys(en)))
 })

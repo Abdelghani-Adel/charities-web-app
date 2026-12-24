@@ -40,7 +40,11 @@ function factText(t: TFunction, fact: Fact, data: Facts): string | null | undefi
     case 'phones':
       return data.phones?.join(' / ')
     case 'maritalStatus':
-      return data.maritalStatus && t(`indigents.marital.${data.maritalStatus}`)
+      return (
+        data.maritalStatus &&
+        // Arabic has a form for each; without a gender it falls back to both
+        t(`indigents.marital.${data.maritalStatus}`, { context: data.gender })
+      )
     case 'types':
       return data.types?.map(localName).join(t('common.comma'))
     case 'area':
