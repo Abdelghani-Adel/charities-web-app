@@ -25,7 +25,7 @@ export function NationalIdResult({ nationalId }: { nationalId: string }) {
           <span className="rounded-full bg-muted p-5 text-muted-foreground">
             <UserSearch className="size-8" aria-hidden />
           </span>
-          <h3 className="text-base font-semibold">{t('search.none.title')}</h3>
+          <h2 className="text-base font-semibold">{t('search.none.title')}</h2>
           <p className="max-w-130 text-muted-foreground">{t('search.none.text')}</p>
           <Button asChild>
             {/* In the history state, so the ID never shows in the address */}

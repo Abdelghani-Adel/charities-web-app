@@ -34,7 +34,7 @@ export function MonthChart({ months, days }: { months: ReportSummary['months']; 
   return (
     <Card className="break-inside-avoid gap-4 px-6 print:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-base font-semibold">{t('reports.chart.title')}</h3>
+        <h2 className="text-base font-semibold">{t('reports.chart.title')}</h2>
         <div
           role="group"
           aria-label={t('reports.chart.label')}

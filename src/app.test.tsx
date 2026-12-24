@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it } from 'vitest'
 import i18n from './i18n'
 import { api } from './lib/api'
@@ -135,4 +135,26 @@ describe('session', () => {
     await screen.findByRole('heading', { name: 'Sign in' })
     expect(app.path()).toBe('/login')
   })
+})
+
+it('has one main heading on a page, and skips no level', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers['POST /api/indigents/search'] = () => json(200, { items: [], total: 0, pageSize: 25 })
+  const levels = () =>
+    screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)))
+  const app = open('/charity')
+  for (const [path, title] of [
+    ['/charity', 'Welcome, Test User'],
+    ['/charity/indigents', 'Beneficiaries'],
+    ['/charity/aid/new', 'Record aid'],
+  ]) {
+    await act(() => app.router.navigate({ to: path }))
+    await screen.findByRole('heading', { level: 1, name: title })
+    await waitFor(() => expect(levels().filter((level) => level === 1)).toHaveLength(1))
+    expect(levels()[0]).toBe(1)
+    levels().reduce((before, level) => {
+      expect(level).toBeLessThanOrEqual(before + 1)
+      return level
+    })
+  }
 })

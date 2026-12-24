@@ -61,7 +61,7 @@ export function Summary({
       </dl>
       <MonthChart months={data.months} days={filters} />
       <Card className="gap-0 py-0">
-        <h3 className="px-6 py-4 text-base font-semibold">{t('reports.byCategory')}</h3>
+        <h2 className="px-6 py-4 text-base font-semibold">{t('reports.byCategory')}</h2>
         <ReportTable
           columns={[
             {

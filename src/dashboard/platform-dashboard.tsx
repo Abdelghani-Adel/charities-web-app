@@ -167,7 +167,7 @@ function LatestChanges() {
   return (
     <Card className="gap-0 py-0">
       <div className="flex items-center justify-between gap-3 border-b px-6 py-3">
-        <h3 className="text-base font-semibold">{t('dashboard.latestChanges')}</h3>
+        <h2 className="text-base font-semibold">{t('dashboard.latestChanges')}</h2>
         <Button variant="outline" size="sm" asChild>
           <Link to="/admin/audit">{t('nav.admin.audit')}</Link>
         </Button>
