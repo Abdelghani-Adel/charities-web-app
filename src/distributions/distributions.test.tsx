@@ -78,7 +78,7 @@ it('marks people with one tap, asking for a reason only after a warning', async 
   }
   server.handlers[path] = () =>
     json(200, distribution({ received: people.filter((one) => one.received).length }))
-  server.handlers[`POST ${path}/people/search`] = () => listOf(people)
+  server.handlers[`GET ${path}/people`] = () => listOf(people)
   server.handlers[`POST ${path}/people/p1/receive`] = () => receive(0)
   const reasons: unknown[] = []
   server.handlers[`POST ${path}/people/p2/receive`] = (body) => {
@@ -114,7 +114,7 @@ it('says that undoing a receipt puts the person back on the list', async () => {
   const own = { ...given, id: 'n1', charity: { id: 'c1', nameAr: 'جمعية الخير', nameEn: null } }
   let received: Listed['received'] = { at: '2026-12-20T10:00:00Z', by: 'منى', aid: own }
   server.handlers[path] = () => json(200, distribution())
-  server.handlers[`POST ${path}/people/search`] = () => listOf([listed('p1', 'سعيد', { received })])
+  server.handlers[`GET ${path}/people`] = () => listOf([listed('p1', 'سعيد', { received })])
   let sent: unknown
   server.handlers['POST /api/aid/n1/cancel'] = (body) => {
     sent = body
@@ -134,7 +134,7 @@ it('shows that a colleague was faster', async () => {
   const server = stubApi(makeUser('charity_employee'))
   server.handlers[path] = () => json(200, distribution())
   let loads = 0
-  server.handlers[`POST ${path}/people/search`] = () => {
+  server.handlers[`GET ${path}/people`] = () => {
     loads++
     return listOf([listed('p1', 'سعيد')])
   }
@@ -154,7 +154,7 @@ it('saves once when the button is pressed twice at once', async () => {
     return json(201, { id: ID })
   }
   server.handlers[path] = () => json(200, distribution({ listed: 0 }))
-  server.handlers['POST /api/indigents/search'] = () => listOf([])
+  server.handlers['GET /api/indigents'] = () => listOf([])
   open('/charity/distributions/new')
   const type = (label: RegExp, value: string) =>
     fireEvent.change(screen.getByLabelText(label), { target: { value } })
@@ -175,7 +175,7 @@ it('lets the owner decide about flagged people before the day', async () => {
   const server = stubApi(makeUser('charity_owner'))
   server.handlers[path] = () => json(200, distribution({ started: false, date: '2027-02-01' }))
   const states: unknown[] = []
-  server.handlers[`POST ${path}/people/search`] = (body) => {
+  server.handlers[`GET ${path}/people`] = (body) => {
     states.push(body.state)
     return listOf([listed('p2', 'هدى', { recent: [given] })])
   }
@@ -202,8 +202,8 @@ it('lets the owner decide about flagged people before the day', async () => {
 it('asks before leaving people who are ticked but not added', async () => {
   const server = stubApi(makeUser('charity_owner'))
   server.handlers[path] = () => json(200, distribution())
-  server.handlers[`POST ${path}/people/search`] = () => listOf([])
-  server.handlers['POST /api/indigents/search'] = () =>
+  server.handlers[`GET ${path}/people`] = () => listOf([])
+  server.handlers['GET /api/indigents'] = () =>
     listOf([{ ...listed('p1', 'سعيد').indigent, birthDate: '1985-03-12', gender: 'male', types: [] }])
   const app = open(`/charity/distributions/${ID}/people`)
   await click('سعيد', 'checkbox')
@@ -220,8 +220,8 @@ it('asks before leaving people who are ticked but not added', async () => {
 it('leaves at once when nobody is ticked', async () => {
   const server = stubApi(makeUser('charity_owner'))
   server.handlers[path] = () => json(200, distribution())
-  server.handlers[`POST ${path}/people/search`] = () => listOf([])
-  server.handlers['POST /api/indigents/search'] = () =>
+  server.handlers[`GET ${path}/people`] = () => listOf([])
+  server.handlers['GET /api/indigents'] = () =>
     listOf([{ ...listed('p1', 'سعيد').indigent, birthDate: '1985-03-12', gender: 'male', types: [] }])
   const app = open(`/charity/distributions/${ID}/people`)
   await click('سعيد', 'checkbox')
@@ -245,7 +245,7 @@ it('creates a distribution, then fills its list by filter', async () => {
     return json(201, { id: ID })
   }
   server.handlers[path] = () => json(200, distribution({ listed: 0, recent: 0, undecided: 0 }))
-  server.handlers['POST /api/indigents/search'] = () =>
+  server.handlers['GET /api/indigents'] = () =>
     listOf([{ ...listed('p1', 'سعيد').indigent, birthDate: '1985-03-12', gender: 'male', types: [] }])
   let added: unknown
   server.handlers[`POST ${path}/people/matching`] = (body) => {
@@ -282,7 +282,7 @@ it('marks who is on the distribution already, and leaves them out of the choice'
   server.handlers[path] = () => json(200, distribution())
   let asked: unknown
   const onIt = new Set(['p1'])
-  server.handlers['POST /api/indigents/search'] = (body) => {
+  server.handlers['GET /api/indigents'] = (body) => {
     asked = body
     return listOf(
       ['p1', 'p2'].map((id) => ({
@@ -318,7 +318,7 @@ it('enters a paper list with the day people came', async () => {
   ]
   server.handlers[path] = () => json(200, distribution({ date: '2020-01-01', days }))
   const aid = { ...given, aidDate: '2020-01-02' }
-  server.handlers[`POST ${path}/people/search`] = () =>
+  server.handlers[`GET ${path}/people`] = () =>
     listOf([
       listed('p1', 'سعيد'),
       listed('p2', 'هدى', { received: { at: '2026-12-20T10:00:00Z', by: 'منى', aid } }),
@@ -348,7 +348,7 @@ it('enters a paper list with the day people came', async () => {
 it('asks before taking people off the list', async () => {
   const server = stubApi(makeUser('charity_owner'))
   server.handlers[path] = () => json(200, distribution({ started: false }))
-  server.handlers[`POST ${path}/people/search`] = () => listOf([listed('p1', 'سعيد')])
+  server.handlers[`GET ${path}/people`] = () => listOf([listed('p1', 'سعيد')])
   const removed: unknown[] = []
   server.handlers[`POST ${path}/people/remove`] = (body) => {
     removed.push(body)
@@ -369,7 +369,7 @@ it('asks before taking people off the list', async () => {
 it('offers the add request for someone nobody has registered', async () => {
   const server = stubApi(makeUser('charity_employee'))
   server.handlers[path] = () => json(200, distribution())
-  server.handlers[`POST ${path}/people/search`] = (body) =>
+  server.handlers[`GET ${path}/people`] = (body) =>
     listOf(body.q ? [] : [listed('p1', 'سعيد')])
   server.handlers['POST /api/indigents/lookup'] = () => json(200, { result: 'none' })
   open(`/charity/distributions/${ID}`)
@@ -382,7 +382,7 @@ it('warns about the stock only while someone is waiting', async () => {
   const server = stubApi(makeUser('charity_owner'))
   let received = 2
   server.handlers[path] = () => json(200, distribution({ received, stock: 100, given: received * 100 }))
-  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  server.handlers[`GET ${path}/people`] = () => listOf([])
   const app = open(`/charity/distributions/${ID}`)
   await screen.findByText('Stock left', { exact: false }).catch(() => undefined)
   await screen.findByRole('tab', { name: /./, selected: true })
@@ -410,7 +410,7 @@ it('prints everyone with a place to sign', async () => {
 it('opens on preparing while nobody is on the list', async () => {
   const server = stubApi(makeUser('charity_owner'))
   server.handlers[path] = () => json(200, distribution({ listed: 0, recent: 0, undecided: 0 }))
-  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  server.handlers[`GET ${path}/people`] = () => listOf([])
   open(`/charity/distributions/${ID}`)
   expect(await screen.findByRole('tab', { selected: true })).toHaveTextContent('Prepare the list')
   await screen.findByRole('link', { name: 'Add people' })

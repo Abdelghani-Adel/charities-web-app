@@ -1,5 +1,5 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
-import { api, type Page, toQuery } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export const VISIBILITIES = ['public', 'private'] as const
@@ -79,13 +79,12 @@ export const requestAidChange = (aidId: string, change: AidChange, requestId?: s
 
 export const aidKey = ['aid']
 
-export interface AidFilters {
+export interface AidFilters extends Paging {
   /** YYYY-MM */
   month?: string
   categoryId?: string
   visibility?: Visibility
   status?: AidStatus
-  page: number
 }
 
 export const givenAidQuery = (filters: AidFilters) =>
@@ -98,7 +97,7 @@ export const givenAidQuery = (filters: AidFilters) =>
 
 export const aidHistoryQuery = (
   indigentId: string,
-  filters: { categoryId?: string; page: number },
+  filters: { categoryId?: string } & Paging,
 ) =>
   queryOptions({
     queryKey: [...aidKey, 'history', indigentId, filters],

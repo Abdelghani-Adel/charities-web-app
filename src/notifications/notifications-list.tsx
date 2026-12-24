@@ -14,11 +14,11 @@ import { useMarkRead } from './use-mark-read'
 
 export function NotificationsList() {
   const { t } = useTranslation()
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, filtered } = useFilters({
     status: parseAsStringLiteral(READ_STATUSES),
   })
   const { data, error } = useQuery(
-    notificationsQuery({ status: filters.status ?? undefined, page }),
+    notificationsQuery({ status: filters.status ?? undefined, ...paging }),
   )
   const markRead = useMarkRead()
   if (error) return <ErrorPage error={error} reset={() => undefined} />
