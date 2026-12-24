@@ -176,6 +176,30 @@ it('goes from an unknown National ID to a request for review', async () => {
   })
 })
 
+it('leads to the person whose National ID is taken, until the form is changed', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  server.handlers['POST /api/indigent-requests'] = () =>
+    json(409, { code: 'CONFLICT', message: '', details: { field: 'nationalId.registered' } })
+  server.handlers['POST /api/indigents/lookup'] = () =>
+    json(200, { result: 'found', indigent: person })
+  open('/charity/indigents/new')
+  await screen.findByLabelText(/^National ID/)
+  type(/^National ID/, person.nationalId)
+  type(/Full name/, 'سعيد')
+  type(/^Phone/, '01077773333')
+  type(/^Area/, 'd1')
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Widows' }))
+  fireEvent.click(screen.getByRole('checkbox', { name: /agree/i }))
+  await click('Send for review')
+  await screen.findByText(/already on the shared list/)
+  expect(await screen.findByRole('link', { name: 'Open file' })).toHaveAttribute(
+    'href',
+    '/charity/indigents/p1',
+  )
+  type(/^National ID/, '123')
+  await waitFor(() => expect(screen.queryByText(/already on the shared list/)).not.toBeInTheDocument())
+})
+
 it('lets a charity complete a returned request', async () => {
   const server = stubApi(makeUser('charity_owner'))
   let sent: Record<string, unknown> = {}

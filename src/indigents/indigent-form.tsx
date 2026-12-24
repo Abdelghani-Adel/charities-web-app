@@ -1,9 +1,11 @@
 import { useForm } from '@tanstack/react-form'
-import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { Check, Loader2, TriangleAlert } from 'lucide-react'
 import { type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { areaOf } from '@/auth/access'
+import { useUser } from '@/auth/use-user'
 import { FieldFrame } from '@/components/field-frame'
 import { FormField } from '@/components/form-field'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -13,14 +15,16 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { errorKey } from '@/lib/error-key'
 import { formatDay } from '@/lib/format'
+import { type ApiError, hasCode } from '@/lib/api'
 import { localName } from '@/lib/local-name'
-import { readNationalId } from '@/lib/national-id'
+import { cleanNationalId, readNationalId } from '@/lib/national-id'
 import { DistrictField } from '@/lists/district-field'
 import { TypesField } from '@/lists/types-field'
 import {
   type EditRequest,
   type Indigent,
   INDIGENT_STATUSES,
+  lookupQuery,
   type IndigentBody,
   type IndigentChanges,
   MARITAL_STATUSES,
@@ -71,13 +75,16 @@ function usePersonForm({
   defaultValues,
   schema,
   onSubmit,
+  onChange,
 }: {
   defaultValues: IndigentValues
   schema: typeof indigentSchema | ReturnType<typeof editSchema>
   onSubmit: (values: IndigentValues) => unknown
+  onChange?: () => void
 }) {
   return useForm({
     defaultValues,
+    listeners: { onChange },
     validators: { onSubmit: schema },
     onSubmit: ({ value }) => onSubmit(value),
   })
@@ -278,6 +285,7 @@ function PersonFields({ form, edit }: { form: PersonForm; edit?: EditExtras }) {
 function PersonFormFrame({
   form,
   error,
+  more,
   pending,
   submit,
   cancel,
@@ -286,6 +294,8 @@ function PersonFormFrame({
   form: PersonForm
   /** i18n key */
   error: string | null
+  /** After the error, such as a way on */
+  more?: ReactNode
   pending: boolean
   submit: string
   cancel: LinkProps
@@ -305,7 +315,9 @@ function PersonFormFrame({
       {error && (
         <Alert variant="danger">
           <TriangleAlert />
-          <AlertDescription>{t(error)}</AlertDescription>
+          <AlertDescription>
+            {t(error)} {more}
+          </AlertDescription>
         </Alert>
       )}
       <div className="flex flex-col gap-3 sm:flex-row">
@@ -318,6 +330,33 @@ function PersonFormFrame({
         </Button>
       </div>
     </form>
+  )
+}
+
+const takenId = (error: unknown) =>
+  hasCode(error, 'CONFLICT') &&
+  !!((error as ApiError).details as { field?: string } | undefined)?.field?.startsWith('nationalId')
+
+/** Leads to the person, or to the request about them, when the user may open it. */
+function RegisteredLink({ nationalId }: { nationalId: string }) {
+  const { t } = useTranslation()
+  const area = areaOf(useUser())
+  const { data: found } = useQuery(lookupQuery(nationalId))
+  if (!found || found.result === 'none') return null
+  if (found.result === 'found')
+    return (
+      <Link to={`/${area}/indigents/$indigentId`} params={{ indigentId: found.indigent.id }}>
+        {t('search.open')}
+      </Link>
+    )
+  if (!found.requestId) return null
+  return (
+    <Link
+      to={area === 'admin' ? '/admin/inbox/$requestId' : '/charity/requests/$requestId'}
+      params={{ requestId: found.requestId }}
+    >
+      {t('search.openRequest')}
+    </Link>
   )
 }
 
@@ -356,12 +395,16 @@ export function IndigentForm<T>({
     schema: indigentSchema,
     // The failure is shown from saving.error
     onSubmit: (values) => saving.mutateAsync(toBody(values)).catch(() => undefined),
+    // It was about what was sent, not about what is typed now
+    onChange: () => saving.isError && saving.reset(),
   })
+  const taken = takenId(saving.error) && saving.variables && cleanNationalId(saving.variables.nationalId)
 
   return (
     <PersonFormFrame
       form={form}
       error={saving.error && errorKey(saving.error)}
+      more={taken && <RegisteredLink nationalId={taken} />}
       pending={saving.isPending}
       submit={submit}
       cancel={cancel}
