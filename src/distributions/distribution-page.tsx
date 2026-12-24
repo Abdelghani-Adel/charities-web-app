@@ -40,6 +40,7 @@ export function DistributionPage({ id }: { id: string }) {
       <DistributionFacts item={item} />
       <DistributionTotals item={item} />
       <DistributionDays item={item} />
+      {item.listed > 0 && <Progress item={item} />}
       {open && <Notices item={item} />}
       {open && manages ? (
         <Sections item={item} />
@@ -47,6 +48,32 @@ export function DistributionPage({ id }: { id: string }) {
         <PeopleList item={item} mode="receive" />
       )}
     </>
+  )
+}
+
+/** Stays in sight above the people, to see each receipt counted. */
+function Progress({ item: { received, listed } }: { item: Distribution }) {
+  const { t } = useTranslation()
+  const label = t('distributions.progress', {
+    received: formatNumber(received),
+    listed: formatNumber(listed),
+  })
+  return (
+    <div className="sticky top-0 z-10 -my-2 flex items-center gap-4 bg-background py-2">
+      <span className="shrink-0 font-semibold">{label}</span>
+      <div
+        role="progressbar"
+        aria-label={label}
+        aria-valuenow={received}
+        aria-valuemax={listed}
+        className="h-2 flex-1 overflow-hidden rounded-full bg-border"
+      >
+        <div
+          className="h-full rounded-full bg-success transition-[width] duration-400 ease-[cubic-bezier(0.23,1,0.32,1)]"
+          style={{ width: `${(received / listed) * 100}%` }}
+        />
+      </div>
+    </div>
   )
 }
 

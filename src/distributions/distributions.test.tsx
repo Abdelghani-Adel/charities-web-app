@@ -89,8 +89,10 @@ it('marks people with one tap, asking for a reason only after a warning', async 
   }
   open(`/charity/distributions/${ID}`)
 
+  expect(await screen.findByRole('progressbar', { name: '0 of 2 received' })).toHaveAttribute('aria-valuenow', '0')
   await click('Mark سعيد as received')
   await screen.findByText(/marked by منى/)
+  await screen.findByRole('progressbar', { name: '1 of 2 received' })
   expect(screen.queryByRole('button', { name: 'Mark سعيد as received' })).not.toBeInTheDocument()
   // A mistake is undone by cancelling the aid
   screen.getByRole('button', { name: 'Undo receipt' })

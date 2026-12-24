@@ -1368,6 +1368,7 @@
       "given": "Handed out",
       "left": "Left"
     },
+    "progress": "{{received}} of {{listed}} received",
     "each": "{{value}} for each person",
     "notStarted": "People can be marked from {{date}}.",
     "undecided": "Some people recently received the same category and have no reason to continue. Number: {{shown}}.",

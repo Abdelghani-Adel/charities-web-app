@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { Link } from '@tanstack/react-router'
-import { MessageSquareText, TriangleAlert, UserMinus, UserPlus } from 'lucide-react'
+import { cn } from 'cn'
+import { CircleCheck, MessageSquareText, TriangleAlert, UserMinus, UserPlus } from 'lucide-react'
 import { parseAsStringLiteral } from 'nuqs'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -168,7 +169,7 @@ export function PeopleList({ item, mode }: { item: Distribution; mode: 'receive'
             {data.items.map((one) => (
               <li
                 key={one.indigent.id}
-                className="flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6"
+                className="relative isolate flex flex-wrap items-center gap-x-4 gap-y-3 px-4 py-3 sm:px-6"
               >
                 {preparing && (
                   <input
@@ -214,8 +215,17 @@ function Person({ one, detailed }: { one: Listed; detailed: boolean }) {
   const { t } = useTranslation()
   const { charity } = useUser()
   const { indigent, received, recent, reason } = one
+  // Marked while looking on, not before the list was opened
+  const [before] = useState(!!received)
+  const fresh = !!received && !before
   return (
     <div className="flex min-w-0 flex-1 basis-52 flex-col gap-1">
+      {fresh && (
+        <span
+          aria-hidden
+          className="absolute inset-0 -z-10 animate-out bg-success-soft duration-1500 ease-in fade-out fill-mode-forwards"
+        />
+      )}
       <div className="flex flex-wrap items-center gap-2">
         <Link
           to="/charity/indigents/$indigentId"
@@ -238,7 +248,11 @@ function Person({ one, detailed }: { one: Listed; detailed: boolean }) {
         {indigent.district && ` · ${localName(indigent.district)}`}
       </span>
       {received && (
-        <span className="text-xs font-medium text-success">
+        <span className="flex items-center gap-1.5 text-xs font-medium text-success">
+          <CircleCheck
+            aria-hidden
+            className={cn('size-4 shrink-0', fresh && 'animate-in duration-300 zoom-in-50 fade-in')}
+          />
           {t('distributions.receive.at', { time: receivedAt(received), by: received.by })}
         </span>
       )}
