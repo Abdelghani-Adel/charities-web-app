@@ -147,8 +147,9 @@ function CaseCards({ items, empty }: { items: FundraisingCase[]; empty: string }
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <li key={item.id}>
-          <Card className="relative h-full justify-between gap-3 px-5">
+        // The item keeps still, or its edge would slip from under the pointer
+        <li key={item.id} className="group">
+          <Card className="relative h-full justify-between gap-3 px-5 transition-[translate,border-color,box-shadow] duration-150 ease-out group-hover:border-primary/40 group-hover:shadow-md motion-safe:group-hover:-translate-y-0.5">
             <div className="flex flex-col gap-1">
               <div className="flex items-start justify-between gap-3">
                 {/* Stretched over the card */}
