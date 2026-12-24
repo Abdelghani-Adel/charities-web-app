@@ -324,6 +324,27 @@ it('enters a paper list with the day people came', async () => {
   await waitFor(() => expect(sent).toEqual([undefined, '2020-01-03']))
 })
 
+it('asks before taking people off the list', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution({ started: false }))
+  server.handlers[`POST ${path}/people/search`] = () => listOf([listed('p1', 'سعيد')])
+  const removed: unknown[] = []
+  server.handlers[`POST ${path}/people/remove`] = (body) => {
+    removed.push(body)
+    return noContent()
+  }
+  open(`/charity/distributions/${ID}`)
+  await click('Choose سعيد', 'checkbox')
+  await click('Remove from the list')
+  const dialog = within(await screen.findByRole('dialog'))
+  dialog.getByText(/^People to remove: 1\./)
+  expect(removed).toHaveLength(0)
+  fireEvent.click(dialog.getByRole('button', { name: 'Remove from the list' }))
+  await screen.findByText('Removed from the list.')
+  expect(removed).toEqual([{ indigentIds: ['p1'] }])
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
 it('offers the add request for someone nobody has registered', async () => {
   const server = stubApi(makeUser('charity_employee'))
   server.handlers[path] = () => json(200, distribution())
