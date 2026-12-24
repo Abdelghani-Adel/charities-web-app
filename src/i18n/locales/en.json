@@ -428,7 +428,7 @@
     "filter": "Filter by status",
     "none": "There are no requests here.",
     "nonePending": "No requests are waiting for review.",
-    "sent": "Sent by {{name}}, {{date}}",
+    "sent": "Sent by \u2068{{name}}\u2069, {{date}}",
     "note": "Note from the administration",
     "status": {
       "pending": "Under review",
