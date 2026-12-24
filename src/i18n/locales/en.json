@@ -1370,6 +1370,7 @@
       "title": "Add people to {{name}}",
       "text": "Choose people one by one, or filter the list (by area or type, for example) and add everyone who matches at once.",
       "chosen": "Add those chosen ({{shown}})",
+      "listed": "On the list",
       "matching": "Add everyone who matches",
       "matchingTitle": "Add everyone who matches?",
       "matchingText": "Adds everyone who matches the current search and filters, on every page. If you have not chosen a status, only active people are added.",

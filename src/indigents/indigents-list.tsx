@@ -7,6 +7,7 @@ import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
 import { SearchBox } from '@/components/search-box'
 import { ErrorPage, PendingPage } from '@/components/status-page'
+import { Badge } from '@/components/ui/badge'
 import { Card } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import {
@@ -50,6 +51,8 @@ export function IndigentsList({
   selection?: {
     has: (id: string) => boolean
     onChange: (people: IndigentRow[], on: boolean) => void
+    /** Marks who is on this distribution already; they cannot be chosen again */
+    distributionId?: string
   }
   /** Beside the total, for acting on everyone the filters match */
   forMatching?: (filters: Omit<IndigentFilters, 'page'>) => ReactNode
@@ -72,7 +75,10 @@ export function IndigentsList({
     districtId: filters.area ?? undefined,
     served: (selection && filters.served) ?? undefined,
   }
-  const { data, error, isPlaceholderData } = useQuery(indigentsQuery({ ...wanted, page }))
+  const { data, error, isPlaceholderData } = useQuery(
+    indigentsQuery({ ...wanted, distributionId: selection?.distributionId, page }),
+  )
+  const free = data?.items.filter((person) => !person.listed) ?? []
 
   const searchedId = readNationalId(q) && cleanNationalId(q)
 
@@ -171,9 +177,9 @@ export function IndigentsList({
                       type="checkbox"
                       className="block size-4 accent-primary"
                       aria-label={t('indigents.selectPage')}
-                      disabled={!data.items.length}
-                      checked={!!data.items.length && data.items.every((p) => selection.has(p.id))}
-                      onChange={(e) => selection.onChange(data.items, e.target.checked)}
+                      disabled={!free.length}
+                      checked={!!free.length && free.every((p) => selection.has(p.id))}
+                      onChange={(e) => selection.onChange(free, e.target.checked)}
                     />
                   </TableHead>
                 )}
@@ -193,7 +199,8 @@ export function IndigentsList({
                         id={`select-${person.id}`}
                         type="checkbox"
                         className="block size-4 accent-primary"
-                        checked={selection.has(person.id)}
+                        disabled={person.listed}
+                        checked={person.listed || selection.has(person.id)}
                         onChange={(e) => selection.onChange([person], e.target.checked)}
                       />
                     </TableCell>
@@ -205,6 +212,11 @@ export function IndigentsList({
                       </Link>
                     ) : (
                       <label htmlFor={`select-${person.id}`}>{person.fullName}</label>
+                    )}
+                    {person.listed && (
+                      <Badge variant="neutral" className="ms-2">
+                        {t('distributions.pick.listed')}
+                      </Badge>
                     )}
                     {/* The other columns do not fit a phone, and a warning must not be off screen */}
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-muted-foreground sm:hidden">

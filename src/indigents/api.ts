@@ -24,6 +24,8 @@ export interface IndigentRow {
   types: (Named & { id: string })[]
   status: IndigentStatus
   isFlagged: boolean
+  /** Already on the distribution the search asked about */
+  listed?: boolean
 }
 
 /** What a charity fills in about a person, as the API takes and stores it. */
@@ -156,7 +158,7 @@ export interface IndigentFilters {
   page: number
 }
 
-export const indigentsQuery = (filters: IndigentFilters) =>
+export const indigentsQuery = (filters: IndigentFilters & { distributionId?: string }) =>
   queryOptions({
     queryKey: [...registryKey, 'list', filters],
     queryFn: () => api.post<Page<IndigentRow>>('/indigents/search', filters),
