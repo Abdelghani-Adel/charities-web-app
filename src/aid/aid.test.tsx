@@ -296,7 +296,7 @@ it('shows a reviewer the record, both values and similar aid', async () => {
   const change = screen.getByRole('row', { name: /^Amount EGP 500 EGP 450/ })
   expect(change).toBeInTheDocument()
   await click('Approve')
-  await screen.findByText('Approved. The aid is corrected.')
+  await screen.findByText('سعيد: approved, and the aid corrected.')
 })
 
 it('lets a charity complete a returned aid request', async () => {

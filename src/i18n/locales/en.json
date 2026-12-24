@@ -517,19 +517,21 @@
     "reject": "Reject",
     "noSimilar": "No similar person was found on the shared list.",
     "similar": "Possible match on the shared list. Check before approving:",
+    "rejectTitle": "Reject the request about {{name}}?",
+    "rejectText": "A rejected request cannot be completed later. If something is only missing, choose “Ask for changes”.",
     "reason": {
       "phone": "same phone",
       "name": "same birth date and first name"
     },
     "done": {
       "approve": {
-        "add": "Approved and added to the shared list.",
-        "edit": "Approved. The shared list is updated.",
-        "aid_correct": "Approved. The aid is corrected.",
-        "aid_cancel": "Approved. The aid is cancelled."
+        "add": "{{name}}: approved and added to the shared list.",
+        "edit": "{{name}}: approved, and the data on the shared list changed.",
+        "aid_correct": "{{name}}: approved, and the aid corrected.",
+        "aid_cancel": "{{name}}: approved, and the aid cancelled."
       },
-      "request-changes": "Returned to the charity.",
-      "reject": "Request rejected."
+      "request-changes": "{{name}}: the request went back to the charity.",
+      "reject": "{{name}}: the request was rejected."
     },
     "tabs": {
       "label": "Sections of the inbox",

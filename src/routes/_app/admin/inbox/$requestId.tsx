@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next'
 import { aidKey } from '@/aid/api'
 import { AidRequestDetails } from '@/aid/aid-request'
 import { requireAny } from '@/auth/access'
+import { ConfirmDialog } from '@/components/confirm-dialog'
 import { FieldFrame } from '@/components/field-frame'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
@@ -68,7 +69,7 @@ function ReviewPage() {
         </>
       )}
       {pending ? (
-        <Decision id={requestId} type={request.type} />
+        <Decision id={requestId} type={request.type} name={request.fullName} />
       ) : (
         request.reviewNote && (
           <Card>
@@ -121,17 +122,19 @@ const OUTCOMES = {
 } as const
 type Outcome = keyof typeof OUTCOMES
 
-function Decision({ id, type }: { id: string; type: RequestType }) {
+function Decision({ id, type, name }: { id: string; type: RequestType; name: string }) {
   const { t } = useTranslation()
   const navigate = useNavigate()
   const queryClient = useQueryClient()
   const [note, setNote] = useState('')
   const [noteMissing, setNoteMissing] = useState(false)
   const [outcome, setOutcome] = useState<Outcome>('approve')
+  const [rejecting, setRejecting] = useState(false)
   const decide = useAction({
     run: (chosen: Outcome) => api.post(`/indigent-requests/${id}/${chosen}`, { note }),
     refresh: registryKey,
     done: outcome === 'approve' ? `review.done.approve.${type}` : `review.done.${outcome}`,
+    values: { name },
     onDone: () => {
       // Approving may have changed aid
       void queryClient.invalidateQueries({ queryKey: aidKey })
@@ -169,7 +172,9 @@ function Decision({ id, type }: { id: string; type: RequestType }) {
                   setNoteMissing(missing)
                   if (missing) return
                   setOutcome(key)
-                  decide.mutate(key)
+                  // It ends the request, and sits beside a button that does not
+                  if (key === 'reject') setRejecting(true)
+                  else decide.mutate(key)
                 }}
               >
                 <Icon />
@@ -178,6 +183,15 @@ function Decision({ id, type }: { id: string; type: RequestType }) {
             )
           })}
         </div>
+        <ConfirmDialog
+          open={rejecting}
+          onOpenChange={setRejecting}
+          title={t('review.rejectTitle', { name })}
+          text={t('review.rejectText')}
+          action={t('review.reject')}
+          pending={decide.isPending}
+          onConfirm={() => decide.mutate('reject')}
+        />
       </CardContent>
     </Card>
   )
