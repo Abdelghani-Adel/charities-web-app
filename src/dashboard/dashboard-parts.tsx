@@ -5,6 +5,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useUser } from '@/auth/use-user'
 import { Card } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { formatNumber } from '@/lib/format'
 
 const TONE = {
@@ -99,5 +100,38 @@ export function Greeting() {
   const { t } = useTranslation()
   return (
     <h1 className="text-lg font-bold">{t('dashboard.welcome', { name: useUser().fullName })}</h1>
+  )
+}
+
+/** The shape of the figures while they load, so that the page does not jump. */
+export function FiguresSkeleton({ stats }: { stats: number }) {
+  const { t } = useTranslation()
+  return (
+    <div role="status" className="flex flex-col gap-4 shell:gap-6">
+      <span className="sr-only">{t('common.loading')}</span>
+      <div
+        className={cn(
+          'grid grid-cols-2 gap-3 sm:gap-4',
+          stats > 4 ? 'shell:grid-cols-3 xl:grid-cols-5' : 'shell:grid-cols-4',
+        )}
+      >
+        {Array.from({ length: stats }, (_, i) => (
+          <Card key={i} className="gap-3 px-5 py-5">
+            <Skeleton className="h-4 w-2/3" />
+            <Skeleton className="h-7 w-1/3" />
+          </Card>
+        ))}
+      </div>
+      <div className="grid gap-4 shell:grid-cols-2 shell:gap-6">
+        {[0, 1].map((panel) => (
+          <Card key={panel} className="px-6">
+            <Skeleton className="h-5 w-1/3" />
+            {[0, 1, 2].map((row) => (
+              <Skeleton key={row} className="h-9 w-full" />
+            ))}
+          </Card>
+        ))}
+      </div>
+    </div>
   )
 }

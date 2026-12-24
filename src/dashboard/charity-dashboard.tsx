@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { VisibilityBadge } from '@/aid/aid-parts'
 import { RecordAidButton } from '@/aid/record-aid-button'
 import { today } from '@/aid/schemas'
-import { ErrorPage, PendingPage } from '@/components/status-page'
+import { ErrorPage } from '@/components/status-page'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -14,7 +14,7 @@ import { localName } from '@/lib/local-name'
 import { notificationsQuery } from '@/notifications/api'
 import { NotificationLink } from '@/notifications/notification-link'
 import { charityDashboardQuery } from '@/reports/api'
-import { Greeting, Panel, PanelRow, Stats } from './dashboard-parts'
+import { FiguresSkeleton, Greeting, Panel, PanelRow, Stats } from './dashboard-parts'
 
 /** As many as the latest aid beside them */
 const LATEST = 5
@@ -34,7 +34,7 @@ function Figures() {
   const { t } = useTranslation()
   const { data, error } = useQuery(charityDashboardQuery)
   if (error) return <ErrorPage error={error} reset={() => undefined} />
-  if (!data) return <PendingPage />
+  if (!data) return <FiguresSkeleton stats={5} />
   const { latestAid, requests } = data
 
   return (
