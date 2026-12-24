@@ -128,7 +128,7 @@ function ListsPage() {
               page={page}
               pageSize={PAGE_SIZE}
               total={items.length}
-              onPage={(next) => void setPage(next)}
+              onPage={(next, options) => void setPage(next, options)}
             />
           </TabsContent>
         </Card>

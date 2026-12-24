@@ -122,7 +122,7 @@ export function PersonCases({ indigentId }: { indigentId: string }) {
   return (
     <>
       <CaseCards items={data.items} empty={t('fundraising.emptyPerson')} />
-      <Pager page={page} pageSize={data.pageSize} total={data.total} onPage={(next) => void setPage(next)} />
+      <Pager page={page} pageSize={data.pageSize} total={data.total} onPage={(next, options) => void setPage(next, options)} />
     </>
   )
 }
