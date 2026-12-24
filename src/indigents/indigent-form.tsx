@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { errorKey } from '@/lib/error-key'
+import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { readNationalId } from '@/lib/national-id'
@@ -298,7 +299,7 @@ function PersonFormFrame({
       className="flex flex-col gap-4 shell:gap-6"
       onSubmit={(e) => {
         e.preventDefault()
-        void form.handleSubmit()
+        void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
       }}
     >
       {children}

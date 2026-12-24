@@ -151,6 +151,8 @@ it('goes from an unknown National ID to a request for review', async () => {
   screen.getByText('Choose at least one type.')
   screen.getByText('The person must agree before you can add them.')
   expect(sent).toHaveLength(0)
+  // The first one, which may be far above the button
+  await waitFor(() => expect(screen.getByLabelText(/Full name/)).toHaveFocus())
 
   type(/Full name/, 'نادية فتحي عبد الرحمن')
   type(/^Phone/, '010 7777 3333')
