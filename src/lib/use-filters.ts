@@ -59,7 +59,7 @@ export function useFilters<T extends UseQueryStatesKeysMap>(parsers: T) {
     filters,
     setFilters,
     page,
-    setPage: (next: number) => void setPage(next),
+    setPage: (next: number, options?: { history: 'replace' }) => void setPage(next, options),
     filtered: Object.values(filters).some((value) => value !== null && value !== ''),
   }
 }

@@ -96,7 +96,7 @@ export function CharityUsers({ charityId }: { charityId: string }) {
         page={page}
         pageSize={data.pageSize}
         total={data.total}
-        onPage={(next) => void setPage(next)}
+        onPage={(next, options) => void setPage(next, options)}
       />
       {adding && <AddEmployeeDialog charityId={charityId} onClose={() => setAdding(false)} />}
     </Card>

@@ -104,7 +104,7 @@ export function ContributionsTable({ caseId, running }: { caseId: string; runnin
         page={page}
         pageSize={data.pageSize}
         total={data.total}
-        onPage={(next) => void setPage(next)}
+        onPage={(next, options) => void setPage(next, options)}
       />
     </Card>
   )

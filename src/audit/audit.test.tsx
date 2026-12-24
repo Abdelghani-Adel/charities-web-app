@@ -78,6 +78,38 @@ it('says in words what changed, and keeps back what the reader may not see', asy
   expect(rows[2]).toHaveTextContent('madeUp: as it is')
 })
 
+it('opens the last page when the address asks for a later one', async () => {
+  const server = setUp()
+  server.handlers['/api/audit-log?page=50'] = () => listOf([], 40)
+  server.handlers['/api/audit-log?page=2'] = () => listOf([entry('1', {})], 40)
+  const app = open('/admin/audit?page=50')
+  await screen.findByText('Page 2 of 2')
+  expect(app.path()).toBe('/admin/audit?page=2')
+})
+
+it('keeps the page on the way back from a filter with fewer', async () => {
+  const server = setUp()
+  let answer = (_: Response) => {}
+  server.handlers['/api/audit-log?page=2'] = () => listOf([entry('1', {})], 40)
+  server.handlers['/api/audit-log?group=aid&page=1'] = () => listOf([entry('2', {})], 1)
+  const app = open('/admin/audit?page=2')
+  await screen.findByText('Page 2 of 2')
+  fireEvent.change(screen.getByLabelText('Action'), { target: { value: 'aid' } })
+  await waitFor(() => expect(screen.queryByText('Page 2 of 2')).not.toBeInTheDocument())
+  await waitFor(() => expect(app.path()).toBe('/admin/audit?group=aid'))
+  app.queryClient.removeQueries({ queryKey: ['audit', 'list'], type: 'inactive' })
+  const real = globalThis.fetch
+  globalThis.fetch = ((url: string, init: RequestInit) =>
+    url.endsWith('page=2') ? new Promise<Response>((done) => (answer = done)) : real(url, init)) as typeof fetch
+  window.history.back()
+  // The total on screen is still that of the filter
+  await waitFor(() => expect(app.path()).toBe('/admin/audit?page=2'))
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(app.path()).toBe('/admin/audit?page=2')
+  answer(listOf([entry('1', {})], 40))
+  await screen.findByText('Page 2 of 2')
+})
+
 it('filters by kind, user and period in the address', async () => {
   const server = setUp()
   const urls: string[] = []
