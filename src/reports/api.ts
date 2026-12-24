@@ -69,10 +69,12 @@ export type Duplicates = Page<DuplicateRow> & {
   unexplained: number
 }
 
+/** Null for what the user's permissions do not cover */
 export interface CharityDashboard {
-  people: number
-  aidThisMonth: number
-  latestAid: {
+  people: number | null
+  aidThisMonth: number | null
+  latestAid:
+    | {
     id: string
     createdAt: string
     amount: number | null
@@ -81,9 +83,10 @@ export interface CharityDashboard {
     indigent: { id: string; fullName: string }
     recordedBy: string
   }[]
-  requests: { pending: number; toComplete: number }
+    | null
+  requests: { pending: number; toComplete: number } | null
   /** Fundraising cases of every charity that still need money */
-  openCases: number
+  openCases: number | null
 }
 
 interface Waiting {

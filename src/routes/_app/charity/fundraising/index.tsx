@@ -1,9 +1,13 @@
 import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { requireAny } from '@/auth/access'
 import { Can } from '@/auth/can'
 import { CasesList } from '@/fundraising/cases-list'
 
-export const Route = createFileRoute('/_app/charity/fundraising/')({ component: FundraisingPage })
+export const Route = createFileRoute('/_app/charity/fundraising/')({
+  beforeLoad: ({ context }) => requireAny(context.user, 'indigents.search'),
+  component: FundraisingPage,
+})
 
 function FundraisingPage() {
   const { t } = useTranslation()

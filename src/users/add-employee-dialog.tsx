@@ -1,5 +1,10 @@
 import { useForm } from '@tanstack/react-form'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { EMPLOYEE_DEFAULTS, EMPLOYEE_PERMISSIONS, type Grantable } from '@/admins/api'
+import { PermissionChecks } from '@/admins/permission-checks'
+import { can } from '@/auth/access'
+import { useUser } from '@/auth/use-user'
 import { charitiesKey } from '@/charities/api'
 import { FormDialog } from '@/components/form-dialog'
 import { FormField } from '@/components/form-field'
@@ -19,8 +24,11 @@ export function AddEmployeeDialog({
   onClose: () => void
 }) {
   const { t } = useTranslation()
+  const mayChoose = can(useUser(), 'charity.employees.grant')
+  const [permissions, setPermissions] = useState<Grantable[]>([...EMPLOYEE_DEFAULTS])
   const add = useAction({
-    run: (values: NewUserValues) => api.post(`/charities/${charityId}/users`, values),
+    run: (values: NewUserValues) =>
+      api.post(`/charities/${charityId}/users`, mayChoose ? { ...values, permissions } : values),
     refresh: charitiesKey,
     done: 'users.add.done',
     onDone: onClose,
@@ -67,6 +75,13 @@ export function AddEmployeeDialog({
           )}
         </form.Field>
       ))}
+      {mayChoose && (
+        <PermissionChecks
+          options={EMPLOYEE_PERMISSIONS}
+          value={permissions}
+          onValueChange={setPermissions}
+        />
+      )}
     </FormDialog>
   )
 }

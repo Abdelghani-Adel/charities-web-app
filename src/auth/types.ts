@@ -10,6 +10,7 @@ export type Permission =
   | 'charity.employees.grant'
   | 'audit.view'
   | 'indigents.search'
+  | 'indigents.request'
   | 'indigents.review'
   | 'indigents.import'
   | 'aid.record'
@@ -20,6 +21,7 @@ export type Permission =
   | 'fundraising.contribute'
   | 'lists.manage'
   | 'reports.view_all'
+  | 'reports.view_own'
 
 /** The signed-in user, as GET /auth/me returns it. */
 export interface CurrentUser {

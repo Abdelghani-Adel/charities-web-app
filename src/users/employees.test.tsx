@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
+import { EMPLOYEE_DEFAULTS } from '@/admins/api'
 import type { CharityUser } from '@/charities/api'
 import i18n from '@/i18n'
 import { json, listOf, open, stubApi } from '@/test/app'
@@ -104,30 +105,54 @@ it('keeps what was typed when the click misses the dialog', async () => {
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
 })
 
-it('lets an owner choose what one employee may do', async () => {
+it('lets an owner choose everything one employee may do', async () => {
   const server = stubApi(makeUser('charity_owner'))
-  let permissions: CharityUser['permissions'] = ['distributions.manage']
-  let sent: unknown
+  let permissions: CharityUser['permissions'] = [...EMPLOYEE_DEFAULTS]
+  let sent: string[] = []
   server.handlers['/api/charities/c1/users?page=1'] = () =>
     listOf([account({}), { ...mona, permissions }])
   server.handlers['PUT /api/users/u2/permissions'] = (body) => {
-    sent = body
     permissions = (body as unknown as Pick<CharityUser, 'permissions'>).permissions
+    sent = [...permissions].sort()
     return new Response(null, { status: 204 })
   }
   open('/charity/employees')
   const row = await rowOf('Mona')
-  expect(row.getByText('Manage distributions')).toBeInTheDocument()
+  expect(row.getByText('6 of 8 permissions')).toBeInTheDocument()
   fireEvent.click(row.getByRole('button', { name: 'Permissions' }))
   const dialog = within(await screen.findByRole('dialog', { name: 'Permissions of Mona' }))
-  // Nothing about accounts can be handed over
-  expect(dialog.getAllByRole('checkbox')).toHaveLength(2)
-  expect(dialog.getByRole('checkbox', { name: /Manage distributions/ })).toBeChecked()
-  fireEvent.click(dialog.getByRole('checkbox', { name: /Manage distributions/ }))
-  fireEvent.click(dialog.getByRole('checkbox', { name: /Manage fundraising campaigns/ }))
+  const box = (name: RegExp) => dialog.getByRole('checkbox', { name })
+  expect(dialog.getAllByRole('checkbox')).toHaveLength(8)
+  expect(box(/^Report abuse/)).toBeChecked()
+  expect(box(/^Manage distributions/)).not.toBeChecked()
+
+  // One that others need takes them with it, and comes back with any of them
+  fireEvent.click(box(/^See beneficiaries/))
+  expect(dialog.queryAllByRole('checkbox', { checked: true })).toHaveLength(0)
+  fireEvent.click(box(/^Manage distributions/))
+  expect(box(/^See beneficiaries/)).toBeChecked()
+  expect(box(/^Record aid/)).toBeChecked()
+  fireEvent.click(box(/^Record aid/))
+  expect(box(/^Manage distributions/)).not.toBeChecked()
+  fireEvent.click(box(/^Report abuse/))
+
   fireEvent.click(dialog.getByRole('button', { name: 'Save changes' }))
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-  expect(sent).toEqual({ permissions: ['fundraising.manage'] })
-  expect(await screen.findByText('Manage fundraising campaigns')).toBeInTheDocument()
-  expect(screen.queryByText('Manage distributions')).not.toBeInTheDocument()
+  expect(sent).toEqual(['abuse.report', 'indigents.search'])
+  expect(await screen.findByText('2 of 8 permissions')).toBeInTheDocument()
+})
+
+it('hides from an employee what is switched off for them', async () => {
+  const server = stubApi(makeUser('charity_employee', { permissions: ['indigents.search'] }))
+  server.handlers['/api/dashboard/charity'] = () =>
+    json(200, { people: null, aidThisMonth: null, latestAid: null, requests: null, openCases: 3 })
+  open('/charity')
+  await screen.findByRole('link', { name: 'Open fundraising campaigns' })
+  expect(screen.queryByText('Latest aid')).not.toBeInTheDocument()
+  const nav = within(screen.getAllByRole('navigation')[0])
+  expect(nav.getAllByRole('link').map((link) => link.textContent)).toEqual([
+    'Dashboard',
+    'Beneficiaries',
+    'Fundraising',
+  ])
 })

@@ -44,13 +44,13 @@ export const NAV: Record<Area, readonly NavItem[]> = {
   charity: [
     { key: DASHBOARD, icon: House },
     { key: 'indigents', icon: Users, anyOf: ['indigents.search'] },
-    { key: 'requests', icon: FileText },
+    { key: 'requests', icon: FileText, anyOf: ['indigents.request', 'aid.record'] },
     { key: 'aid', icon: Gift, anyOf: ['aid.record'] },
     { key: 'distributions', icon: CalendarCheck, anyOf: ['aid.record'] },
-    { key: 'fundraising', icon: Heart },
+    { key: 'fundraising', icon: Heart, anyOf: ['indigents.search'] },
     { key: 'abuse', icon: TriangleAlert, anyOf: ['abuse.report'] },
     { key: 'employees', icon: IdCard, anyOf: ['charity.employees.manage'] },
-    { key: 'reports', icon: ChartColumn },
+    { key: 'reports', icon: ChartColumn, anyOf: ['reports.view_own'] },
   ],
 }
 

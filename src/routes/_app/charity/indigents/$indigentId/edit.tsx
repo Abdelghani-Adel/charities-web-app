@@ -3,6 +3,7 @@ import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { Clock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { requireAny } from '@/auth/access'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { indigentQuery } from '@/indigents/api'
@@ -12,6 +13,7 @@ import { listsQuery } from '@/lists/api'
 
 /** Asks the administration to change a person (UC-03). */
 export const Route = createFileRoute('/_app/charity/indigents/$indigentId/edit')({
+  beforeLoad: ({ context }) => requireAny(context.user, 'indigents.request'),
   loader: ({ context, params }) =>
     Promise.all([
       context.queryClient.ensureQueryData(indigentQuery(params.indigentId)),

@@ -85,7 +85,7 @@ function CharityActions({ person, onReported }: Props) {
             </Link>
           </DropdownMenuItem>
           {/* One request at a time */}
-          {!person.openEdits.some((edit) => edit.own) && (
+          {can(user, 'indigents.request') && !person.openEdits.some((edit) => edit.own) && (
             <DropdownMenuItem className="py-2.5" asChild>
               <Link to="/charity/indigents/$indigentId/edit" params={params}>
                 <SquarePen />

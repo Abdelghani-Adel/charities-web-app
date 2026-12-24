@@ -1,6 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { requireAny } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { localName } from '@/lib/local-name'
 import { useTab } from '@/lib/use-filters'
@@ -11,6 +12,7 @@ import { Summary } from '@/reports/summary'
 import { REPORT_FILTERS, useReportFilters } from '@/reports/use-report-filters'
 
 export const Route = createFileRoute('/_app/charity/reports')({
+  beforeLoad: ({ context }) => requireAny(context.user, 'reports.view_own'),
   loader: ({ context }) => context.queryClient.ensureQueryData(listsQuery),
   component: CharityReportPage,
 })

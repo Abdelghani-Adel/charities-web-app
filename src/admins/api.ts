@@ -13,13 +13,45 @@ export const ADMIN_GRANTABLE = [
   'audit.view',
 ] as const satisfies readonly Permission[]
 
-/** What an owner, or the super admin, can hand to one employee of the charity. */
-export const EMPLOYEE_GRANTABLE = [
-  'fundraising.manage',
-  'distributions.manage',
+/** What a new employee starts with. */
+export const EMPLOYEE_DEFAULTS = [
+  'indigents.search',
+  'indigents.request',
+  'aid.record',
+  'abuse.report',
+  'fundraising.contribute',
+  'reports.view_own',
 ] as const satisfies readonly Permission[]
 
-export type Grantable = (typeof ADMIN_GRANTABLE | typeof EMPLOYEE_GRANTABLE)[number]
+/** What an owner, or the super admin, switches on or off for each employee of the charity. */
+export const EMPLOYEE_PERMISSIONS = [
+  ...EMPLOYEE_DEFAULTS,
+  'distributions.manage',
+  'fundraising.manage',
+] as const satisfies readonly Permission[]
+
+export type Grantable = (typeof ADMIN_GRANTABLE | typeof EMPLOYEE_PERMISSIONS)[number]
+
+/** Permissions of no use without another; the API refuses them alone. */
+const requirementOf = (permission: Grantable): Grantable | undefined => {
+  if (permission === 'distributions.manage') return 'aid.record'
+  const needsRegistry =
+    permission !== 'indigents.search' &&
+    (EMPLOYEE_PERMISSIONS as readonly Grantable[]).includes(permission)
+  return needsRegistry ? 'indigents.search' : undefined
+}
+
+/** Switching one on brings what it needs; switching one off takes what needs it. */
+export function withRequirements(before: readonly Grantable[], after: readonly Grantable[]) {
+  const chosen = new Set(after)
+  for (const added of after.filter((one) => !before.includes(one)))
+    for (let one: Grantable | undefined = added; one; one = requirementOf(one)) chosen.add(one)
+  const met = (one: Grantable): boolean => {
+    const needed = requirementOf(one)
+    return chosen.has(one) && (!needed || met(needed))
+  }
+  return [...chosen].filter(met)
+}
 
 export interface Admin {
   id: string

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { CheckGroup } from '@/components/check-group'
-import { type Grantable, permissionKey } from './api'
+import { type Grantable, permissionKey, withRequirements } from './api'
 
 export function PermissionChecks({
   options,
@@ -22,7 +22,7 @@ export function PermissionChecks({
         hint: t(`${permissionKey(permission)}.text`),
       }))}
       value={value}
-      onValueChange={onValueChange}
+      onValueChange={(next) => onValueChange(withRequirements(value, next))}
     />
   )
 }

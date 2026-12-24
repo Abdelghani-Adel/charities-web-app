@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
 import { ResendAidRequest } from '@/aid/aid-actions'
 import { AidRequestDetails } from '@/aid/aid-request'
+import { can, requireAny } from '@/auth/access'
+import { useUser } from '@/auth/use-user'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -19,6 +21,7 @@ import { formatDateTime } from '@/lib/format'
 import { listsQuery } from '@/lists/api'
 
 export const Route = createFileRoute('/_app/charity/requests/$requestId')({
+  beforeLoad: ({ context }) => requireAny(context.user, 'indigents.search'),
   // The lists fill the forms for completing a request
   loader: ({ context, params }) =>
     Promise.all([
@@ -33,7 +36,11 @@ function MyRequestPage() {
   const navigate = useNavigate()
   const { requestId } = Route.useParams()
   const { data: request } = useSuspenseQuery(requestQuery(requestId))
+  const user = useUser()
   const toComplete = request.status === 'changes_requested'
+  const completes =
+    toComplete &&
+    can(user, request.type === 'add' || request.type === 'edit' ? 'indigents.request' : 'aid.record')
   const resent = async () => {
     toast.success(t('requests.resubmit.done'))
     await navigate({ to: '/charity/requests' })
@@ -63,7 +70,7 @@ function MyRequestPage() {
         </Alert>
       )}
       {request.type === 'edit' ? (
-        toComplete ? (
+        completes ? (
           <CompleteEdit request={request} onSaved={resent} />
         ) : (
           <EditDiff request={request} />
@@ -71,9 +78,9 @@ function MyRequestPage() {
       ) : request.type !== 'add' ? (
         <>
           <AidRequestDetails request={request} />
-          {toComplete && <ResendAidRequest request={request} onSent={() => void resent()} />}
+          {completes && <ResendAidRequest request={request} onSent={() => void resent()} />}
         </>
-      ) : toComplete ? (
+      ) : completes ? (
         <IndigentForm
           defaultValues={toValues(request.data)}
           submit={t('requests.resubmit.submit')}

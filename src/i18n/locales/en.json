@@ -352,10 +352,11 @@
       "action": "Edit",
       "title": "Edit user",
       "done": "Changes saved."
-    }
+    },
+    "permissionCount": "{{shown}} of {{total}} permissions"
   },
   "employees": {
-    "intro": "Every employee can search, request adding or editing a beneficiary, record aid and report abuse. Use Permissions beside a name to let that employee manage fundraising campaigns or distributions too. Only you manage employees."
+    "intro": "Use Permissions beside a name to choose what each employee may do. Only you manage employees."
   },
   "indigents": {
     "search": "Search by name, National ID or phone",
@@ -697,7 +698,31 @@
       },
       "distributions_manage": {
         "name": "Manage distributions",
-        "text": "Prepare, edit, end and reopen distributions, and choose who is on the list"
+        "text": "Prepare, edit, end and reopen distributions, and choose who is on the list. Needs \"Record aid\""
+      },
+      "indigents_search": {
+        "name": "See beneficiaries",
+        "text": "Search the shared list and open files. All the other permissions need it"
+      },
+      "indigents_request": {
+        "name": "Request adding or editing a beneficiary",
+        "text": "Send requests to the administration"
+      },
+      "aid_record": {
+        "name": "Record aid",
+        "text": "Record and correct aid, and mark who received in a distribution"
+      },
+      "abuse_report": {
+        "name": "Report abuse",
+        "text": "From the More menu in the beneficiary's file"
+      },
+      "fundraising_contribute": {
+        "name": "Record contributions",
+        "text": "To the fundraising campaigns of any charity"
+      },
+      "reports_view_own": {
+        "name": "See the charity's reports",
+        "text": "Figures, people helped and aid records"
       }
     }
   },
@@ -872,7 +897,7 @@
     "chooseType": "Choose the type of abuse",
     "descriptionHint": "What happened, and how does your charity know?",
     "warning": "The flag is only a warning. Each charity still decides whether to give aid.",
-    "newHint": "To send a new report, open the person's file.",
+    "newHint": "To send a new report, open the beneficiary's file, then choose \"Report abuse\" from the More menu.",
     "anyType": "All types",
     "type": {
       "duplicate_aid": "Taking the same aid from several charities",

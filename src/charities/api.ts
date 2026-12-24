@@ -26,7 +26,7 @@ export interface CharityUser {
   isActive: boolean
   mustChangePassword: boolean
   lastLoginAt: string | null
-  /** What an employee was given beyond every employee */
+  /** What is switched on for an employee; empty for an owner, who may do everything */
   permissions: Grantable[]
 }
 

@@ -2,6 +2,7 @@ import { createFileRoute, useLocation, useNavigate } from '@tanstack/react-route
 import { Clock } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { toast } from 'sonner'
+import { requireAny } from '@/auth/access'
 import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { IndigentForm } from '@/indigents/indigent-form'
@@ -17,6 +18,7 @@ declare module '@tanstack/react-router' {
 }
 
 export const Route = createFileRoute('/_app/charity/indigents/new')({
+  beforeLoad: ({ context }) => requireAny(context.user, 'indigents.request'),
   loader: ({ context }) => context.queryClient.ensureQueryData(listsQuery),
   component: NewRequestPage,
 })

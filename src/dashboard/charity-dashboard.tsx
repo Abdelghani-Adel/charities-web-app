@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { VisibilityBadge } from '@/aid/aid-parts'
 import { RecordAidButton } from '@/aid/record-aid-button'
 import { today } from '@/aid/schemas'
+import { Can } from '@/auth/can'
 import { ErrorPage } from '@/components/status-page'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -24,7 +25,9 @@ export function CharityDashboard() {
     <>
       <Greeting />
       {/* Does not wait for the figures: this is what the page is opened for most */}
-      <FindPerson />
+      <Can permission="indigents.search">
+        <FindPerson />
+      </Can>
       <Figures />
     </>
   )
@@ -35,79 +38,81 @@ function Figures() {
   const { data, error } = useQuery(charityDashboardQuery)
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <FiguresSkeleton stats={5} />
-  const { latestAid, requests } = data
+  const { people, aidThisMonth, latestAid, requests, openCases } = data
+  // Without what the user's permissions leave out
+  const stats = [
+    people !== null && { label: t('dashboard.served'), value: people, icon: Users },
+    aidThisMonth !== null && {
+      label: t('dashboard.aidThisMonth'),
+      value: aidThisMonth,
+      icon: Gift,
+      link: {
+        to: '/charity/aid' as const,
+        search: { month: today().slice(0, 7), status: 'active' } as never,
+      },
+    },
+    requests && {
+      label: t('dashboard.pending'),
+      value: requests.pending,
+      icon: FileText,
+      tone: 'info' as const,
+      link: { to: '/charity/requests' as const, search: { status: 'pending' } as never },
+    },
+    requests && {
+      label: t('dashboard.toComplete'),
+      value: requests.toComplete,
+      icon: SquarePen,
+      tone: 'warning' as const,
+      link: { to: '/charity/requests' as const, search: { status: 'changes_requested' } as never },
+    },
+    openCases !== null && {
+      label: t('dashboard.openCases'),
+      value: openCases,
+      icon: Heart,
+      link: { to: '/charity/fundraising' as const },
+    },
+  ].filter((stat) => !!stat)
 
   return (
     <>
-      <Stats
-        stats={[
-          { label: t('dashboard.served'), value: data.people, icon: Users },
-          {
-            label: t('dashboard.aidThisMonth'),
-            value: data.aidThisMonth,
-            icon: Gift,
-            link: {
-              to: '/charity/aid',
-              search: { month: today().slice(0, 7), status: 'active' } as never,
-            },
-          },
-          {
-            label: t('dashboard.pending'),
-            value: requests.pending,
-            icon: FileText,
-            tone: 'info',
-            link: { to: '/charity/requests', search: { status: 'pending' } as never },
-          },
-          {
-            label: t('dashboard.toComplete'),
-            value: requests.toComplete,
-            icon: SquarePen,
-            tone: 'warning',
-            link: { to: '/charity/requests', search: { status: 'changes_requested' } as never },
-          },
-          {
-            label: t('dashboard.openCases'),
-            value: data.openCases,
-            icon: Heart,
-            link: { to: '/charity/fundraising' },
-          },
-        ]}
-      />
+      {stats.length > 0 && <Stats stats={stats} />}
       <div className="grid items-start gap-4 shell:grid-cols-2 shell:gap-6">
-        <Panel
-          title={t('dashboard.latestAid')}
-          empty={t('aid.empty')}
-          action={
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/charity/aid">{t('dashboard.all')}</Link>
-            </Button>
-          }
-        >
-          {latestAid.map((aid) => (
-            <PanelRow key={aid.id}>
-              <div className="min-w-0">
-                <Link
-                  to="/charity/indigents/$indigentId"
-                  params={{ indigentId: aid.indigent.id }}
-                  className="font-semibold text-primary hover:underline"
-                >
-                  {aid.indigent.fullName}
-                </Link>
-                <span className="block text-xs text-muted-foreground">
-                  {[
-                    localName(aid.category),
-                    aid.amount !== null && t('common.egp', { amount: formatNumber(aid.amount) }),
-                    formatDate(aid.createdAt),
-                    aid.recordedBy,
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')}
-                </span>
-              </div>
-              <VisibilityBadge visibility={aid.visibility} />
-            </PanelRow>
-          ))}
-        </Panel>
+        {latestAid && (
+          <Panel
+            title={t('dashboard.latestAid')}
+            empty={t('aid.empty')}
+            action={
+              <Button variant="outline" size="sm" asChild>
+                <Link to="/charity/aid">{t('dashboard.all')}</Link>
+              </Button>
+            }
+          >
+            {latestAid.map((aid) => (
+              <PanelRow key={aid.id}>
+                <div className="min-w-0">
+                  <Link
+                    to="/charity/indigents/$indigentId"
+                    params={{ indigentId: aid.indigent.id }}
+                    className="font-semibold text-primary hover:underline"
+                  >
+                    {aid.indigent.fullName}
+                  </Link>
+                  <span className="block text-xs text-muted-foreground">
+                    {[
+                      localName(aid.category),
+                      aid.amount !== null && t('common.egp', { amount: formatNumber(aid.amount) }),
+                      formatDate(aid.createdAt),
+                      aid.recordedBy,
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')}
+                  </span>
+                </div>
+                <VisibilityBadge visibility={aid.visibility} />
+              </PanelRow>
+            ))}
+          </Panel>
+        )}
         <LatestNews />
       </div>
     </>

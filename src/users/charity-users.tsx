@@ -1,7 +1,7 @@
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { EMPLOYEE_GRANTABLE, permissionKey } from '@/admins/api'
+import { EMPLOYEE_PERMISSIONS } from '@/admins/api'
 import { PermissionsDialog } from '@/admins/permissions-dialog'
 import { can } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
@@ -20,7 +20,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
-import { formatDateTime } from '@/lib/format'
+import { formatDateTime, formatNumber } from '@/lib/format'
 import { usePage, usePageSize } from '@/lib/use-filters'
 import { AddEmployeeDialog } from './add-employee-dialog'
 import { UserActions } from './user-actions'
@@ -91,12 +91,13 @@ export function CharityUsers({
                   <Badge variant={user.role === 'charity_owner' ? 'primary' : 'neutral'}>
                     {t(`users.role.${user.role}`)}
                   </Badge>
-                  {user.permissions.length > 0 && (
-                    <ul className="mt-1 text-xs text-muted-foreground">
-                      {user.permissions.map((permission) => (
-                        <li key={permission}>{t(`${permissionKey(permission)}.name`)}</li>
-                      ))}
-                    </ul>
+                  {user.role === 'charity_employee' && (
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {t('users.permissionCount', {
+                        shown: formatNumber(user.permissions.length),
+                        total: formatNumber(EMPLOYEE_PERMISSIONS.length),
+                      })}
+                    </span>
                   )}
                 </TableCell>
                 <TableCell>
@@ -135,7 +136,7 @@ export function CharityUsers({
           <PermissionsDialog
             user={granting}
             path={`/users/${granting.id}/permissions`}
-            options={EMPLOYEE_GRANTABLE}
+            options={EMPLOYEE_PERMISSIONS}
             refresh={charitiesKey}
             onClose={() => setGranting(null)}
           />
