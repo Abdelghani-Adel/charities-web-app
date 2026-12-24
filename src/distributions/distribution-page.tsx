@@ -98,7 +98,8 @@ function Sections({ item }: { item: Distribution }) {
 function Notices({ item }: { item: Distribution }) {
   const { t } = useTranslation()
   const manages = can(useUser(), 'distributions.manage')
-  const needed = (item.listed - item.received) * item.value
+  const waiting = item.listed - item.received
+  const needed = waiting * item.value
   const left = item.stock === null ? null : item.stock - item.given
   return (
     <>
@@ -127,13 +128,14 @@ function Notices({ item }: { item: Distribution }) {
           </AlertDescription>
         </Alert>
       )}
-      {left !== null && needed > left && (
+      {left !== null && waiting > 0 && needed > left && (
         <Alert variant="warning">
           <TriangleAlert />
           <AlertDescription>
             {t('distributions.short', {
               needed: measured(t, item.category, needed),
-              left: measured(t, item.category, left),
+              // Below zero when more was given than there was
+              left: measured(t, item.category, Math.max(0, left)),
             })}
           </AlertDescription>
         </Alert>
