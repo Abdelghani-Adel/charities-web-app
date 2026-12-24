@@ -11,6 +11,13 @@ import { DASHBOARD, findSection } from './nav'
 import { SidebarContent } from './sidebar'
 import { UserMenu } from './user-menu'
 
+/** The main heading of a list. The dashboard, and the pages below a list, have one of their own. */
+function SectionTitle({ children }: { children: string }) {
+  const depth = useLocation({ select: (l) => l.pathname.split('/').filter(Boolean).length })
+  const Tag = depth === 2 ? 'h1' : 'p'
+  return <Tag className="truncate text-lg leading-snug font-bold shell:text-xl">{children}</Tag>
+}
+
 /** Title of the open section, and the charity (or platform) the user works for. */
 function useHeading(user: CurrentUser) {
   const { t, i18n } = useTranslation()
@@ -45,7 +52,7 @@ export function AppShell() {
           <div className="flex min-w-0 items-center gap-2">
             <MobileMenu />
             <div className="min-w-0">
-              <h2 className="truncate text-lg leading-snug font-bold shell:text-xl">{title}</h2>
+              <SectionTitle>{title}</SectionTitle>
               <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
             </div>
           </div>
