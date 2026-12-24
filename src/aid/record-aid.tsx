@@ -7,6 +7,7 @@ import { useUser } from '@/auth/use-user'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { registryKey } from '@/indigents/api'
 import { IndigentsList } from '@/indigents/indigents-list'
 import { NationalIdResult } from '@/indigents/national-id-result'
@@ -113,6 +114,10 @@ export function RecordAid({
 
   return (
     <div className="grid items-start gap-4 shell:grid-cols-[minmax(0,1fr)_18rem] shell:gap-6">
+      <UnsavedGuard
+        // The person whose file it was started from was not chosen here
+        changed={() => !form.state.isDefaultValue || chosen.size > (person ? 1 : 0)}
+      />
       <div className="flex min-w-0 flex-col gap-4 shell:gap-6">
         <Card>
           <CardHeader>

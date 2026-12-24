@@ -12,6 +12,7 @@ import { PageHeader } from '@/components/page-header'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { api } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
 import { submitAndShowErrors } from '@/lib/focus-invalid'
@@ -63,6 +64,7 @@ function EditCharityPage() {
 
   return (
     <>
+      <UnsavedGuard changed={() => !form.state.isDefaultValue} />
       <PageHeader title={t('charities.form.editTitle')} back={detail} />
       <form
         noValidate

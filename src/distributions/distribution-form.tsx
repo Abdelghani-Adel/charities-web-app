@@ -14,6 +14,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { api } from '@/lib/api'
 import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { localName } from '@/lib/local-name'
@@ -80,6 +81,7 @@ export function DistributionForm({ item, back }: { item?: Distribution; back: Li
             void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
           }}
         >
+          <UnsavedGuard changed={() => !form.state.isDefaultValue} />
           {fixed && (
             <Alert variant="info" className="shell:col-span-2">
               <Info />

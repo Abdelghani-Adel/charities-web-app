@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { api } from '@/lib/api'
 import { submitAndShowErrors } from '@/lib/focus-invalid'
 import { toNumber } from '@/lib/text'
@@ -80,6 +81,7 @@ export function CaseForm({
             void submitAndShowErrors(e.currentTarget, () => form.handleSubmit())
           }}
         >
+          <UnsavedGuard changed={() => !form.state.isDefaultValue} />
           <form.Field name="title">
             {(field) => (
               <FormField
