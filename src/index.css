@@ -196,6 +196,20 @@
   background-position-x: 0.75rem;
 }
 
+/* While other rows are on their way, the old ones should not pass for the answer (layout/updating.tsx) */
+@keyframes updating {
+  to {
+    transform: translateX(200%);
+  }
+}
+[data-slot='card'] :is(tbody, ul) {
+  transition: opacity 150ms;
+}
+[data-updating] ~ * [data-slot='card'] :is(tbody, ul) {
+  opacity: 0.5;
+  transition-delay: 200ms;
+}
+
 /* On paper: wide tables wrap instead of scrolling, and rows are not cut between pages */
 @media print {
   @page {

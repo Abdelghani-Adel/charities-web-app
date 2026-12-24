@@ -10,6 +10,7 @@ import { CONTENT_ID } from './content-id'
 import { MobileMenu } from './mobile-menu'
 import { DASHBOARD, findSection } from './nav'
 import { SidebarContent } from './sidebar'
+import { Updating } from './updating'
 import { UserMenu } from './user-menu'
 
 /** The main heading of a list. The dashboard, and the pages below a list, have one of their own. */
@@ -83,6 +84,7 @@ export function AppShell() {
             <UserMenu />
           </div>
         </header>
+        <Updating />
         {/* The gutter is kept free, so content does not move when the scrollbar comes and goes */}
         <div
           id={CONTENT_ID}
