@@ -17,6 +17,7 @@ import { localName } from '@/lib/local-name'
 import { readNationalId } from '@/lib/national-id'
 import { DistrictField } from '@/lists/district-field'
 import { TypesField } from '@/lists/types-field'
+import { sendOnce } from '@/lib/send-once'
 import {
   type EditRequest,
   type Indigent,
@@ -79,7 +80,7 @@ function usePersonForm({
   return useForm({
     defaultValues,
     validators: { onSubmit: schema },
-    onSubmit: ({ value }) => onSubmit(value),
+    onSubmit: sendOnce(onSubmit),
   })
 }
 type PersonForm = ReturnType<typeof usePersonForm>

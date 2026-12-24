@@ -15,6 +15,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
 import { api } from '@/lib/api'
 import { toNumber } from '@/lib/text'
+import { sendOnce } from '@/lib/send-once'
 import { CASE_TYPES, type CaseDetails, fundraisingKey } from './api'
 import { caseSchema, type CaseValues } from './schemas'
 
@@ -61,7 +62,7 @@ export function CaseForm({
       description: item?.description ?? '',
     } as CaseValues,
     validators: { onSubmit: caseSchema(deadline) },
-    onSubmit: ({ value }) => save.mutate(value),
+    onSubmit: sendOnce((value) => save.mutateAsync(value)),
   })
 
   return (

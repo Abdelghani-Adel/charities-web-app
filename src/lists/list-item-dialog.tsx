@@ -10,6 +10,7 @@ import { NativeSelect } from '@/components/ui/native-select'
 import { registryKey } from '@/indigents/api'
 import { api } from '@/lib/api'
 import { optionalText, requiredText } from '@/lib/fields'
+import { sendOnce } from '@/lib/send-once'
 import { toLatinDigits } from '@/lib/text'
 import { useAction } from '@/lib/use-action'
 import {
@@ -72,7 +73,7 @@ export function ListItemDialog({
       days: String(aid?.duplicateWindowDays ?? 30),
     },
     validators: { onSubmit: schema },
-    onSubmit: ({ value }) => save.mutate(value),
+    onSubmit: sendOnce((value) => save.mutateAsync(value)),
   })
 
   return (

@@ -7,6 +7,7 @@ import { FormDialog } from '@/components/form-dialog'
 import { FormField } from '@/components/form-field'
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { api } from '@/lib/api'
+import { sendOnce } from '@/lib/send-once'
 import { useAction } from '@/lib/use-action'
 
 const FIELDS = ['newPassword', 'confirmPassword'] as const
@@ -32,7 +33,7 @@ export function ResetPasswordDialog({
   const form = useForm({
     defaultValues: { newPassword: '', confirmPassword: '' },
     validators: { onSubmit: resetPasswordSchema(user.username) },
-    onSubmit: ({ value }) => reset.mutate(value.newPassword),
+    onSubmit: sendOnce(({ newPassword }) => reset.mutateAsync(newPassword)),
   })
 
   return (

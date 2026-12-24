@@ -16,6 +16,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { api } from '@/lib/api'
 import { errorKey } from '@/lib/error-key'
 import { listsQuery } from '@/lists/api'
+import { sendOnce } from '@/lib/send-once'
 import { DistrictField } from '@/lists/district-field'
 
 export const Route = createFileRoute('/_app/admin/charities/new')({
@@ -59,7 +60,7 @@ function NewCharityPage() {
     defaultValues,
     validators: { onSubmit: newCharitySchema },
     // The failure is shown from register.error
-    onSubmit: ({ value }) => register.mutateAsync(value).catch(() => undefined),
+    onSubmit: sendOnce((value) => register.mutateAsync(value)),
   })
 
   return (
