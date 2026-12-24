@@ -12,7 +12,8 @@ export function useReportTitle(title: string) {
     const before = document.title
     document.title = title
     return () => {
-      document.title = before
+      // Unless the next page has named itself already
+      if (document.title === title) document.title = before
     }
   }, [title, i18n.language])
 }

@@ -100,6 +100,7 @@ it('keeps the filters when the tab changes, but not the order', async () => {
   server.handlers[`/api/reports/charity/records?${ASKED}&sort=-aidDate&page=1`] = () => listOf([])
   const app = open(`/charity/reports?tab=people&sort=times&${DATES}`)
   await screen.findByText('No aid in this period.')
+  expect(document.title).toContain('Beneficiaries')
   const tab = screen.getByRole('tab', { name: 'Aid records' })
   fireEvent.mouseDown(tab)
   await waitFor(() => expect(app.path()).toContain('tab=records'))
@@ -193,4 +194,16 @@ it('keeps the report from admins who may not see all aid', async () => {
   open('/admin/reports')
   await waitFor(() => expect(screen.queryByText('Aid by month')).not.toBeInTheDocument())
   expect(screen.queryByRole('link', { name: 'Reports' })).not.toBeInTheDocument()
+})
+
+it('names the browser tab after the open section, in the chosen language', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([])
+  open('/charity/employees')
+  await screen.findByRole('button', { name: 'Add employee' })
+  expect(document.title).toBe("Employees · Ta'awon")
+  fireEvent.click(screen.getByRole('link', { name: 'Dashboard' }))
+  await waitFor(() => expect(document.title).toBe("Dashboard · Ta'awon"))
+  await act(() => i18n.changeLanguage('ar'))
+  expect(document.title).toBe('لوحة التحكم · تعاون')
 })
