@@ -47,7 +47,13 @@ export function ConfirmDialog({
           <DialogClose asChild>
             <Button variant="outline">{dismiss ?? t('common.cancel')}</Button>
           </DialogClose>
-          <Button variant={variant} disabled={pending} onClick={onConfirm}>
+          <Button
+            variant={variant}
+            // Solid: the pale variant looks disabled as the main button of a dialog
+            className={variant === 'destructive' ? 'bg-destructive text-white hover:bg-destructive/90' : undefined}
+            disabled={pending}
+            onClick={onConfirm}
+          >
             {pending && <Loader2 className="animate-spin" aria-hidden />}
             {action}
           </Button>
