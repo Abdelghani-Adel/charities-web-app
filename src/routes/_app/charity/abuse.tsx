@@ -1,4 +1,4 @@
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { ReportsTable } from '@/abuse/reports-table'
 import { requireAny } from '@/auth/access'
@@ -17,7 +17,12 @@ function AbusePage() {
   const [tab, setTab] = useTab(TABS)
   return (
     <>
-      <p className="text-muted-foreground">{t('abuse.newHint')}</p>
+      <p className="text-muted-foreground">
+        {t('abuse.newHint')}{' '}
+        <Link to="/charity/indigents" className="font-medium text-primary hover:underline">
+          {t('fundraising.findPerson')}
+        </Link>
+      </p>
       <Tabs value={tab} onValueChange={setTab}>
         <TabsList aria-label={t('abuse.tabs.label')}>
           {TABS.map((key) => (
