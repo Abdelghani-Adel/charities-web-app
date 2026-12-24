@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { RequestType } from '@/indigents/api'
-import { api, type Page, toQuery } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export type NotificationType =
@@ -52,7 +52,7 @@ export const unreadCountQuery = queryOptions({
   refetchInterval: 60_000,
 })
 
-export const notificationsQuery = (filters: { status?: ReadStatus; page: number }) =>
+export const notificationsQuery = (filters: { status?: ReadStatus } & Paging) =>
   queryOptions({
     queryKey: [...notificationsKey, 'list', filters],
     queryFn: () =>

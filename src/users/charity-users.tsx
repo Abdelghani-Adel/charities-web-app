@@ -19,7 +19,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDateTime } from '@/lib/format'
-import { usePage } from '@/lib/use-filters'
+import { usePage, usePageSize } from '@/lib/use-filters'
 import { AddEmployeeDialog } from './add-employee-dialog'
 import { UserActions } from './user-actions'
 import { UserStatusBadge } from './user-status-badge'
@@ -42,7 +42,10 @@ export function CharityUsers({
     user.role === 'charity_employee' || can(me, 'charities.manage')
   const [adding, setAdding] = useState(false)
   const [page, setPage] = usePage()
-  const list = usePrintableList(page, (paging) => charityUsersQuery(charityId, paging))
+  const [size] = usePageSize()
+  const list = usePrintableList({ page, size }, (paging) =>
+    charityUsersQuery(charityId, paging),
+  )
   const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />

@@ -3,26 +3,34 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/components/ui/button'
+import { NativeSelect } from '@/components/ui/native-select'
 import { formatNumber } from '@/lib/format'
+import { PAGE_SIZE, PAGE_SIZES, usePageSize } from '@/lib/use-filters'
 
 /** For lists the API sends whole: the rows of one page. */
-export const PAGE_SIZE = 25
-export const pageOf = <T,>(items: T[], page: number) =>
-  items.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)
+export const pageOf = <T,>(items: T[], page: number, size: number = PAGE_SIZE) =>
+  items.slice((page - 1) * size, page * size)
 
-/** Previous and next below a paged table; hidden while everything fits on one page. */
+/**
+ * Page size, previous and next below a paged table; hidden while everything fits
+ * on the shortest page.
+ */
 export function Pager({
   page,
   pageSize,
   total,
   onPage,
+  sized = true,
 }: {
   page: number
   pageSize: number
   total: number
   onPage: (page: number, options?: { history: 'replace' }) => void
+  /** Lets the user choose how long pages are; the list must then ask for that size */
+  sized?: boolean
 }) {
   const { t } = useTranslation()
+  const [size = PAGE_SIZE, setSize] = usePageSize()
   const pages = Math.max(1, Math.ceil(total / pageSize))
   const queryClient = useQueryClient()
   const fetching = useIsFetching()
@@ -35,7 +43,8 @@ export function Pager({
     })
     return () => clearTimeout(timer)
   })
-  if (pages === 1 && page === 1) return null
+  const single = pages === 1 && page === 1
+  if (single && (!sized || total <= PAGE_SIZES[0])) return null
   /** To the top of the list, with the focus, which a button that goes grey would lose */
   const go = (button: HTMLElement, next: number) => {
     const list = button.closest<HTMLElement>('[data-slot=card]')
@@ -47,11 +56,27 @@ export function Pager({
     list.scrollIntoView({ block: 'start' })
   }
   return (
-    <div className="flex items-center justify-between gap-3 border-t px-6 py-3 text-muted-foreground print:hidden">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t px-6 py-3 text-muted-foreground print:hidden">
       <span aria-live="polite">
         {t('common.page', { page: formatNumber(page), pages: formatNumber(pages) })}
       </span>
-      <div className="flex gap-2">
+      <div className="flex items-center gap-2">
+        {sized && (
+          <label className="me-2 flex items-center gap-2">
+            {t('common.pageSize')}
+            <NativeSelect
+              className="h-8 w-22"
+              value={size}
+              onChange={(e) => setSize(Number(e.target.value))}
+            >
+              {PAGE_SIZES.map((one) => (
+                <option key={one} value={one}>
+                  {formatNumber(one)}
+                </option>
+              ))}
+            </NativeSelect>
+          </label>
+        )}
         <Button
           variant="outline"
           size="icon-sm"

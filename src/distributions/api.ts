@@ -84,11 +84,11 @@ export const distributionQuery = (id: string) =>
 
 export const peopleQuery = (
   id: string,
-  filters: { q: string; state?: PeopleState; page: number },
+  filters: { q: string; state?: PeopleState } & Paging,
 ) =>
   queryOptions({
     queryKey: [...distributionsKey, 'people', id, filters],
-    queryFn: () => api.post<Page<Listed>>(`/distributions/${id}/people/search`, filters),
+    queryFn: () => api.getPeople<Page<Listed>>(`/distributions/${id}/people`, filters),
     placeholderData: keepPreviousData,
     staleTime: 0,
   })

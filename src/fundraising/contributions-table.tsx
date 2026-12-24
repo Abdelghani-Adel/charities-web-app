@@ -15,7 +15,7 @@ import {
 } from '@/components/ui/table'
 import { formatDay, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
-import { usePage } from '@/lib/use-filters'
+import { usePage, usePageSize } from '@/lib/use-filters'
 import { contributionsQuery } from './api'
 import { CancelContributionButton } from './case-actions'
 
@@ -26,7 +26,8 @@ export function ContributionsTable({ caseId, running }: { caseId: string; runnin
   const { t } = useTranslation()
   const user = useUser()
   const [page, setPage] = usePage()
-  const { data, error } = useQuery(contributionsQuery(caseId, page))
+  const [size] = usePageSize()
+  const { data, error } = useQuery(contributionsQuery(caseId, { page, size }))
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
   return (

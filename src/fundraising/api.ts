@@ -78,9 +78,9 @@ export const caseQuery = (id: string) =>
     queryFn: () => api.get<CaseDetails>(`/fundraising/${id}`),
   })
 
-export const contributionsQuery = (id: string, page: number) =>
+export const contributionsQuery = (id: string, paging: Paging) =>
   queryOptions({
-    queryKey: [...fundraisingKey, 'contributions', id, page],
-    queryFn: () => api.get<Page<Contribution>>(`/fundraising/${id}/contributions?page=${page}`),
+    queryKey: [...fundraisingKey, 'contributions', id, paging],
+    queryFn: () => api.get<Page<Contribution>>(`/fundraising/${id}/contributions?${toQuery(paging)}`),
     placeholderData: keepPreviousData,
   })

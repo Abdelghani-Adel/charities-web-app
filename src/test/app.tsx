@@ -37,7 +37,10 @@ const home: Record<string, unknown> = {
   '/api/audit-log?page=1': { items: [], total: 0, pageSize: 25 },
 }
 
-/** A stand-in API holding one session. Handlers are keyed by URL, or by 'METHOD url'. */
+/**
+ * A stand-in API holding one session. Handlers are keyed by URL, or by 'METHOD url'.
+ * Lists of people are keyed by 'GET url' without the query; their handler gets the filters and search text.
+ */
 export function stubApi(initial: CurrentUser | null) {
   const server = {
     user: initial,
@@ -55,6 +58,15 @@ export function stubApi(initial: CurrentUser | null) {
               ? JSON.parse(init.body as string)
               : {},
         )
+      const [path, query] = url.split('?')
+      const list = init.method === 'GET' && server.handlers[`GET ${path}`]
+      if (list) {
+        const search = (init.headers as Record<string, string>)['X-Search'] ?? ''
+        return list({
+          ...Object.fromEntries(new URLSearchParams(query)),
+          q: decodeURIComponent(search),
+        })
+      }
       if (url === '/api/auth/me') {
         return server.user
           ? json(200, server.user)

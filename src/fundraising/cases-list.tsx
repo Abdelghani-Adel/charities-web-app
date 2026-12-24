@@ -21,7 +21,7 @@ import {
 } from '@/components/ui/table'
 import { formatDate, formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
-import { useFilters, usePage } from '@/lib/use-filters'
+import { useFilters, usePage, usePageSize } from '@/lib/use-filters'
 import {
   CASE_STATUSES,
   CASE_TYPES,
@@ -39,7 +39,7 @@ export function CasesList() {
   const { charity } = useUser()
   // Charities come here for the ones they can still help
   const initial = charity ? 'open' : 'all'
-  const { filters, setFilters, page, setPage } = useFilters({
+  const { filters, setFilters, page, paging, setPage } = useFilters({
     status: parseAsStringLiteral(STATUSES).withDefault(initial),
     type: parseAsStringLiteral(CASE_TYPES),
     mine: parseAsBoolean.withDefault(false),
@@ -47,12 +47,12 @@ export function CasesList() {
   const { status, type } = filters
   // An admin has no charity, whatever the address says
   const mine = filters.mine && !!charity
-  const list = usePrintableList(page, (paging) =>
+  const list = usePrintableList(paging, (asked) =>
     casesQuery({
       from: mine ? 'own' : undefined,
       status: status === 'all' ? undefined : status,
       type: type ?? undefined,
-      ...paging,
+      ...asked,
     }),
   )
   const { data, error } = list
@@ -132,7 +132,8 @@ export function CasesList() {
 export function PersonCases({ indigentId }: { indigentId: string }) {
   const { t } = useTranslation()
   const [page, setPage] = usePage()
-  const { data, error } = useQuery(casesQuery({ indigentId, page }))
+  const [size] = usePageSize()
+  const { data, error } = useQuery(casesQuery({ indigentId, page, size }))
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
   return (

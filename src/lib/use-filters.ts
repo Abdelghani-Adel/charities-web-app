@@ -1,12 +1,16 @@
 import { useNavigate } from '@tanstack/react-router'
 import {
   createParser,
+  parseAsNumberLiteral,
   parseAsStringLiteral,
   type UseQueryStatesKeysMap,
   useQueryState,
   useQueryStates,
   type Values,
 } from 'nuqs'
+
+/** Rows on a page, unless another size was chosen (`PAGE_SIZE` in backend-core) */
+export const PAGE_SIZE = 25
 
 /** The API refuses pages outside this range; a mistyped address gets the first one. */
 const parseAsPage = createParser({
@@ -21,6 +25,23 @@ const parseAsPage = createParser({
 
 /** The page of a list, kept in the address. */
 export const usePage = () => useQueryState('page', parseAsPage)
+
+/** How many rows a page of a list can have; the API allows no more than the last. */
+export const PAGE_SIZES = [10, 25, 50, 100, 200, 1000] as const
+const parseAsSize = parseAsNumberLiteral(PAGE_SIZES).withOptions({ history: 'push' })
+
+/** The page size chosen for a list, kept in the address. Undefined is the usual one. */
+export function usePageSize() {
+  const [size, setSize] = useQueryState('size', parseAsSize)
+  const [, setPage] = usePage()
+  return [
+    size ?? undefined,
+    (next: number) => {
+      void setSize(PAGE_SIZES.find((one) => one === next && one !== PAGE_SIZE) ?? null)
+      void setPage(null)
+    },
+  ] as const
+}
 
 /** For a filter by an entry of a managed list; an id that is not on it is ignored. */
 export const parseAsIdOf = (items: { id: string }[]) =>
@@ -46,6 +67,7 @@ export const parseAsDay = createParser({
 export function useFilters<T extends UseQueryStatesKeysMap>(parsers: T) {
   const [filters, setValues] = useQueryStates(parsers, { history: 'push' })
   const [page, setPage] = usePage()
+  const [size] = usePageSize()
   const setFilters = (
     /** null clears them all */
     changes: { [K in keyof T]?: Values<T>[K] | null } | null,
@@ -60,6 +82,8 @@ export function useFilters<T extends UseQueryStatesKeysMap>(parsers: T) {
     filters,
     setFilters,
     page,
+    /** What to ask the API for */
+    paging: { page, size },
     setPage: (next: number, options?: { history: 'replace' }) => void setPage(next, options),
     /** How many filters are set */
     count,

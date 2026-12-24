@@ -29,11 +29,11 @@ const COLUMNS = ['name', 'date', 'category', 'value', 'received', 'status'] as c
 /** The distribution days of the user's own charity, latest first. */
 export function DistributionsList() {
   const { t } = useTranslation()
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, filtered } = useFilters({
     status: parseAsStringLiteral(DISTRIBUTION_STATUSES),
   })
-  const list = usePrintableList(page, (paging) =>
-    distributionsQuery({ status: filters.status ?? undefined, ...paging }),
+  const list = usePrintableList(paging, (asked) =>
+    distributionsQuery({ status: filters.status ?? undefined, ...asked }),
   )
   const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />

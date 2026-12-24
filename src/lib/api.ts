@@ -35,7 +35,12 @@ export class ApiError extends Error {
 export const hasCode = (error: unknown, ...codes: ApiErrorCode[]) =>
   error instanceof ApiError && codes.includes(error.code)
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+): Promise<T> {
   // The browser sets the content type of a form itself, with its boundary
   const isJson = body !== undefined && !(body instanceof FormData)
   let res: Response
@@ -43,7 +48,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     res = await fetch(`/api${path}`, {
       method,
       credentials: 'include',
-      headers: isJson ? { 'Content-Type': 'application/json' } : undefined,
+      headers: isJson ? { ...headers, 'Content-Type': 'application/json' } : headers,
       body: isJson ? JSON.stringify(body) : (body as FormData | undefined),
     })
   } catch {
@@ -83,6 +88,17 @@ export const toQuery = (values: object) =>
 
 export const api = {
   get: <T>(path: string) => request<T>('GET', path),
+  /**
+   * A list of people. The text searched for may be a name, National ID or phone, so it
+   * goes in a header and not in the URL, which servers log. Headers take no Arabic.
+   */
+  getPeople: <T>(path: string, { q, ...filters }: { q: string }) =>
+    request<T>(
+      'GET',
+      `${path}?${toQuery(filters)}`,
+      undefined,
+      q ? { 'X-Search': encodeURIComponent(q) } : {},
+    ),
   post: <T = void>(path: string, body?: unknown) => request<T>('POST', path, body),
   put: <T = void>(path: string, body?: unknown) => request<T>('PUT', path, body),
   patch: <T = void>(path: string, body?: unknown) => request<T>('PATCH', path, body),

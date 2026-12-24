@@ -31,10 +31,10 @@ const COLUMNS = ['name', 'license', 'area', 'owner', 'users', 'status'] as const
 function CharitiesPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, filtered } = useFilters({
     q: parseAsString.withDefault(''),
   })
-  const list = usePrintableList(page, (paging) => charitiesQuery({ q: filters.q, ...paging }))
+  const list = usePrintableList(paging, (asked) => charitiesQuery({ q: filters.q, ...asked }))
   const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />

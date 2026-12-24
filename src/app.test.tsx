@@ -147,7 +147,7 @@ describe('session', () => {
 
 it('has one main heading on a page, and skips no level', async () => {
   const server = stubApi(makeUser('charity_owner'))
-  server.handlers['POST /api/indigents/search'] = () => json(200, { items: [], total: 0, pageSize: 25 })
+  server.handlers['GET /api/indigents'] = () => json(200, { items: [], total: 0, pageSize: 25 })
   const levels = () =>
     screen.getAllByRole('heading').map((heading) => Number(heading.tagName.slice(1)))
   const app = open('/charity')

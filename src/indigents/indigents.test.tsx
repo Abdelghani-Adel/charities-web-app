@@ -118,7 +118,7 @@ it('goes from an unknown National ID to a request for review', async () => {
   }
   server.handlers['/api/indigent-requests?page=1'] = () => requestPage([request])
   const searches: unknown[] = []
-  server.handlers['POST /api/indigents/search'] = (body) => {
+  server.handlers['GET /api/indigents'] = (body) => {
     searches.push(body)
     const moved = { ...person, id: 'p2', fullName: 'نادية', status: 'moved' }
     return json(200, { items: body.q ? [] : [person, moved], total: body.q ? 0 : 2, pageSize: 25 })
@@ -409,7 +409,7 @@ it('checks a file before importing it', async () => {
 
 it('keeps the import to the super admin', async () => {
   const admin = makeUser('admin', { permissions: ['indigents.search', 'indigents.review'] })
-  stubApi(admin).handlers['/api/indigents/search'] = () =>
+  stubApi(admin).handlers['GET /api/indigents'] = () =>
     json(200, { items: [], total: 0, pageSize: 25 })
   open('/admin/indigents')
   await screen.findByRole('link', { name: 'Add directly' })
@@ -428,7 +428,7 @@ it('has every text in both languages', () => {
 })
 
 it('asks before leaving a form that was filled in, and only then', async () => {
-  stubApi(makeUser('charity_employee')).handlers['POST /api/indigents/search'] = () =>
+  stubApi(makeUser('charity_employee')).handlers['GET /api/indigents'] = () =>
     json(200, { items: [], total: 0, pageSize: 25 })
   const app = open('/charity/indigents/new')
   await screen.findByLabelText(/Full name/)

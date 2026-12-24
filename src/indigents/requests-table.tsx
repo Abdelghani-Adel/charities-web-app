@@ -44,16 +44,16 @@ export function RequestsTable({
   linkTo: (request: RequestRow) => LinkProps
 }) {
   const { t } = useTranslation()
-  const { filters, setFilters, page, setPage } = useFilters({
+  const { filters, setFilters, page, paging, setPage } = useFilters({
     status: parseAsStringLiteral(STATUSES).withDefault(initial ?? 'all'),
     type: parseAsStringLiteral(REQUEST_TYPES),
   })
   const shown = filters.status
-  const list = usePrintableList(page, (paging) =>
+  const list = usePrintableList(paging, (asked) =>
     requestsQuery({
       status: shown === 'all' ? undefined : shown,
       type: filters.type ?? undefined,
-      ...paging,
+      ...asked,
     }),
   )
   const { data, error } = list

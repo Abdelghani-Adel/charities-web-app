@@ -97,7 +97,7 @@ export const givenAidQuery = (filters: AidFilters) =>
 
 export const aidHistoryQuery = (
   indigentId: string,
-  filters: { categoryId?: string; page: number },
+  filters: { categoryId?: string } & Paging,
 ) =>
   queryOptions({
     queryKey: [...aidKey, 'history', indigentId, filters],
