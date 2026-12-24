@@ -55,7 +55,6 @@ it("reports a person from their file and shows the report there", async () => {
       phones: [],
       maritalStatus: null,
       dependentsCount: null,
-      consentGiven: true,
       createdAt: '2026-12-20T10:00:00Z',
       createdByCharity: null,
       openEdits: [],

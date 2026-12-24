@@ -12,7 +12,7 @@ function MyRequestsPage() {
   const { t } = useTranslation()
   return (
     <>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="flex flex-col gap-3 print:hidden sm:flex-row sm:items-center sm:justify-between">
         <p className="text-muted-foreground">{t('requests.mine')}</p>
         <Button asChild>
           <Link to="/charity/indigents/new">

@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { Role } from '@/auth/types'
-import { api, type Page, toQuery } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 export type CharityStatus = 'active' | 'suspended'
@@ -43,7 +43,7 @@ export interface Charity {
 /** Every charity query starts with this key, so one invalidation refreshes them all. */
 export const charitiesKey = ['charities']
 
-export const charitiesQuery = (filters: { q: string; page: number }) =>
+export const charitiesQuery = (filters: { q: string } & Paging) =>
   queryOptions({
     queryKey: [...charitiesKey, 'list', filters],
     queryFn: () => api.get<Page<CharityRow>>(`/charities?${toQuery(filters)}`),
@@ -62,9 +62,9 @@ export const charityQuery = (id: string) =>
     queryFn: () => api.get<Charity>(`/charities/${id}`),
   })
 
-export const charityUsersQuery = (id: string, page: number) =>
+export const charityUsersQuery = (id: string, paging: Paging) =>
   queryOptions({
-    queryKey: [...charitiesKey, id, 'users', page],
-    queryFn: () => api.get<Page<CharityUser>>(`/charities/${id}/users?page=${page}`),
+    queryKey: [...charitiesKey, id, 'users', paging],
+    queryFn: () => api.get<Page<CharityUser>>(`/charities/${id}/users?${toQuery(paging)}`),
     placeholderData: keepPreviousData,
   })

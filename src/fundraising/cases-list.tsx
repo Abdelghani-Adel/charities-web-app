@@ -6,6 +6,7 @@ import { areaOf } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { StatusFilter } from '@/components/status-filter'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
@@ -46,14 +47,15 @@ export function CasesList() {
   const { status, type } = filters
   // An admin has no charity, whatever the address says
   const mine = filters.mine && !!charity
-  const { data, error } = useQuery(
+  const list = usePrintableList(page, (paging) =>
     casesQuery({
       from: mine ? 'own' : undefined,
       status: status === 'all' ? undefined : status,
       type: type ?? undefined,
-      page,
+      ...paging,
     }),
   )
+  const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
 
@@ -63,7 +65,19 @@ export function CasesList() {
 
   return (
     <>
-      <Card className="flex flex-col gap-3 p-3 shell:flex-row shell:items-center">
+      <PrintHeading
+        list={list}
+        title={t('nav.admin.fundraising')}
+        filters={[
+          [
+            t('fundraising.fields.status'),
+            status !== 'all' && t(`fundraising.status.${status}`),
+          ],
+          [t('fundraising.fields.charity'), mine && t('fundraising.mine')],
+          [t('fundraising.fields.caseType'), type && t(`fundraising.type.${type}`)],
+        ]}
+      />
+      <Card className="flex flex-col gap-3 p-3 print:hidden shell:flex-row shell:items-center">
         <StatusFilter
           statuses={CASE_STATUSES}
           counts={data.counts}
@@ -96,8 +110,10 @@ export function CasesList() {
             </option>
           ))}
         </NativeSelect>
+        <PrintButton list={list} />
       </Card>
-      {charity ? (
+      {/* Paper has room for more of them in a table */}
+      {charity && !list.printing ? (
         <>
           <CaseCards items={data.items} empty={empty} />
           {pager}
@@ -177,8 +193,9 @@ const COLUMNS = ['title', 'indigent', 'charity', 'progress', 'status', 'createdA
 
 function CasesTable({ items, empty }: { items: FundraisingCase[]; empty: string }) {
   const { t } = useTranslation()
+  const area = areaOf(useUser())
   return (
-    <Table>
+    <Table className="print:text-xs">
       <TableHeader>
         <TableRow>
           {COLUMNS.map((key) => (
@@ -197,7 +214,7 @@ function CasesTable({ items, empty }: { items: FundraisingCase[]; empty: string 
             </TableCell>
             <TableCell>
               <Link
-                to="/admin/indigents/$indigentId"
+                to={`/${area}/indigents/$indigentId`}
                 params={{ indigentId: item.indigent.id }}
                 className="text-primary hover:underline"
               >
@@ -205,7 +222,7 @@ function CasesTable({ items, empty }: { items: FundraisingCase[]; empty: string 
               </Link>
             </TableCell>
             <TableCell>{localName(item.charity)}</TableCell>
-            <TableCell className="min-w-64">
+            <TableCell className="min-w-64 print:min-w-40">
               <CaseProgress item={item} />
             </TableCell>
             <TableCell>

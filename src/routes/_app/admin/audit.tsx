@@ -1,4 +1,4 @@
-import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
+import { useSuspenseQuery } from '@tanstack/react-query'
 import { createFileRoute } from '@tanstack/react-router'
 import { parseAsStringLiteral } from 'nuqs'
 import { useTranslation } from 'react-i18next'
@@ -13,9 +13,11 @@ import { requireAny } from '@/auth/access'
 import { ClearFilters } from '@/components/clear-filters'
 import { DateFilter } from '@/components/date-filter'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Card } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
+import { formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { parseAsDay, parseAsIdOf, useFilters } from '@/lib/use-filters'
 
@@ -35,15 +37,16 @@ function AuditPage() {
     from: parseAsDay,
     to: parseAsDay,
   })
-  const { data, error } = useQuery(
+  const list = usePrintableList(page, (paging) =>
     auditQuery({
       group: filters.group ?? undefined,
       actorId: filters.user ?? undefined,
       from: filters.from ?? undefined,
       to: filters.to ?? undefined,
-      page,
+      ...paging,
     }),
   )
+  const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
 
@@ -59,9 +62,19 @@ function AuditPage() {
 
   return (
     <>
-      <p className="text-muted-foreground">{t('audit.intro')}</p>
+      <PrintHeading
+        list={list}
+        title={t('nav.admin.audit')}
+        filters={[
+          [t('audit.columns.action'), filters.group && t(`audit.group.${filters.group}`)],
+          [t('audit.columns.user'), users.find((user) => user.id === filters.user)?.fullName],
+          [t('common.from'), filters.from && formatDay(filters.from)],
+          [t('common.to'), filters.to && formatDay(filters.to)],
+        ]}
+      />
+      <p className="print:hidden text-muted-foreground">{t('audit.intro')}</p>
       <Card className="gap-0 py-0">
-        <div className="flex flex-col gap-3 border-b p-3 sm:flex-row sm:flex-wrap sm:items-center">
+        <div className="flex flex-col gap-3 border-b p-3 print:hidden sm:flex-row sm:flex-wrap sm:items-center">
           <NativeSelect
             className="sm:w-56"
             aria-label={t('audit.columns.action')}
@@ -103,9 +116,13 @@ function AuditPage() {
             onValueChange={(to) => setFilters({ to })}
           />
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
+          <div className="sm:ms-auto">
+            <PrintButton list={list} />
+          </div>
         </div>
         <AuditTable
           entries={data.items}
+          unfolded={list.printing}
           empty={t(filtered ? 'audit.noMatch' : 'audit.empty')}
         />
         <Pager page={page} pageSize={data.pageSize} total={data.total} onPage={setPage} />

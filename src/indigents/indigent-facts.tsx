@@ -6,7 +6,7 @@ import { localName } from '@/lib/local-name'
 import { ageOn } from '@/lib/national-id'
 import type { EditSide, IndigentData } from './api'
 
-type Facts = EditSide & Partial<Pick<IndigentData, 'birthDate' | 'gender' | 'consentGiven'>>
+type Facts = EditSide & Partial<Pick<IndigentData, 'birthDate' | 'gender'>>
 
 const FACTS = [
   'fullName',
@@ -21,7 +21,6 @@ const FACTS = [
   'dependentsCount',
   'occupation',
   'needsDescription',
-  'consentGiven',
 ] as const
 type Fact = (typeof FACTS)[number] | 'status'
 
@@ -49,8 +48,6 @@ function factText(t: TFunction, fact: Fact, data: Facts): string | null | undefi
       return data.district && localName(data.district)
     case 'dependentsCount':
       return data.dependentsCount?.toString()
-    case 'consentGiven':
-      return t(data.consentGiven ? 'common.yes' : 'common.no')
     case 'status':
       return data.status && t(`indigents.status.${data.status}`)
     default:

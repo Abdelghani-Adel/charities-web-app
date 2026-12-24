@@ -127,7 +127,6 @@ it("starts from a person's file, which shows what they received", async () => {
       phones: ['01012345678'],
       maritalStatus: null,
       dependentsCount: null,
-      consentGiven: true,
       createdAt: '2026-12-20T10:00:00Z',
       createdByCharity: null,
       openEdits: [],
