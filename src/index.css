@@ -148,6 +148,26 @@
   }
 }
 
+/* A campaign's card grows into its page and shrinks back. The text keeps its size, so it is never stretched */
+::view-transition-group(.case) {
+  animation-duration: 240ms;
+  animation-timing-function: cubic-bezier(0.23, 1, 0.32, 1);
+}
+:active-view-transition-type(back)::view-transition-group(.case) {
+  animation-duration: 180ms;
+}
+::view-transition-old(.case),
+::view-transition-new(.case) {
+  height: 100%;
+  overflow: clip;
+  object-fit: none;
+  object-position: top left;
+}
+[dir='rtl']::view-transition-old(.case),
+[dir='rtl']::view-transition-new(.case) {
+  object-position: top right;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

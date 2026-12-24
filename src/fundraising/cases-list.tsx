@@ -29,7 +29,7 @@ import {
   type CaseType,
   type FundraisingCase,
 } from './api'
-import { CaseProgress, CaseStatusBadge, CaseTypeIcon, DeadlineBadge } from './case-parts'
+import { caseMorph, CaseProgress, CaseStatusBadge, CaseTypeIcon, DeadlineBadge } from './case-parts'
 
 const STATUSES = ['all', ...CASE_STATUSES] as const
 
@@ -150,6 +150,7 @@ function CaseLink({ item, className }: { item: FundraisingCase; className?: stri
     <Link
       to={`/${area}/fundraising/$caseId`}
       params={{ caseId: item.id }}
+      viewTransition
       className={`font-semibold text-primary hover:underline ${className ?? ''}`}
     >
       {item.title}
@@ -165,7 +166,7 @@ function CaseCards({ items, empty }: { items: FundraisingCase[]; empty: string }
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
         <li key={item.id}>
-          <Card className="relative h-full justify-between gap-5 px-5 transition-shadow hover:shadow-md">
+          <Card style={caseMorph(item.id)} className="relative h-full justify-between gap-5 px-5 transition-shadow hover:shadow-md">
             <div className="flex items-start gap-3">
               <CaseTypeIcon type={item.caseType} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
