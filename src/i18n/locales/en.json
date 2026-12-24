@@ -292,7 +292,7 @@
       "pendingPassword": "Password change pending"
     },
     "resetPassword": {
-      "action": "Password",
+      "action": "Change password",
       "title": "Set a new password",
       "text": "The current password cannot be shown. The user is signed out and must change the new password at the next sign-in. This is recorded in the audit log.",
       "submit": "Set password",
@@ -1335,7 +1335,7 @@
       "done": "Reason saved."
     },
     "receive": {
-      "action": "Received",
+      "action": "Mark as received",
       "label": "Mark {{name}} as received",
       "done": "{{name}} is marked as received.",
       "at": "Received {{time}} · marked by {{by}}",

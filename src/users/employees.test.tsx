@@ -38,7 +38,7 @@ it('lets an owner manage employees and their passwords, but not their own accoun
   const employee = await rowOf('Mona')
   expect(employee.getByRole('button', { name: 'Edit' })).toBeInTheDocument()
   expect(employee.getByRole('button', { name: 'Deactivate' })).toBeInTheDocument()
-  expect(employee.getByRole('button', { name: 'Password' })).toBeInTheDocument()
+  expect(employee.getByRole('button', { name: 'Change password' })).toBeInTheDocument()
   expect((await rowOf('Ahmed')).queryByRole('button')).not.toBeInTheDocument()
 })
 
