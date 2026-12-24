@@ -49,7 +49,7 @@ beforeEach(async () => {
 it('records aid for several people from the home page, deciding on each warning', async () => {
   const server = stubApi(makeUser('charity_employee'))
   const sent: Record<string, unknown>[] = []
-  server.handlers['POST /api/indigents/search'] = () => page(PEOPLE)
+  server.handlers['GET /api/indigents'] = () => page(PEOPLE)
   server.handlers['POST /api/aid'] = (body) => {
     sent.push(body)
     if (sent.length === 1) {
@@ -101,7 +101,7 @@ it('records aid for several people from the home page, deciding on each warning'
 
 it('has a save button beside the list, with how many are chosen', async () => {
   const server = stubApi(makeUser('charity_employee'))
-  server.handlers['POST /api/indigents/search'] = () => page(PEOPLE)
+  server.handlers['GET /api/indigents'] = () => page(PEOPLE)
   let sent: Record<string, unknown> = {}
   server.handlers['POST /api/aid'] = (body) => {
     sent = body

@@ -19,6 +19,7 @@
     "page": "صفحة {{page}} من {{pages}}",
     "previousPage": "الصفحة السابقة",
     "nextPage": "الصفحة التالية",
+    "pageSize": "عدد الصفوف",
     "egp": "{{amount}} ج.م",
     "yes": "نعم",
     "no": "لا",

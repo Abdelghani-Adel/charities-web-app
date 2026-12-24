@@ -32,19 +32,19 @@ export const Route = createFileRoute('/_app/admin/audit')({
 function AuditPage() {
   const { t } = useTranslation()
   const { data: users } = useSuspenseQuery(auditUsersQuery)
-  const { filters, setFilters, page, setPage, count, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, count, filtered } = useFilters({
     group: parseAsStringLiteral(ACTION_GROUPS),
     user: parseAsIdOf(users),
     from: parseAsDay,
     to: parseAsDay,
   })
-  const list = usePrintableList(page, (paging) =>
+  const list = usePrintableList(paging, (asked) =>
     auditQuery({
       group: filters.group ?? undefined,
       actorId: filters.user ?? undefined,
       from: filters.from ?? undefined,
       to: filters.to ?? undefined,
-      ...paging,
+      ...asked,
     }),
   )
   const { data, error } = list

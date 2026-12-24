@@ -19,6 +19,7 @@
     "page": "Page {{page}} of {{pages}}",
     "previousPage": "Previous page",
     "nextPage": "Next page",
+    "pageSize": "Rows per page",
     "egp": "EGP {{amount}}",
     "yes": "Yes",
     "no": "No",

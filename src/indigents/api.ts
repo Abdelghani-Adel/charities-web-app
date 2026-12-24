@@ -159,7 +159,7 @@ export interface IndigentFilters extends Paging {
 export const indigentsQuery = (filters: IndigentFilters & { distributionId?: string }) =>
   queryOptions({
     queryKey: [...registryKey, 'list', filters],
-    queryFn: () => api.post<Page<IndigentRow>>('/indigents/search', filters),
+    queryFn: () => api.getPeople<Page<IndigentRow>>('/indigents', filters),
     placeholderData: keepPreviousData,
   })
 

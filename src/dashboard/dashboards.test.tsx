@@ -59,7 +59,7 @@ it('looks someone up from the home page without putting the text in the address'
   // The search works while the figures do not
   server.handlers['/api/dashboard/charity'] = () => json(500, { code: 'INTERNAL' })
   const asked: string[] = []
-  server.handlers['POST /api/indigents/search'] = ({ q }) => {
+  server.handlers['GET /api/indigents'] = ({ q }) => {
     asked.push(q)
     return listOf([])
   }
@@ -121,7 +121,7 @@ it('leads from the repeated aid to its report, and from the flags to the people'
       reports: null,
     })
   let asked: unknown
-  server.handlers['POST /api/indigents/search'] = (body) => {
+  server.handlers['GET /api/indigents'] = (body) => {
     asked = body
     return listOf([])
   }
@@ -133,7 +133,7 @@ it('leads from the repeated aid to its report, and from the flags to the people'
   )
   expect(await href(/^Area with most/)).toMatch(/&area=d1$/)
   fireEvent.click(screen.getByRole('link', { name: /^People with a confirmed/ }))
-  await waitFor(() => expect(asked).toMatchObject({ flagged: true }))
+  await waitFor(() => expect(asked).toMatchObject({ flagged: 'true' }))
   expect(app.path()).toBe('/admin/indigents?flagged=true')
   fireEvent.click(screen.getByRole('checkbox', { name: 'With a confirmed report' }))
   await waitFor(() => expect(asked).not.toHaveProperty('flagged'))

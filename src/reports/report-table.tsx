@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUp, ArrowUpDown } from 'lucide-react'
 import { parseAsBoolean, parseAsStringLiteral, useQueryState } from 'nuqs'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PAGE_SIZE, Pager } from '@/components/pager'
+import { Pager } from '@/components/pager'
 import { Button } from '@/components/ui/button'
 import {
   Table,
@@ -14,7 +14,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatNumber } from '@/lib/format'
-import { usePage } from '@/lib/use-filters'
+import { PAGE_SIZE, usePage } from '@/lib/use-filters'
 
 /** How many rows a table opens with */
 const TOP = 10
@@ -151,6 +151,7 @@ export function ReportTable<T>({
               pageSize={data.pageSize}
               total={data.total}
               onPage={rows.setPage}
+              sized={false}
             />
           )}
           {data.total > TOP && (

@@ -54,19 +54,19 @@ function AidPage() {
   const { t } = useTranslation()
   const { data: lists } = useSuspenseQuery(listsQuery)
   const months = recentMonths()
-  const { filters, setFilters, page, setPage, count, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, count, filtered } = useFilters({
     month: parseAsStringLiteral(months),
     category: parseAsIdOf(lists.aidCategories),
     visibility: parseAsStringLiteral(VISIBILITIES),
     status: parseAsStringLiteral(AID_STATUSES),
   })
-  const list = usePrintableList(page, (paging) =>
+  const list = usePrintableList(paging, (asked) =>
     givenAidQuery({
       month: filters.month ?? undefined,
       categoryId: filters.category ?? undefined,
       visibility: filters.visibility ?? undefined,
       status: filters.status ?? undefined,
-      ...paging,
+      ...asked,
     }),
   )
   const { data, error } = list

@@ -63,7 +63,7 @@ export function IndigentsList({
 }) {
   const { t } = useTranslation()
   const { data: lists } = useSuspenseQuery(listsQuery)
-  const { filters, setFilters, page, setPage, count, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, count, filtered } = useFilters({
     status: parseAsStringLiteral(INDIGENT_STATUSES),
     type: parseAsIdOf(lists.indigentTypes),
     area: parseAsIdOf(lists.districts),
@@ -79,8 +79,8 @@ export function IndigentsList({
     flagged: filters.flagged || undefined,
     served: (selection && filters.served) ?? undefined,
   }
-  const list = usePrintableList(page, (paging) =>
-    indigentsQuery({ ...wanted, distributionId: selection?.distributionId, ...paging }),
+  const list = usePrintableList(paging, (asked) =>
+    indigentsQuery({ ...wanted, distributionId: selection?.distributionId, ...asked }),
   )
   const { data, error, isPlaceholderData } = list
   const free = data?.items.filter((person) => !person.listed) ?? []

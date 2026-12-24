@@ -50,19 +50,19 @@ export function ReportsTable({ view, indigentId }: { view: ReportsView; indigent
   const { t } = useTranslation()
   const user = useUser()
   const initial = view === 'inbox' ? 'pending' : 'all'
-  const { filters, setFilters, page, setPage } = useFilters({
+  const { filters, setFilters, page, paging, setPage } = useFilters({
     status: parseAsStringLiteral(STATUSES).withDefault(initial),
     type: parseAsStringLiteral(REPORT_TYPES),
   })
   // The city's list has confirmed reports only, so it takes no other status from the address
   const status = view === 'city' ? 'confirmed' : filters.status
-  const list = usePrintableList(page, (paging) =>
+  const list = usePrintableList(paging, (asked) =>
     reportsQuery({
       from: view === 'mine' ? 'own' : undefined,
       indigentId,
       status: status === 'all' ? undefined : status,
       type: filters.type ?? undefined,
-      ...paging,
+      ...asked,
     }),
   )
   const { data, error } = list

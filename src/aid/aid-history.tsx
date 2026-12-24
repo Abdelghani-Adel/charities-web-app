@@ -29,11 +29,11 @@ export function AidHistory({ indigentId, name }: { indigentId: string; name: str
   const { t } = useTranslation()
   const { charity } = useUser()
   const { data: lists } = useSuspenseQuery(listsQuery)
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, filtered } = useFilters({
     category: parseAsIdOf(lists.aidCategories),
   })
   const { data, error } = useQuery(
-    aidHistoryQuery(indigentId, { categoryId: filters.category ?? undefined, page }),
+    aidHistoryQuery(indigentId, { categoryId: filters.category ?? undefined, ...paging }),
   )
   // Only charities have aid of their own to correct
   const columns = charity ? [...COLUMNS, 'actions'] : COLUMNS

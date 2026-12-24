@@ -30,13 +30,13 @@ const LONGEST = 1000
  * all, `data` holds every row the filters match until the print is over.
  */
 export function usePrintableList<P extends Page<unknown>, K extends QueryKey>(
-  page: number,
+  { page, size }: Paging,
   /** The list with its filters, for the given page */
   query: (paging: Paging) => UseQueryOptions<P, Error, P, K>,
 ) {
   const { t } = useTranslation()
   const client = useQueryClient()
-  const options = query({ page })
+  const options = query({ page, size })
   const { data, error, isPlaceholderData } = useQuery(options)
   const key = hashKey(options.queryKey)
   // What is being printed, and of which filters and page: a change of those ends it

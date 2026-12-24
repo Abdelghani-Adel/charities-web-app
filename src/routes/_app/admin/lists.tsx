@@ -4,7 +4,7 @@ import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { requireAny } from '@/auth/access'
-import { PAGE_SIZE, pageOf, Pager } from '@/components/pager'
+import { pageOf, Pager } from '@/components/pager'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -18,7 +18,7 @@ import {
 } from '@/components/ui/table'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { formatNumber } from '@/lib/format'
-import { usePage, useTab } from '@/lib/use-filters'
+import { PAGE_SIZE, usePage, usePageSize, useTab } from '@/lib/use-filters'
 import { type AidCategory, type ListItem, type ListKey, listsQuery } from '@/lists/api'
 import { ListItemDialog } from '@/lists/list-item-dialog'
 
@@ -41,6 +41,7 @@ function ListsPage() {
   const { data: lists } = useSuspenseQuery(listsQuery)
   const [open, setOpen] = useTab(TABS)
   const [page, setPage] = usePage()
+  const [size = PAGE_SIZE] = usePageSize()
   const [editing, setEditing] = useState<ListItem | 'new' | null>(null)
   const items: (ListItem | AidCategory)[] = lists[open]
   const columns = [
@@ -82,7 +83,7 @@ function ListsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {pageOf(items, page).map((item) => (
+                {pageOf(items, page, size).map((item) => (
                   <TableRow key={item.id}>
                     <TableCell className="font-semibold">{item.nameAr}</TableCell>
                     <TableCell>{item.nameEn ?? '—'}</TableCell>
@@ -128,7 +129,7 @@ function ListsPage() {
             </Table>
             <Pager
               page={page}
-              pageSize={PAGE_SIZE}
+              pageSize={size}
               total={items.length}
               onPage={(next, options) => void setPage(next, options)}
             />

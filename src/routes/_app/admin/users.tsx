@@ -21,7 +21,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { formatDateTime } from '@/lib/format'
-import { usePage } from '@/lib/use-filters'
+import { usePage, usePageSize } from '@/lib/use-filters'
 import { UserActions } from '@/users/user-actions'
 import { UserStatusBadge } from '@/users/user-status-badge'
 
@@ -35,7 +35,8 @@ const COLUMNS = ['name', 'permissions', 'lastLogin', 'status', 'actions'] as con
 function AdminsPage() {
   const { t } = useTranslation()
   const [page, setPage] = usePage()
-  const list = usePrintableList(page, adminsQuery)
+  const [size] = usePageSize()
+  const list = usePrintableList({ page, size }, adminsQuery)
   const { data, error } = list
   const [adding, setAdding] = useState(false)
   const [granting, setGranting] = useState<Admin | null>(null)

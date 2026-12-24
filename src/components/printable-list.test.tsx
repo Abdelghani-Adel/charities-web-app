@@ -33,10 +33,10 @@ afterEach(() => vi.restoreAllMocks())
 
 const serve = (total = TOTAL) => {
   const server = stubApi(makeUser('charity_employee'))
-  const asked: unknown[] = []
-  server.handlers['POST /api/indigents/search'] = (body) => {
-    asked.push(body)
-    const { page, size = 25 } = body as unknown as { page: number; size?: number }
+  const asked: object[] = []
+  server.handlers['GET /api/indigents'] = (body) => {
+    const [page, size] = [Number(body.page), Number(body.size ?? 25)]
+    asked.push({ ...body, page, size })
     const items = people.slice(0, total).slice((page - 1) * size, page * size)
     return json(200, { total, pageSize: size, items })
   }
@@ -82,4 +82,23 @@ it('prints at once when there is only one page', async () => {
   await screen.findByText('Person 0')
   fireEvent.click(screen.getByRole('button', { name: 'Print' }))
   await waitFor(() => expect(print).toHaveBeenCalledTimes(1))
+})
+
+it('changes how many rows a page has, from its first page', async () => {
+  const asked = serve(60)
+  const app = open('/charity/indigents?type=t2&page=3')
+  await screen.findByText('Person 50')
+  const size = () => screen.getByLabelText('Rows per page')
+  expect(size()).toHaveDisplayValue('25')
+  fireEvent.change(size(), { target: { value: '50' } })
+  await waitFor(() => expect(rows()).toBe(50))
+  expect(asked.at(-1)).toMatchObject({ typeId: 't2', page: 1, size: 50 })
+  await waitFor(() => expect(app.path()).toBe('/charity/indigents?type=t2&size=50'))
+  fireEvent.click(screen.getByRole('button', { name: 'Next page' }))
+  await waitFor(() => expect(rows()).toBe(10))
+  // Everything fits now, but the way back stays
+  fireEvent.change(size(), { target: { value: '1000' } })
+  await waitFor(() => expect(rows()).toBe(60))
+  fireEvent.change(size(), { target: { value: '25' } })
+  await waitFor(() => expect(app.path()).toBe('/charity/indigents?type=t2'))
 })
