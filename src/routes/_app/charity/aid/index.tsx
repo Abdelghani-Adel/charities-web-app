@@ -133,7 +133,8 @@ function AidPage() {
             ` · ${t('aid.status.count', { count: data.cancelled, shown: formatNumber(data.cancelled) })}`}
         </p>
         <Table>
-          <TableHeader>
+          {/* On phones each row is stacked, so that nothing is off screen */}
+          <TableHeader className="max-sm:hidden">
             <TableRow>
               {COLUMNS.map((key) => (
                 <TableHead key={key}>{t(`aid.fields.${key}`)}</TableHead>
@@ -142,9 +143,12 @@ function AidPage() {
           </TableHeader>
           <TableBody>
             {data.items.map((aid) => (
-              <TableRow key={aid.id}>
+              <TableRow
+                key={aid.id}
+                className="max-sm:flex max-sm:flex-wrap max-sm:items-center max-sm:gap-x-3 max-sm:gap-y-2 max-sm:px-6 max-sm:py-4 max-sm:*:p-0!"
+              >
                 <TableCell>{formatDay(aid.aidDate)}</TableCell>
-                <TableCell>
+                <TableCell className="max-sm:order-first max-sm:w-full max-sm:whitespace-normal">
                   <Link
                     to="/charity/indigents/$indigentId"
                     params={{ indigentId: aid.indigent.id }}
@@ -162,11 +166,11 @@ function AidPage() {
                 <TableCell>
                   <VisibilityBadge visibility={aid.visibility} />
                 </TableCell>
-                <TableCell>{aid.recordedBy}</TableCell>
-                <TableCell>
+                <TableCell className="max-sm:text-muted-foreground">{aid.recordedBy}</TableCell>
+                <TableCell className="max-sm:w-full max-sm:has-[>div:empty]:hidden">
                   <AidNotes aid={aid} />
                 </TableCell>
-                <TableCell>
+                <TableCell className="max-sm:w-full max-sm:empty:hidden">
                   <AidActions aid={aid} name={aid.indigent.fullName} />
                 </TableCell>
               </TableRow>
