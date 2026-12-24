@@ -355,6 +355,7 @@
     "total_one": "{{shown}} beneficiary",
     "total_other": "{{shown}} beneficiaries",
     "noMatch": "No beneficiary matches your search.",
+    "noMatchHint": "A name can be spelled in many ways. Search the whole National ID before adding someone new.",
     "empty": "The shared list is still empty.",
     "flagged": "Confirmed abuse report",
     "onlyFlagged": "With a confirmed report",
