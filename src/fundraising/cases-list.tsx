@@ -28,7 +28,7 @@ import {
   type CaseType,
   type FundraisingCase,
 } from './api'
-import { CaseProgress, CaseStatusBadge, OverdueBadge } from './case-parts'
+import { CaseProgress, CaseStatusBadge, CaseTypeIcon, DeadlineBadge } from './case-parts'
 
 const STATUSES = ['all', ...CASE_STATUSES] as const
 
@@ -148,22 +148,25 @@ function CaseCards({ items, empty }: { items: FundraisingCase[]; empty: string }
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
         <li key={item.id}>
-          <Card className="relative h-full justify-between gap-3 px-5">
-            <div className="flex flex-col gap-1">
-              <div className="flex items-start justify-between gap-3">
+          <Card className="relative h-full justify-between gap-5 px-5 transition-shadow hover:shadow-md">
+            <div className="flex items-start gap-3">
+              <CaseTypeIcon type={item.caseType} />
+              <div className="flex min-w-0 flex-1 flex-col gap-1">
                 {/* Stretched over the card */}
-                <CaseLink item={item} className="min-w-0 break-words after:absolute after:inset-0" />
-                <CaseStatusBadge status={item.status} />
+                <CaseLink item={item} className="text-base break-words after:absolute after:inset-0" />
+                <span className="text-xs text-muted-foreground">
+                  {item.indigent.fullName} · {localName(item.charity)}
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {t(`fundraising.type.${item.caseType}`)}
+                  {item.deadline &&
+                    ` · ${t('fundraising.until', { date: formatDay(item.deadline) })}`}
+                </span>
+                <span className="mt-1 flex flex-wrap gap-2">
+                  <CaseStatusBadge status={item.status} />
+                  <DeadlineBadge item={item} />
+                </span>
               </div>
-              <span className="text-xs text-muted-foreground">
-                {item.indigent.fullName} · {localName(item.charity)}
-              </span>
-              <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                {t(`fundraising.type.${item.caseType}`)}
-                {item.deadline &&
-                  ` · ${t('fundraising.until', { date: formatDay(item.deadline) })}`}
-                <OverdueBadge item={item} />
-              </span>
             </div>
             <CaseProgress item={item} />
           </Card>
@@ -211,7 +214,7 @@ function CasesTable({ items, empty }: { items: FundraisingCase[]; empty: string 
             <TableCell>
               <div className="flex flex-col items-start gap-1">
                 <CaseStatusBadge status={item.status} />
-                <OverdueBadge item={item} />
+                <DeadlineBadge item={item} />
               </div>
             </TableCell>
             <TableCell>{formatDate(item.createdAt)}</TableCell>

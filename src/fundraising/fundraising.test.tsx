@@ -75,6 +75,7 @@ it('lists the open cases of every charity first, with filters in the address', a
   // Never rounded up
   expect(card).toHaveTextContent('62% of EGP 45,000')
   expect(card).toHaveTextContent('Deadline passed')
+  expect(card).toHaveTextContent('EGP 17,000.5 still needed')
   // Only owners open cases
   expect(screen.queryByText('Find a beneficiary')).not.toBeInTheDocument()
 
@@ -83,6 +84,39 @@ it('lists the open cases of every charity first, with filters in the address', a
   await waitFor(() => expect(app.path()).toBe('/charity/fundraising?mine=true'))
   await click('Clear filters')
   await screen.findByRole('link', { name: 'Heart surgery' })
+})
+
+it('says how long an open campaign has left', async () => {
+  const day = (days: number) =>
+    new Date(Date.parse(today()) + days * 86_400_000).toISOString().slice(0, 10)
+  const server = stubApi(makeUser('charity_employee'))
+  const later: [string, Partial<FundraisingCase>][] = [
+    ['Last day', { deadline: day(0) }],
+    ['1 day left', { deadline: day(1) }],
+    ['14 days left', { deadline: day(14) }],
+    ['15 days left', { deadline: day(15) }],
+    ['none', { deadline: null }],
+    ['funded', { deadline: day(3), status: 'funded', raised: 45000 }],
+  ]
+  server.handlers['/api/fundraising?status=open&page=1'] = () =>
+    page(...later.map(([title, over]) => ({ ...item, ...over, id: title, title })))
+  open('/charity/fundraising')
+  await screen.findByRole('link', { name: 'Last day' })
+  const badges = later.map(([title]) => {
+    const card = screen.getByRole('link', { name: title }).closest('li')!
+    return [...card.querySelectorAll<HTMLElement>('[data-slot=badge]')]
+      .slice(1)
+      .map((badge) => `${badge.textContent} ${badge.dataset.variant}`)
+  })
+  expect(badges).toEqual([
+    ['Last day warning'],
+    ['1 day left warning'],
+    ['14 days left warning'],
+    ['15 days left neutral'],
+    [],
+    [],
+  ])
+  expect(screen.getByRole('link', { name: 'funded' }).closest('li')).not.toHaveTextContent('needed')
 })
 
 it('shows admins every case in a table', async () => {
