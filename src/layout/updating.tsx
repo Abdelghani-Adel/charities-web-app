@@ -18,6 +18,8 @@ export function Updating() {
         <div
           data-testid="updating"
           aria-hidden
+          // To and fro is the same in both directions, and the movement is measured from the left
+          dir="ltr"
           className="h-0.75 animate-in overflow-hidden bg-primary/20 delay-200 duration-150 fade-in fill-mode-both"
         >
           <div className="h-full w-1/3 animate-[updating_0.8s_ease-in-out_infinite_alternate] bg-primary" />
