@@ -44,6 +44,16 @@ it("shows a charity its figures, latest aid and news", async () => {
   await screen.findByText('No notifications yet.')
 })
 
+it('shows the shape of the figures while they load', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  server.handlers['/api/dashboard/charity'] = () => new Promise<Response>(() => {}) as never
+  open('/charity')
+  // The rest of the page is there to use
+  await screen.findByRole('searchbox')
+  expect(screen.getByText('Loading').closest('[role=status]')).not.toBeNull()
+  expect(document.querySelectorAll('[role=status] [data-slot=card]')).toHaveLength(7)
+})
+
 it('looks someone up from the home page without putting the text in the address', async () => {
   const server = stubApi(makeUser('charity_employee'))
   // The search works while the figures do not

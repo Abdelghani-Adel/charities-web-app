@@ -7,7 +7,7 @@ import { AuditTable } from '@/audit/audit-table'
 import { can } from '@/auth/access'
 import { Can } from '@/auth/can'
 import { useUser } from '@/auth/use-user'
-import { ErrorPage, PendingPage } from '@/components/status-page'
+import { ErrorPage } from '@/components/status-page'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -15,7 +15,7 @@ import { RequestTypeBadge } from '@/indigents/badges'
 import { formatDate, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { platformDashboardQuery } from '@/reports/api'
-import { Greeting, Panel, PanelRow, type Stat, Stats } from './dashboard-parts'
+import { FiguresSkeleton, Greeting, Panel, PanelRow, type Stat, Stats } from './dashboard-parts'
 
 /** Counts for every admin, and the work each one may do (FR-G3). */
 export function PlatformDashboard() {
@@ -35,7 +35,7 @@ function Figures() {
   const user = useUser()
   const { data, error } = useQuery(platformDashboardQuery)
   if (error) return <ErrorPage error={error} reset={() => undefined} />
-  if (!data) return <PendingPage />
+  if (!data) return <FiguresSkeleton stats={4} />
 
   const { requests, reports } = data
   const seesAll = can(user, 'reports.view_all')
