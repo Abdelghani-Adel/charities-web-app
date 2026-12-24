@@ -32,6 +32,7 @@
   "layout": {
     "mainMenu": "Main menu",
     "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "userMenu": "User menu"
   },
   "roles": {
