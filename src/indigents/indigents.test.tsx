@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from '@testing-library/react'
+import { act, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import i18n from '@/i18n'
 import ar from '@/i18n/locales/ar.json'
@@ -379,4 +379,25 @@ it('has every text in both languages', () => {
         : [(path + key).replace(/_(zero|one|two|few|many|other)$/, '')],
     )
   expect(new Set(keys(ar))).toEqual(new Set(keys(en)))
+})
+
+it('asks before leaving a form that was filled in, and only then', async () => {
+  stubApi(makeUser('charity_employee')).handlers['POST /api/indigents/search'] = () =>
+    json(200, { items: [], total: 0, pageSize: 25 })
+  const app = open('/charity/indigents/new')
+  await screen.findByLabelText(/Full name/)
+  await click('Dashboard', 'link')
+  await waitFor(() => expect(app.path()).toBe('/charity'))
+  await act(() => app.router.navigate({ to: '/charity/indigents/new' }))
+
+  await screen.findByLabelText(/Full name/)
+  type(/Full name/, 'نادية')
+  await click('Dashboard', 'link')
+  await click('Stay')
+  expect(app.path()).toBe('/charity/indigents/new')
+  expect(screen.getByLabelText(/Full name/)).toHaveValue('نادية')
+  await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+  await click('Dashboard', 'link')
+  await click('Leave without saving')
+  await waitFor(() => expect(app.path()).toBe('/charity'))
 })

@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { errorKey } from '@/lib/error-key'
 import { formatDay } from '@/lib/format'
 import { localName } from '@/lib/local-name'
@@ -301,6 +302,7 @@ function PersonFormFrame({
         void form.handleSubmit()
       }}
     >
+      <UnsavedGuard changed={() => !form.state.isDefaultValue} />
       {children}
       {error && (
         <Alert variant="danger">

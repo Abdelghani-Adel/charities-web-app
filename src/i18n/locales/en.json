@@ -29,6 +29,12 @@
     "to": "To",
     "reason": "Reason"
   },
+  "unsaved": {
+    "title": "You have not saved",
+    "text": "Leave this page and lose what you filled in?",
+    "leave": "Leave without saving",
+    "stay": "Stay"
+  },
   "layout": {
     "mainMenu": "Main menu",
     "openMenu": "Open menu",

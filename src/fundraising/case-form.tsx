@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { NativeSelect } from '@/components/ui/native-select'
 import { Textarea } from '@/components/ui/textarea'
+import { UnsavedGuard } from '@/components/unsaved-guard'
 import { api } from '@/lib/api'
 import { toNumber } from '@/lib/text'
 import { CASE_TYPES, type CaseDetails, fundraisingKey } from './api'
@@ -79,6 +80,7 @@ export function CaseForm({
             void form.handleSubmit()
           }}
         >
+          <UnsavedGuard changed={() => !form.state.isDefaultValue} />
           <form.Field name="title">
             {(field) => (
               <FormField
