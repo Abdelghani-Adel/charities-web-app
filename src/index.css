@@ -107,6 +107,18 @@
     --sidebar-ring: #5eead4;
 }
 
+/* Under a finger a tick box answers to 44px around it, though it looks the same */
+@media (pointer: coarse) {
+  input[type='checkbox'] {
+    position: relative;
+  }
+  input[type='checkbox']::after {
+    content: '';
+    position: absolute;
+    inset: -0.875rem;
+  }
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
