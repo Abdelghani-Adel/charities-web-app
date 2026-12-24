@@ -884,6 +884,7 @@
       "effect": "Once confirmed, every charity sees the report and the person's file is flagged.",
       "noteHint": "The reporting charity sees it. Required to reject.",
       "confirm": "Confirm report",
+      "confirmTitle": "Confirm the report about {{name}}?",
       "reject": "Reject report",
       "done": {
         "confirm": "Report confirmed. Every charity can see it now.",
