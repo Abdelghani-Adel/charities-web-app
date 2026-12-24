@@ -261,3 +261,12 @@ it('prints everyone with a place to sign', async () => {
   table.getByText('Signature')
   table.getByText('Recently received the same, needs a reason')
 })
+
+it('opens on preparing while nobody is on the list', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution({ listed: 0, recent: 0, undecided: 0 }))
+  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  open(`/charity/distributions/${ID}`)
+  expect(await screen.findByRole('tab', { selected: true })).toHaveTextContent('Prepare the list')
+  await screen.findByRole('link', { name: 'Add people' })
+})
