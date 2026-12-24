@@ -92,6 +92,28 @@ it("reports a person from their file and shows the report there", async () => {
   })
 })
 
+it('says which fields are required', async () => {
+  stubApi(makeUser('charity_employee')).handlers[`/api/indigents/${ID}`] = () =>
+    json(200, {
+      ...report.indigent,
+      birthDate: '1985-03-12',
+      gender: 'male',
+      district: null,
+      types: [],
+      status: 'active',
+      isFlagged: false,
+      phones: [],
+      createdAt: '2026-12-20T10:00:00Z',
+      createdByCharity: null,
+      openEdits: [],
+    })
+  open(`/charity/indigents/${ID}`)
+  await click('Report abuse')
+  expect(await screen.findByLabelText(/^Type of abuse/)).toBeRequired()
+  expect(screen.getByLabelText(/^Description/)).toBeRequired()
+  expect(screen.getByLabelText(/^Happened on/)).not.toBeRequired()
+})
+
 it("lists the charity's reports and the confirmed ones, with filters in the address", async () => {
   const server = stubApi(makeUser('charity_owner'))
   const rejected = { ...report, status: 'rejected', reviewNote: 'Not enough proof' } as const

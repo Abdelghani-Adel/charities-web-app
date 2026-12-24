@@ -30,6 +30,8 @@ export function CheckGroup<T extends string>({
       <legend className="mb-2 text-sm leading-none font-medium">
         {label}
         {required && <span aria-hidden> *</span>}
+        {/* A group cannot be marked as required, so its name says it */}
+        {required && <span className="sr-only"> ({t('common.required')})</span>}
       </legend>
       <div className={cn('flex flex-wrap gap-2', className)}>
         {options.map((option) => (

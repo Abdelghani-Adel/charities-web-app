@@ -23,6 +23,7 @@
     "yes": "Yes",
     "no": "No",
     "notSet": "Not set",
+    "required": "required",
     "comma": ", ",
     "clearFilters": "Clear filters",
     "from": "From",

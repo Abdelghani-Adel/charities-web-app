@@ -23,6 +23,7 @@ export function FieldFrame({
   /** Renders the control with the given attributes */
   children: (control: {
     id: string
+    'aria-required': true | undefined
     'aria-invalid': true | undefined
     'aria-describedby': string | undefined
   }) => ReactNode
@@ -40,6 +41,7 @@ export function FieldFrame({
       </Label>
       {children({
         id,
+        'aria-required': required || undefined,
         'aria-invalid': error ? true : undefined,
         'aria-describedby': error || hint ? noteId : undefined,
       })}
