@@ -1398,6 +1398,7 @@
       "year": "This year",
       "all": "All time",
       "custom": "Chosen dates",
+      "reversed": "The From date is after the To date, so nothing can match. Change one of them.",
       "range": "{{from}} to {{to}}",
       "from": "From {{from}}",
       "to": "Until {{to}}",
