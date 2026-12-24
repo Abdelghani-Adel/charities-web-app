@@ -153,6 +153,37 @@ it('lets the owner decide about flagged people before the day', async () => {
   await waitFor(() => expect(sent).toEqual({ indigentIds: ['p2'], reason: 'Large family' }))
 })
 
+it('asks before leaving people who are ticked but not added', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution())
+  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  server.handlers['POST /api/indigents/search'] = () =>
+    listOf([{ ...listed('p1', 'سعيد').indigent, birthDate: '1985-03-12', gender: 'male', types: [] }])
+  const app = open(`/charity/distributions/${ID}/people`)
+  await click('سعيد', 'checkbox')
+  await click('Back to the distribution', 'link')
+  await screen.findByText(/^You chose 1 but did not add them/)
+  await click('Stay')
+  expect(await screen.findByRole('checkbox', { name: 'سعيد' })).toBeChecked()
+  expect(app.path()).toBe(`/charity/distributions/${ID}/people`)
+  await click('Back to the distribution', 'link')
+  await click('Leave without adding')
+  await waitFor(() => expect(app.path()).toBe(`/charity/distributions/${ID}`))
+})
+
+it('leaves at once when nobody is ticked', async () => {
+  const server = stubApi(makeUser('charity_owner'))
+  server.handlers[path] = () => json(200, distribution())
+  server.handlers[`POST ${path}/people/search`] = () => listOf([])
+  server.handlers['POST /api/indigents/search'] = () =>
+    listOf([{ ...listed('p1', 'سعيد').indigent, birthDate: '1985-03-12', gender: 'male', types: [] }])
+  const app = open(`/charity/distributions/${ID}/people`)
+  await click('سعيد', 'checkbox')
+  await click('سعيد', 'checkbox')
+  await click('Back to the distribution', 'link')
+  await waitFor(() => expect(app.path()).toBe(`/charity/distributions/${ID}`))
+})
+
 it('creates a distribution, then fills its list by filter', async () => {
   const server = stubApi(makeUser('charity_owner'))
   server.handlers['/api/distributions?page=1'] = () =>

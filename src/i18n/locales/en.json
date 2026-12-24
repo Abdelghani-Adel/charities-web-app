@@ -1361,6 +1361,10 @@
       "matchingTitle": "Add everyone who matches?",
       "matchingText": "Adds everyone who matches the current search and filters, on every page. If you have not chosen a status, only active people are added.",
       "added": "Added to the list: {{added}}. Already on it: {{already}}.",
+      "leaveTitle": "Those chosen are not added yet",
+      "leaveText": "You chose {{shown}} but did not add them to the distribution. If you leave now, they are not added.",
+      "leave": "Leave without adding",
+      "stay": "Stay",
       "done": "Back to the distribution"
     },
     "sheet": {
