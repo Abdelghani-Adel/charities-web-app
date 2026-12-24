@@ -93,7 +93,8 @@ it("opens from the person's file, adds up the aid and prints", async () => {
   vi.stubGlobal('print', print)
   const app = open(`/charity/indigents/${ID}`)
 
-  fireEvent.click(await screen.findByRole('link', { name: 'Report' }))
+  fireEvent.keyDown(await screen.findByRole('button', { name: 'More' }), { key: 'Enter' })
+  fireEvent.click(await screen.findByRole('menuitem', { name: 'Report' }))
   await screen.findByText('EGP 1,500')
   expect(app.path()).toBe(`/charity/indigents/${ID}/report`)
   expect(document.title).toBe('Report on سعيد')

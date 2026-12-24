@@ -1,28 +1,10 @@
 import { Link } from '@tanstack/react-router'
 import { Clock, SquarePen } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { areaOf, can } from '@/auth/access'
+import { areaOf } from '@/auth/access'
 import { useUser } from '@/auth/use-user'
 import { Alert, AlertDescription } from '@/components/ui/alert'
-import { Button } from '@/components/ui/button'
-import type { Indigent, OpenEdit } from './api'
-
-/** Edits directly for reviewers, by request for charities. Hidden while the charity's own request is open. */
-export function EditIndigentButton({ person }: { person: Indigent }) {
-  const { t } = useTranslation()
-  const user = useUser()
-  const area = areaOf(user)
-  if (area === 'admin' ? !can(user, 'indigents.review') : person.openEdits.some((edit) => edit.own))
-    return null
-  return (
-    <Button variant="outline" asChild>
-      <Link to={`/${area}/indigents/$indigentId/edit`} params={{ indigentId: person.id }}>
-        <SquarePen />
-        {t(`edit.action.${area}`)}
-      </Link>
-    </Button>
-  )
-}
+import type { OpenEdit } from './api'
 
 /** Says that changes to this person are waiting (UC-03). */
 export function EditNotices({ edits }: { edits: OpenEdit[] }) {
