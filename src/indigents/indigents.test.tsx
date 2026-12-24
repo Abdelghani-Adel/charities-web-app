@@ -94,6 +94,11 @@ const type = (label: RegExp, value: string) =>
 const click = async (name: string | RegExp, role = 'button') =>
   fireEvent.click(await screen.findByRole(role, { name }))
 
+const more = async (name: string) => {
+  fireEvent.keyDown(await screen.findByRole('button', { name: 'More' }), { key: 'Enter' })
+  fireEvent.click(await screen.findByRole('menuitem', { name }))
+}
+
 beforeEach(async () => {
   await i18n.changeLanguage('en')
 })
@@ -261,7 +266,7 @@ it('asks for an edit with only the changed fields', async () => {
     return json(201, { id: 'r2' })
   }
   const app = open('/charity/indigents/p1')
-  await click('Request edit', 'link')
+  await more('Request edit')
   expect(await screen.findByLabelText(/^National ID/)).toHaveAttribute('readonly')
   type(/^Reason for the edit/, 'New number')
   await click('Send edit request')
@@ -277,7 +282,11 @@ it('asks for an edit with only the changed fields', async () => {
   await click('Send edit request')
   await screen.findByText("Your charity's edit of this data is under review.")
   expect(app.path()).toBe('/charity/indigents/p1')
-  expect(screen.queryByRole('link', { name: 'Request edit' })).not.toBeInTheDocument()
+  fireEvent.keyDown(screen.getByRole('button', { name: 'More' }), { key: 'Enter' })
+  await screen.findByRole('menuitem', { name: 'Report' })
+  expect(screen.queryByRole('menuitem', { name: 'Request edit' })).not.toBeInTheDocument()
+  // Only owners open campaigns
+  expect(screen.queryByRole('menuitem', { name: /fundraising/ })).not.toBeInTheDocument()
   expect(sent).toEqual([
     {
       indigentId: 'p1',

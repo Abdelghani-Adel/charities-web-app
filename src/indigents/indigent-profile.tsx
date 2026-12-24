@@ -1,29 +1,25 @@
 import { useQuery, useSuspenseQuery } from '@tanstack/react-query'
-import { Link, type LinkProps } from '@tanstack/react-router'
-import { FileText } from 'lucide-react'
+import type { LinkProps } from '@tanstack/react-router'
+import { Gift } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { ReportAbuseButton } from '@/abuse/report-abuse'
 import { ReportsTable } from '@/abuse/reports-table'
-import { ClearFlagButton } from '@/abuse/undo-actions'
 import { AidHistory } from '@/aid/aid-history'
 import { aidHistoryQuery } from '@/aid/api'
-import { RecordAidButton } from '@/aid/record-aid-button'
-import { areaOf } from '@/auth/access'
-import { useUser } from '@/auth/use-user'
+import { today } from '@/aid/schemas'
 import { PageHeader } from '@/components/page-header'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { PersonCases } from '@/fundraising/cases-list'
-import { NewCaseButton } from '@/fundraising/new-case-button'
-import { formatDate, formatDay } from '@/lib/format'
+import { formatDate, formatDay, formatDaysAgo } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { useTab } from '@/lib/use-filters'
 import { indigentQuery } from './api'
 import { FlagBadge, IndigentStatusBadge } from './badges'
-import { EditIndigentButton, EditNotices } from './edit-notice'
+import { EditNotices } from './edit-notice'
 import { IndigentFacts } from './indigent-facts'
 import { PersonName } from './person-name'
+import { ProfileActions } from './profile-actions'
 
 const FACTS = {
   person: ['nationalId', 'birthDate', 'gender', 'phones', 'maritalStatus'],
@@ -42,7 +38,6 @@ const TABS = ['details', 'aids', 'cases', 'reports'] as const
 /** One person's file. The same for both sides of the app. */
 export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
   const { t } = useTranslation()
-  const area = areaOf(useUser())
   const [tab, setTab] = useTab(TABS)
   const { data: person } = useSuspenseQuery(indigentQuery(id))
   return (
@@ -51,18 +46,7 @@ export function IndigentProfile({ id, back }: { id: string; back: LinkProps }) {
         title={<PersonName person={person} />}
         back={{ ...back, viewTransition: true }}
       >
-        {/* What the file is mostly opened for */}
-        <RecordAidButton indigentId={id} />
-        <Button variant="outline" asChild>
-          <Link to={`/${area}/indigents/$indigentId/report`} params={{ indigentId: id }}>
-            <FileText />
-            {t('report.action')}
-          </Link>
-        </Button>
-        {person.isFlagged && <ClearFlagButton person={person} />}
-        <ReportAbuseButton person={person} onSent={() => setTab('reports')} />
-        <EditIndigentButton person={person} />
-        <NewCaseButton indigentId={id} />
+        <ProfileActions person={person} onReported={() => setTab('reports')} />
       </PageHeader>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-muted-foreground">
         <IndigentStatusBadge status={person.status} />
@@ -126,23 +110,33 @@ function LastAid({ indigentId, onOpen }: { indigentId: string; onOpen: () => voi
   // Only cancelled aid on this page, but there is older: say nothing rather than "none"
   if (!last && data.total > data.items.length) return null
   return (
-    <p>
-      {last
-        ? t('aid.last.text', {
-            category: localName(last.category),
-            date: formatDay(last.aidDate),
-            charity: localName(last.charity),
-          })
-        : t('aid.last.none')}{' '}
+    <Card className="flex-row flex-wrap items-center gap-4 px-5 py-4">
+      <span
+        aria-hidden
+        className="grid size-11 shrink-0 place-items-center rounded-lg bg-primary-soft text-primary"
+      >
+        <Gift className="size-5" />
+      </span>
+      <div className="me-auto min-w-0">
+        <p className="text-muted-foreground">{t('aid.last.title')}</p>
+        {last ? (
+          <>
+            <p className="text-lg font-bold">
+              {localName(last.category)} · {formatDaysAgo(last.aidDate, today())}
+            </p>
+            <p className="text-muted-foreground">
+              {formatDay(last.aidDate)} · {localName(last.charity)}
+            </p>
+          </>
+        ) : (
+          <p className="font-semibold">{t('aid.last.none')}</p>
+        )}
+      </div>
       {last && (
-        <button
-          type="button"
-          className="font-medium text-primary hover:underline"
-          onClick={onOpen}
-        >
+        <Button variant="outline" onClick={onOpen}>
           {t('aid.last.all')}
-        </button>
+        </Button>
       )}
-    </p>
+    </Card>
   )
 }

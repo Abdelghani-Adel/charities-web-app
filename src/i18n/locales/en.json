@@ -358,6 +358,7 @@
     "noMatchHint": "A name can be spelled in many ways. Search the whole National ID before adding someone new.",
     "empty": "The shared list is still empty.",
     "flagged": "Confirmed abuse report",
+    "more": "More",
     "onlyFlagged": "With a confirmed report",
     "addedOn": "Added {{date}}",
     "addedBy": "by {{name}}",
@@ -709,7 +710,7 @@
       "actions": "Actions"
     },
     "last": {
-      "text": "Last aid: {{category}}, {{date}}, from {{charity}}.",
+      "title": "Last aid",
       "none": "No recorded aid that you can see.",
       "all": "See all aid"
     },
