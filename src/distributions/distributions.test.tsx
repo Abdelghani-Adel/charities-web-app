@@ -392,6 +392,22 @@ it('warns about the stock only while someone is waiting', async () => {
   await screen.findByText(/What is left is not enough/)
 })
 
+it('says how much more was given than there was, instead of a number below zero', async () => {
+  const server = stubApi(makeUser('charity_employee'))
+  let given = 1000
+  server.handlers[path] = () => json(200, distribution({ received: 1, given }))
+  server.handlers[`GET ${path}/people`] = () => listOf([])
+  const app = open(`/charity/distributions/${ID}`)
+  const figure = (label: string) => screen.getByText(label).nextElementSibling
+  await screen.findByText('Left')
+  expect(figure('Left')).toHaveTextContent(/^EGP 0$/)
+  given = 1200
+  await app.queryClient.invalidateQueries()
+  await screen.findByText('More than there was')
+  expect(figure('More than there was')).toHaveTextContent(/^EGP 200$/)
+  expect(screen.queryByText('Left')).not.toBeInTheDocument()
+})
+
 it('prints everyone with a place to sign', async () => {
   const server = stubApi(makeUser('charity_employee'))
   server.handlers[path] = () => json(200, distribution())
