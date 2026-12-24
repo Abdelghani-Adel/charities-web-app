@@ -141,3 +141,18 @@
     break-inside: avoid;
   }
 }
+
+/* A shadow at the edge of a table that scrolls sideways, while there is more that way: the first two
+   layers move with the content and cover the shadows at its ends */
+[data-slot='table-container'] {
+  background:
+    linear-gradient(to right, var(--card) 40%, transparent) left / 3rem 100% local no-repeat,
+    linear-gradient(to left, var(--card) 40%, transparent) right / 3rem 100% local no-repeat,
+    linear-gradient(to right, rgb(15 23 42 / 0.22), transparent) left / 0.875rem 100% scroll no-repeat,
+    linear-gradient(to left, rgb(15 23 42 / 0.22), transparent) right / 0.875rem 100% scroll no-repeat;
+}
+@media print {
+  [data-slot='table-container'] {
+    background: none;
+  }
+}
