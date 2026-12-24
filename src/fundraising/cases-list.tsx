@@ -165,8 +165,8 @@ function CaseCards({ items, empty }: { items: FundraisingCase[]; empty: string }
   return (
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {items.map((item) => (
-        <li key={item.id}>
-          <Card style={caseMorph(item.id)} className="relative h-full justify-between gap-5 px-5 transition-shadow hover:shadow-md">
+        <li key={item.id} className="group">
+          <Card style={caseMorph(item.id)} className="relative h-full justify-between gap-5 px-5 transition-[translate,border-color,box-shadow] duration-150 ease-out group-hover:border-primary/40 group-hover:shadow-md motion-safe:group-hover:-translate-y-0.5">
             <div className="flex items-start gap-3">
               <CaseTypeIcon type={item.caseType} />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
