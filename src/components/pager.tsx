@@ -23,9 +23,19 @@ export function Pager({
   const { t } = useTranslation()
   const pages = Math.max(1, Math.ceil(total / pageSize))
   if (pages === 1 && page === 1) return null
+  /** To the top of the list, with the focus, which a button that goes grey would lose */
+  const go = (button: HTMLElement, next: number) => {
+    const list = button.closest<HTMLElement>('[data-slot=card]')
+    onPage(next)
+    if (!list) return
+    list.tabIndex = -1
+    list.style.outline = 'none'
+    list.focus({ preventScroll: true })
+    list.scrollIntoView({ block: 'start' })
+  }
   return (
     <div className="flex items-center justify-between gap-3 border-t px-6 py-3 text-muted-foreground">
-      <span>
+      <span aria-live="polite">
         {t('common.page', { page: formatNumber(page), pages: formatNumber(pages) })}
       </span>
       <div className="flex gap-2">
@@ -34,7 +44,7 @@ export function Pager({
           size="icon-sm"
           aria-label={t('common.previousPage')}
           disabled={page <= 1}
-          onClick={() => onPage(Math.min(page - 1, pages))}
+          onClick={(e) => go(e.currentTarget, Math.min(page - 1, pages))}
         >
           <ChevronLeft className="rtl:rotate-180" />
         </Button>
@@ -43,7 +53,7 @@ export function Pager({
           size="icon-sm"
           aria-label={t('common.nextPage')}
           disabled={page >= pages}
-          onClick={() => onPage(page + 1)}
+          onClick={(e) => go(e.currentTarget, page + 1)}
         >
           <ChevronRight className="rtl:rotate-180" />
         </Button>

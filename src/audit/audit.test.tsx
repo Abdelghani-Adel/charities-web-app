@@ -36,6 +36,17 @@ function setUp() {
   return server
 }
 
+it('starts the next page at the top of the list, with the focus there', async () => {
+  const server = setUp()
+  server.handlers['/api/audit-log?page=1'] = () => listOf([entry('1', {})], 26)
+  server.handlers['/api/audit-log?page=2'] = () => listOf([entry('2', {})], 26)
+  open('/admin/audit')
+  fireEvent.click(await screen.findByRole('button', { name: 'Next page' }))
+  const status = await screen.findByText('Page 2 of 2')
+  expect(status).toHaveAttribute('aria-live', 'polite')
+  expect(status.closest('[data-slot=card]')).toHaveFocus()
+})
+
 it('says in words what changed, and keeps back what the reader may not see', async () => {
   const server = setUp()
   server.handlers['/api/audit-log?page=1'] = () =>
