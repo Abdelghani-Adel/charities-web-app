@@ -30,6 +30,16 @@
     "to": "To",
     "reason": "Reason"
   },
+  "print": {
+    "search": "Search",
+    "action": "Print",
+    "preparing": "Preparing…",
+    "page": "Current page",
+    "all": "All pages ({{pages}})",
+    "unfiltered": "No filters",
+    "total": "Total: {{shown}}",
+    "by": "Printed by {{name}} ({{place}}), {{date}}"
+  },
   "unsaved": {
     "title": "You have not saved",
     "text": "Leave this page and lose what you filled in?",
