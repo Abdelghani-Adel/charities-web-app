@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, expect, it } from 'vitest'
 import type { CharityUser } from '@/charities/api'
 import i18n from '@/i18n'
@@ -29,6 +29,15 @@ const rowOf = async (name: string) => within((await screen.findByText(name)).clo
 
 beforeEach(async () => {
   await i18n.changeLanguage('en')
+})
+
+it('opens the phone menu on the current page, not on signing out', async () => {
+  stubApi(makeUser('charity_owner')).handlers['/api/charities/c1/users?page=1'] = () =>
+    listOf([account({})])
+  open('/charity/employees')
+  fireEvent.click(await screen.findByRole('button', { name: 'Open menu' }))
+  const menu = within(await screen.findByRole('dialog'))
+  await waitFor(() => expect(menu.getByRole('link', { name: 'Employees' })).toHaveFocus())
 })
 
 it('lets an owner manage employees and their passwords, but not their own account', async () => {
