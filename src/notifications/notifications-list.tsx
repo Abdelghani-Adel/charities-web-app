@@ -51,7 +51,7 @@ export function NotificationsList() {
             <li key={item.id}>
               <NotificationLink
                 item={item}
-                className="px-6 py-4 outline-none hover:bg-muted/50 focus-visible:bg-muted"
+                className="px-6 py-4 outline-none hover:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
               />
             </li>
           ))}
