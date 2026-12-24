@@ -344,6 +344,7 @@
     "noMatch": "No beneficiary matches your search.",
     "empty": "The shared list is still empty.",
     "flagged": "Confirmed abuse report",
+    "onlyFlagged": "With a confirmed report",
     "addedOn": "Added {{date}}",
     "addedBy": "by {{name}}",
     "age_one": "{{count}} year old",

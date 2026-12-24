@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link, type LinkProps } from '@tanstack/react-router'
 import { Building2, Gift, Inbox, Users } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { today } from '@/aid/schemas'
 import { auditQuery } from '@/audit/api'
 import { AuditTable } from '@/audit/audit-table'
 import { can } from '@/auth/access'
@@ -16,6 +17,8 @@ import { formatDate, formatNumber } from '@/lib/format'
 import { localName } from '@/lib/local-name'
 import { platformDashboardQuery } from '@/reports/api'
 import { Greeting, Panel, PanelRow, type Stat, Stats } from './dashboard-parts'
+
+const daysAgo = (days: number) => today(new Date(Date.now() - days * 86_400_000))
 
 /** Counts for every admin, and the work each one may do (FR-G3). */
 export function PlatformDashboard() {
@@ -58,6 +61,14 @@ function Figures() {
         ]
       : []),
   ]
+  // The figures are of the last 30 days
+  const repeats = (search: object = {}): LinkProps | undefined =>
+    seesAll
+      ? {
+          to: '/admin/reports',
+          search: { tab: 'duplicates', from: daysAgo(30), to: today(), ...search } as never,
+        }
+      : undefined
   const stats: Stat[] = [
     {
       label: t('dashboard.charities'),
@@ -119,13 +130,27 @@ function Figures() {
         <Panel title={t(seesAll ? 'dashboard.repeats' : 'dashboard.publicRepeats')}>
           {(
             [
-              ['overridden', formatNumber(data.overridden)],
-              ['area', data.overriddenArea ? localName(data.overriddenArea) : '—'],
-              ['flagged', formatNumber(data.flagged)],
+              ['overridden', formatNumber(data.overridden), repeats()],
+              [
+                'area',
+                data.overriddenArea ? localName(data.overriddenArea) : '—',
+                data.overriddenArea ? repeats({ area: data.overriddenArea.id }) : undefined,
+              ],
+              [
+                'flagged',
+                formatNumber(data.flagged),
+                { to: '/admin/indigents', search: { flagged: true } as never } satisfies LinkProps,
+              ],
             ] as const
-          ).map(([key, value]) => (
+          ).map(([key, value, link]) => (
             <PanelRow key={key}>
-              <span>{t(`dashboard.repeat.${key}`)}</span>
+              {link ? (
+                <Link {...link} className="text-primary hover:underline">
+                  {t(`dashboard.repeat.${key}`)}
+                </Link>
+              ) : (
+                <span>{t(`dashboard.repeat.${key}`)}</span>
+              )}
               <b>{value}</b>
             </PanelRow>
           ))}
