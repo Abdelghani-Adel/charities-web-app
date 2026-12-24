@@ -83,7 +83,7 @@ export function MonthChart({ months, days }: { months: ReportSummary['months']; 
                   )}
                   <span
                     className={cn(
-                      'w-full max-w-10 rounded-t-sm group-hover:opacity-80',
+                      'w-full max-w-10 rounded-t-sm transition-[height] duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:opacity-80',
                       inside(month) ? 'bg-primary' : 'bg-primary/35',
                     )}
                     // Leaves room above the highest for its number
