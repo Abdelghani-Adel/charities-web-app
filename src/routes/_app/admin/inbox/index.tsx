@@ -32,7 +32,7 @@ function Both() {
   const waiting = data?.counts.pending
   return (
     <Tabs value={tab} onValueChange={setTab}>
-      <TabsList aria-label={t('review.tabs.label')}>
+      <TabsList className="print:hidden" aria-label={t('review.tabs.label')}>
         {TABS.map((key) => (
           <TabsTrigger key={key} value={key}>
             {t(`review.tabs.${key}`)}

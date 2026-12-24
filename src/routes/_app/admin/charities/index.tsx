@@ -1,4 +1,3 @@
-import { useQuery } from '@tanstack/react-query'
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { parseAsString } from 'nuqs'
@@ -7,6 +6,7 @@ import { charitiesQuery } from '@/charities/api'
 import { CharityStatusBadge } from '@/charities/status-badge'
 import { ClearFilters } from '@/components/clear-filters'
 import { Pager } from '@/components/pager'
+import { PrintButton, PrintHeading, usePrintableList } from '@/components/printable-list'
 import { SearchBox } from '@/components/search-box'
 import { ErrorPage, PendingPage } from '@/components/status-page'
 import { Button } from '@/components/ui/button'
@@ -31,16 +31,22 @@ const COLUMNS = ['name', 'license', 'area', 'owner', 'users', 'status'] as const
 function CharitiesPage() {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, filtered } = useFilters({
     q: parseAsString.withDefault(''),
   })
-  const { data, error } = useQuery(charitiesQuery({ q: filters.q, page }))
+  const list = usePrintableList(paging, (asked) => charitiesQuery({ q: filters.q, ...asked }))
+  const { data, error } = list
   if (error) return <ErrorPage error={error} reset={() => undefined} />
   if (!data) return <PendingPage />
 
   return (
     <>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <PrintHeading
+        list={list}
+        title={t('nav.admin.charities')}
+        filters={[[t('print.search'), filters.q]]}
+      />
+      <div className="flex flex-col gap-3 print:hidden sm:flex-row sm:items-center sm:justify-between">
         <div className="flex flex-1 flex-col gap-3 sm:flex-row">
           <SearchBox
             label={t('charities.search')}
@@ -49,15 +55,18 @@ function CharitiesPage() {
           />
           <ClearFilters shown={filtered} onClear={() => setFilters(null)} />
         </div>
-        <Button asChild>
-          <Link to="/admin/charities/new">
-            <Plus />
-            {t('charities.register')}
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-2">
+          <PrintButton list={list} />
+          <Button asChild>
+            <Link to="/admin/charities/new">
+              <Plus />
+              {t('charities.register')}
+            </Link>
+          </Button>
+        </div>
       </div>
       <Card className="gap-0 py-0">
-        <Table>
+        <Table className="print:text-xs">
           <TableHeader>
             <TableRow>
               {COLUMNS.map((key) => (

@@ -37,6 +37,11 @@ const click = async (name: string | RegExp, role = 'button') =>
 const type = (label: RegExp, value: string) =>
   fireEvent.change(screen.getByLabelText(label), { target: { value } })
 
+const more = async (name: string) => {
+  fireEvent.keyDown(await screen.findByRole('button', { name: 'More' }), { key: 'Enter' })
+  fireEvent.click(await screen.findByRole('menuitem', { name }))
+}
+
 beforeEach(async () => {
   await i18n.changeLanguage('en')
 })
@@ -69,7 +74,7 @@ it("reports a person from their file and shows the report there", async () => {
   server.handlers[`/api/abuse-reports?indigentId=${ID}&page=1`] = () => page(report, confirmed)
   const app = open(`/charity/indigents/${ID}`)
 
-  await click('Report abuse')
+  await more('Report abuse')
   await click('Send report')
   expect(await screen.findAllByText('This field is required.')).toHaveLength(2)
   expect(sent).toHaveLength(0)
@@ -106,10 +111,13 @@ it('says which fields are required', async () => {
       openEdits: [],
     })
   open(`/charity/indigents/${ID}`)
-  await click('Report abuse')
+  await more('Report abuse')
   expect(await screen.findByLabelText(/^Type of abuse/)).toBeRequired()
   expect(screen.getByLabelText(/^Description/)).toBeRequired()
   expect(screen.getByLabelText(/^Happened on/)).not.toBeRequired()
+  // Back to where it was opened from
+  await click('Cancel')
+  await waitFor(() => expect(screen.getByRole('button', { name: 'More' })).toHaveFocus())
 })
 
 it("lists the charity's reports and the confirmed ones, with filters in the address", async () => {

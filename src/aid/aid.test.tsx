@@ -49,7 +49,7 @@ beforeEach(async () => {
 it('records aid for several people from the home page, deciding on each warning', async () => {
   const server = stubApi(makeUser('charity_employee'))
   const sent: Record<string, unknown>[] = []
-  server.handlers['POST /api/indigents/search'] = () => page(PEOPLE)
+  server.handlers['GET /api/indigents'] = () => page(PEOPLE)
   server.handlers['POST /api/aid'] = (body) => {
     sent.push(body)
     if (sent.length === 1) {
@@ -101,7 +101,7 @@ it('records aid for several people from the home page, deciding on each warning'
 
 it('has a save button beside the list, with how many are chosen', async () => {
   const server = stubApi(makeUser('charity_employee'))
-  server.handlers['POST /api/indigents/search'] = () => page(PEOPLE)
+  server.handlers['GET /api/indigents'] = () => page(PEOPLE)
   let sent: Record<string, unknown> = {}
   server.handlers['POST /api/aid'] = (body) => {
     sent = body
@@ -138,7 +138,9 @@ it("starts from a person's file, which shows what they received", async () => {
     ])
   const app = open(`/charity/indigents/${id}`)
   await screen.findByText('01012345678')
-  await screen.findByText('Last aid: Money, 11 Dec 2026, from Al Nour.')
+  await screen.findByText('Last aid')
+  screen.getByText(/^Money · /)
+  screen.getByText('11 Dec 2026 · Al Nour')
   fireEvent.click(screen.getByRole('button', { name: 'See all aid' }))
   await screen.findByText('Al Nour')
   expect(screen.queryByText('01012345678')).not.toBeInTheDocument()
@@ -345,7 +347,16 @@ it("filters the charity's own aid", async () => {
   type(/^Visibility/, 'private')
   await waitFor(() => screen.getByText('No aid matches your filters.'))
   await waitFor(() => expect(app.path()).toBe('/charity/aid?visibility=private'))
+  // On phones the filters are behind this button, which says how many are set
+  const filters = screen.getByRole('button', { name: 'Filters (1)' })
+  const box = document.getElementById(filters.getAttribute('aria-controls')!)!
+  expect(box).toContainElement(screen.getByLabelText(/^Visibility/))
+  expect(box).toHaveClass('max-sm:hidden')
+  fireEvent.click(filters)
+  expect(filters).toHaveAttribute('aria-expanded', 'true')
+  expect(box).not.toHaveClass('max-sm:hidden')
   await click('Clear filters')
   await screen.findByText('منى')
   await waitFor(() => expect(app.path()).toBe('/charity/aid'))
+  screen.getByRole('button', { name: 'Filters' })
 })

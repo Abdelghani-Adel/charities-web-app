@@ -1,6 +1,6 @@
 import { keepPreviousData, queryOptions } from '@tanstack/react-query'
 import type { Role } from '@/auth/types'
-import { api, type Page, toQuery } from '@/lib/api'
+import { api, type Page, type Paging, toQuery } from '@/lib/api'
 import type { Named } from '@/lib/local-name'
 
 /** Same groups as the API (backend-core: audit/audit.actions.ts). */
@@ -40,13 +40,12 @@ export interface AuditEntry {
   changes: AuditChange[]
 }
 
-export interface AuditFilters {
+export interface AuditFilters extends Paging {
   /** Left out: every change, without the signing in and out */
   group?: ActionGroup
   actorId?: string
   from?: string
   to?: string
-  page: number
 }
 
 export const auditQuery = (filters: AuditFilters) =>

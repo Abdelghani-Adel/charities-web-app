@@ -9,7 +9,7 @@ function FundraisingPage() {
   const { t } = useTranslation()
   return (
     <>
-      <p className="text-muted-foreground">
+      <p className="print:hidden text-muted-foreground">
         {t('fundraising.outside')}{' '}
         <Can permission="fundraising.manage">
           {t('fundraising.newHint')}{' '}

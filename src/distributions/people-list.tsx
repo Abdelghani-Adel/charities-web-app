@@ -46,14 +46,14 @@ import { ReceiveButton } from './receive-button'
  */
 export function PeopleList({ item, mode }: { item: Distribution; mode: 'receive' | 'prepare' }) {
   const { t } = useTranslation()
-  const { filters, setFilters, page, setPage, filtered } = useFilters({
+  const { filters, setFilters, page, paging, setPage, filtered } = useFilters({
     state: parseAsStringLiteral(PEOPLE_STATES),
   })
   const { state } = filters
   const [q, setQ] = usePrivateSearch()
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
   const { data, error, isPlaceholderData } = useQuery(
-    peopleQuery(item.id, { q, state: state ?? undefined, page }),
+    peopleQuery(item.id, { q, state: state ?? undefined, ...paging }),
   )
   const preparing = mode === 'prepare'
   // Nothing means today, also after midnight. Not in the address, where it could be left over
